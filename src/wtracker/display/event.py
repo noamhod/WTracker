@@ -139,12 +139,13 @@ def plot_event_3d(cfg,geo,run,start,duration,evt,fname,clusters,tracks,chi2thres
                 cx.append(cluster.xTmm); cy.append(cluster.yTmm); cz.append(cluster.zTmm)
                 ct.append(f"{det}<br>tandem {cfg['det2tdm'][det]}, stave {cfg['det2stv'][det]}"
                           f"<br>{cluster.n} pixels ({cluster.nx}x{cluster.ny})")
-        ### dark, and the fewer the bigger (the user, 25 Dec 2026): with the carrier boards drawn the chips are more
-        ### opaque, and the few clusters of a cosmics event were lost in them; hundreds (ELI beam) stay fine dots
+        ### mid-gray, and the fewer the bigger and the more solid (the user, 25 Dec 2026): with the carrier boards drawn
+        ### the chips are more opaque, and the few clusters of a cosmics event were lost in them (1.6 px light gray);
+        ### then 3.2 px near-black was too heavy. Hundreds (ELI beam) stay fine faint dots, as before
         n = len(cx)
-        size,opac = (3.2,0.9) if(n<=20) else ((2.4,0.75) if(n<=100) else (1.8,0.6))
+        size,opac = (2.4,0.7) if(n<=20) else ((2.0,0.6) if(n<=100) else (1.6,0.5))
         data.append( go.Scatter3d(x=cx, y=cy, z=cz, mode="markers", name=f"{'other ' if(showtrkcls) else ''}clusters ({len(cx)})",
-                                  marker=dict(size=size, color="#333", opacity=opac),
+                                  marker=dict(size=size, color="#555", opacity=opac),
                                   text=ct, hovertemplate="%{text}<br>(%{x:.3f}, %{y:.3f}, %{z:.3f})<extra></extra>") )
     
     ### the tracks. the segments are batched into a few traces with None separators,

@@ -80,9 +80,9 @@ def test_the_counts_are_of_the_whole_event(tmp_path):
     assert drawn["complete"] is False and drawn["max_clusters_per_layer"] == 2      # the drawn tracks' clusters only
 
 
-def test_the_other_clusters_are_dark_and_the_fewer_the_bigger(tmp_path):
+def test_the_other_clusters_are_gray_and_the_fewer_the_bigger(tmp_path):
     """The user, 25 Dec 2026: the few clusters on no track of a cosmics event were lost among the chips and boards
-    (1.6 px light gray); hundreds (ELI beam) stay fine dots so they do not bury the chips."""
+    (1.6 px light gray), then 3.2 px near-black was too heavy; hundreds (ELI beam) stay fine faint dots."""
     from wtracker.display.event import plot_event_3d
     from wtracker.geometry import Geometry
     cfg = _cfg()
@@ -98,8 +98,7 @@ def test_the_other_clusters_are_dark_and_the_fewer_the_bigger(tmp_path):
         styles[n] = (other["marker"]["size"], other["marker"]["color"], other["marker"]["opacity"])
     (few, mid, many) = sorted(styles)
     assert few <= 20 < mid <= 100 < many
-    assert styles[few] == (3.2, "#333", 0.9) and styles[mid][0] == 2.4 and styles[many][0] == 1.8
-    assert all(c == "#333" for _, c, _ in styles.values())
+    assert styles[few] == (2.4, "#555", 0.7) and styles[mid] == (2.0, "#555", 0.6) and styles[many] == (1.6, "#555", 0.5)
 
 
 def test_the_index_lists_the_pages_and_skips_itself(tmp_path):

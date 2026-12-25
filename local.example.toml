@@ -2,11 +2,12 @@
 # or set WTRACKER_DATA_ROOT / WTRACKER_OUTPUT_ROOT in the environment.
 
 [paths]
-# The run-catalog file paths (config/runs/*.toml) are relative to this.
-data_root = "/path/to/WData/input/data"
+# The run-catalog file paths (config/runs/*.toml, e.g. data/<campaign>/runs/tree_Run{run}.root) are relative to
+# this: the folder that holds data/. See "Where the data goes" in README.md.
+data_root = "/path/to/WData/input"
 
-# Every command writes below <output_root>/<job>/... Default: WTracker_data/ next to this repo (outside it).
-output_root = "/path/to/WData/output/data"
+# Every command writes below <output_root>/<job>/... Default (when not set): WTracker_data/ next to this repo.
+output_root = "/path/to/WData/output"
 
 # Optional: the code before WTracker, for the comparison tests (tests/legacy) and the old scripts in studies/ and
 # legacy/ (they find it through WTRACKER_LEGACY_ROOT). Without it those tests are skipped.

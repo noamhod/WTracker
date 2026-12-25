@@ -23,6 +23,62 @@ cp local.example.toml local.toml      # then edit the data and output paths
 
 ROOT (PyROOT) is needed to read raw data and write histograms: see [docs/install.md](docs/install.md).
 
+## Where the data goes
+
+WTracker reads the raw data from one folder, `data_root`, and writes everything it makes into another,
+`output_root`. Both are outside the repository and set in `local.toml` (or in the environment variables
+`WTRACKER_DATA_ROOT` and `WTRACKER_OUTPUT_ROOT`). The suggested layout keeps them in a `WData/` folder next to the
+repository:
+
+```
+WTracker/                                  this repository
+WData/
+  input/                                   data_root: the raw data; the processing steps only read it
+    data/
+      e320_cosmics_Dec2026/                one folder per campaign (a data-taking period, or an MC sample)
+        runs/
+          tree_Run1304.root                one raw file per run
+          tree_Run1305.root
+      eli_beam_Sep17_2026_merged/
+        runs/
+          tree_Run1270.root
+      eli_cosmics_Dec2025_synced_wmatmap_2200MeV/
+        runs/
+          tree_Run53.root                  the stave-synchronised file (wtracker eli sync)
+          tree_Run53_sync.txt              and its summary
+  output/                                  output_root: everything WTracker writes
+    <job>/                                 one folder per job (config/jobs/<job>.toml)
+      run_0001304/                         one folder per run: the reconstruction and analysis outputs, the
+                                           noise scan, the bad-trigger list (beam_quality/), the configuration
+                                           each step ran with (config_used/), the event displays (event_displays/)
+      combine/                             wtracker combine
+      alignment/                           the alignment fits
+    logs/web/                              the logs of the commands started from wtracker web
+    mc/                                    the raw files of the fast MC (wtracker mc; its catalog points here)
+    bdt/                                   the BDT models and their plots
+```
+
+- **The catalog points to the raw files.** A job's run catalog (`config/runs/<catalog>.toml`) gives each run's
+  file relative to `data_root`: `data_dir` with `file_pattern` (e.g. `tree_Run{run}.root`), or a `file` per run.
+  The same catalog then works on every machine: only `local.toml` differs. An absolute path works too.
+- **Start the campaign folder's name with `e320_` or `eli_`.** The run folder's name follows the facility named in
+  the raw file's path (`e320`/`E320` or `eli`/`ELI`; E320 wins if both appear): `run_` and the run number padded to 7
+  digits for E320; for ELI to 9 digits, 10 from run 1000 on (as the old code named them); with neither, `run_<N>`.
+  How the data is reconstructed is set by `RUN.facility` in the setup (or the job), not by the path.
+- **The run number comes from the file name**, from its end: `..._Run<N>.root`. With one file per shot (ELI beam):
+  `..._Run<N>_<shot>.root`.
+- **ELI: synchronise the staves first.** `wtracker eli sync RAW... --outdir DIR` writes the synchronised copy of
+  each raw file and its `_sync.txt` summary into `DIR`. Make `DIR` a campaign folder below `data/`, and point the
+  catalog there; the original files are not changed.
+- **New runs:** copy the raw files into the campaign's folder, then `wtracker runs add JOB --new` (or the Runs panel
+  of `wtracker web`) adds them to the job and its catalog.
+- **A job writes only below `<output_root>/<job>/`.** It looks for the noise scan and the bad-trigger list in its
+  own run folders first, then in those of the jobs in its `inputs_from`
+  ([Where inputs are found](docs/flow.md#where-inputs-are-found)), so they are made once per run.
+- **To move or copy everything** (another machine, another folder): take `WData/` along, keeping the file times
+  (`cp -Rp`, `rsync -a`), and set the two paths in `local.toml`. The outputs record absolute paths only as
+  information, and `wtracker web` tells what is out of date from the file times, so nothing has to be redone.
+
 ## Commands
 
 | command | what | was |

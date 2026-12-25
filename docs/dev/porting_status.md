@@ -793,5 +793,6 @@ resolution pitch/sqrt(12 extent) (about 6 um per chip). The user asked for the d
   looks for the raw file (the folder does not depend on it), so `displays serve` works where only the outputs are.
   Then (the user): the row is streamlined - "open" is the main (accent) button, the command's run button says
   "serve to network" (only for a phone or another computer), a two-line note; the buttons wrap in their column. The
-  clusters on no drawn track are dark (#333) and sized by their number: 3.2 px up to 20, 2.4 up to 100, 1.8 beyond
-  (were 1.6 px light gray: lost among the opaque chips once the carrier boards were drawn in E320 too).
+  clusters on no drawn track are mid-gray (#555) and sized by their number: 2.4 px (70%) up to 20, 2.0 (60%) up to
+  100, 1.6 (50%) beyond (were 1.6 px light gray: lost among the opaque chips once the carrier boards were drawn in E320
+  too; a first 3.2 px near-black was too heavy).
