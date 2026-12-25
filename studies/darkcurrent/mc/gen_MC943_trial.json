@@ -1,0 +1,143 @@
+{
+  "_comment": "dkstudy: Run943-like sample after local alignment. base = gen_E320_Jun2026_misaligned_large.json",
+  "output": "data/e320_dkstudy/MC943/runs/tree_RunX.root",
+  "run": 1,
+  "seed": 943,
+  "nevents": 300,
+  "ntracks_per_event": [
+    10,
+    70
+  ],
+  "default_resolution_um": 5.0,
+  "resolution_um": {},
+  "default_material_xoverX0": 0.00053,
+  "material_xoverX0": {},
+  "material": {
+    "slabs": [
+      {
+        "name": "steel_window",
+        "z_mm": 0.0,
+        "thickness_mm": 0.5,
+        "X0_mm": 17.6
+      }
+    ],
+    "ambient": {
+      "name": "air",
+      "from_z_mm": 0.0,
+      "X0_mm": 303900.0
+    }
+  },
+  "cluster_shape_json": "conf/mc/cluster_shapes_Jun102026.json",
+  "digitization": {
+    "model": "charge_sharing",
+    "sigma_frac_x": 0.45,
+    "sigma_frac_y": 0.45,
+    "threshold": 0.11,
+    "charge_lognorm_width": 0.65
+  },
+  "populations": [
+    {
+      "name": "beam",
+      "weight": 1.0,
+      "energy_GeV": [
+        0.0,
+        10.0
+      ],
+      "spectrum": "landau",
+      "origin_model": "gauss",
+      "origin_x_mm": [
+        -1.6,
+        1.5
+      ],
+      "origin_y_mm": [
+        11.3,
+        1.5
+      ],
+      "origin_z_mm": [
+        -3032.155,
+        -3032.155
+      ],
+      "aim_plane": "ALPIDE_0",
+      "aim_from_origin": true,
+      "aim_x_mm": [
+        -14.9,
+        14.9
+      ],
+      "aim_y_mm": [
+        -6.8,
+        6.8
+      ],
+      "angle_model": "gauss",
+      "theta_x_rad": [
+        0.0,
+        0.0
+      ],
+      "theta_y_rad": [
+        0.0,
+        0.0
+      ],
+      "energy_mpv_GeV": 1.93,
+      "energy_sigma_GeV": 0.5,
+      "_energy_note": "spectrum=landau is parameterised by energy_mpv_GeV (the PEAK). energy_GeV is a clamp: [0,10] keeps it positive and below the FACET-II beam energy. set the upper clamp to energy_mpv_GeV to force everything below the beam energy instead.",
+      "aim_in_butterfly": false,
+      "require_butterfly": false
+    }
+  ],
+  "misalignment": {
+    "enabled": true,
+    "_note": "= the high-chi2 alignment of the Run940/943 configs; the reco config carries the SAME numbers, so the reconstruction is aligned",
+    "planes": {
+      "ALPIDE_0": {
+        "dx": 0.0,
+        "dy": 0.0,
+        "theta": 0.0
+      },
+      "ALPIDE_1": {
+        "dx": 0.108,
+        "dy": -0.105,
+        "theta": -0.00234
+      },
+      "ALPIDE_2": {
+        "dx": 0.0877,
+        "dy": -0.124,
+        "theta": 0.00133
+      },
+      "ALPIDE_3": {
+        "dx": 0.0653,
+        "dy": -0.0648,
+        "theta": -0.00172
+      },
+      "ALPIDE_4": {
+        "dx": -0.0915,
+        "dy": 0.0977,
+        "theta": 0.000697
+      }
+    }
+  },
+  "energy_angle_coupling": "energy_from_angle",
+  "_coupling_note": "none | energy_from_angle (aim as before, dipole fixes E) | angle_from_energy (throw E, dipole fixes the bend, aiming ignored)",
+  "aim_axes": "y",
+  "_aim_axes_note": "y = aim the dispersive lab axis only, lab x comes from the XCOR. xy = aim both (the old behaviour), which spreads lab x flat across the chip and cancels the XCOR. NB thetaz=90, so aim_y_mm is the chip's SHORT side = LAB X.",
+  "ms_tail": {
+    "enable": false,
+    "fraction": 0.02,
+    "theta_min_in_theta0": 2.5,
+    "theta_max_in_theta0": 100.0,
+    "_note": "Rutherford single-scattering tail on top of the Highland gaussian core. fraction is the probability PER scattering station that the deflection is drawn from a 1/theta^3 space-angle tail instead of the gaussian. ~2% beyond 2.5 theta0 is the Moliere expectation. a kink BETWEEN planes raises chi2 and spoils the back-extrapolation; one upstream only spoils the back-extrapolation."
+  },
+  "xcor": {
+    "x_exit_mm": -1.6,
+    "lever_mm": 3640.01,
+    "divergence_frac": 0.25,
+    "_note": "theta_xz = arctan(x_exit_mm/lever_mm). divergence_frac is the spread as a fraction of that deflection (use divergence_rad for an absolute value). keep it <=1 or the sign of theta_xz flips for part of the beam."
+  },
+  "background": {
+    "enable": true,
+    "model": "uniform",
+    "clusters_per_plane": [
+      40,
+      280
+    ],
+    "_note": "enable=false turns it off (and tags the output directory _wobkg). give EITHER clusters_per_plane OR pixels_per_plane; a [N1,N2] pair is drawn UNIFORMLY between them per plane per event (inclusive, same as ntracks_per_event), a single number means exactly that many every event, or give a {det: number-or-pair} map. positions are already uniform over the sensor. 'uniform' is the only model implemented."
+  }
+}

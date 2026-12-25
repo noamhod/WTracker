@@ -1,0 +1,163 @@
+# setup e320_mc_feb2025
+# imported from the old conf/config_MC_E320_feb2025.txt
+# layer: setup  (keys documented in docs/configuration.md)
+
+[RUN]
+# Which experiment the setup belongs to. Replaces the old guess from the input-file name; it selects the global
+# offsets and the material default.
+facility = "E320"
+# The raw data is zero suppressed (an event with no hits is still valid).
+iszerosuppressed = false
+# The DetectorEvent dictionary version (a folder under DetectorEvent/) that can read this campaign's raw files.
+detevtlib = "20250223"
+# 1 when there is one file per beam shot and the run number needs the last two words of the file name
+# (tree_..._Run1270_10.root); 0 for tree_RunNNN.root.
+is_file_per_shot = false
+
+[CHIP]
+# Pixels along the chip readout x (columns).
+npix_x = 1024
+# Pixels along the chip readout y (rows).
+npix_y = 512
+# Pixel pitch along readout x [mm].
+pix_x = 0.02924
+# Pixel pitch along readout y [mm].
+pix_y = 0.02688
+
+[VTX]
+# Vertex x used when doVtx is on [mm].
+xVtx = 0.0
+# Vertex y [mm].
+yVtx = 0.0
+# Vertex z [mm].
+zVtx = 0.0
+# Vertex error along x [mm].
+exVtx = 1.0
+# Vertex error along y [mm].
+eyVtx = 1.0
+# Vertex error along z [mm].
+ezVtx = 0.05
+
+[CLUSTER]
+# Cluster position error along z [mm].
+ezCls = 0.1
+
+[WORLD]
+# z of the vacuum exit window [mm] (E320). Absent: no window (the five world_*Window* keys go together).
+world_zWindow = 0.0
+# x of the window centre [mm].
+world_xWindow = 0.0
+# Lower y edge of the window [mm]; also where the beam pipe is drawn.
+world_yWindowMin = 53.5
+# Window width [mm].
+world_xWindowWidth = 50.038
+# Window height [mm].
+world_yWindowHeight = 119.888
+# Beam-pipe radius [mm] (E320). Absent: no beam pipe in the event displays.
+world_Rpipe = 304.8
+# From the window middle to the pipe centre along y [mm] (not used by the code).
+world_yMidWin2PipeCenter = 244.094
+# From y = 0 to the top of the pipe [mm]; part of the E320 global y offset, so E320 needs it.
+world_yZero2PipeTop = 51.65
+
+# The world volume per axis, [min, max] in mm.
+[WORLD.worldbounds]
+x = [-100.0, 100.0]
+y = [0.0, 250.0]
+z = [0.0, 250.0]
+
+[DETECTOR]
+# The stave ids.
+staves = [0]
+# Number of tandem layers (a track needs a hit in every one).
+layers = 5
+# The chip names, e.g. ALPIDE_0 ... ALPIDE_9.
+detectors = ["ALPIDE_0", "ALPIDE_1", "ALPIDE_2", "ALPIDE_3", "ALPIDE_4"]
+
+# Chip name -> (stave, chip index on the stave).
+[DETECTOR.det2stvchp]
+ALPIDE_0 = [0, 8]
+ALPIDE_1 = [0, 6]
+ALPIDE_2 = [0, 4]
+ALPIDE_3 = [0, 2]
+ALPIDE_4 = [0, 0]
+
+# Chip name -> nominal position [x, y, z] in mm.
+[DETECTOR.rdetectors]
+ALPIDE_0 = [0.0, 0.0, 0.0]
+ALPIDE_1 = [0.0, 0.0, 20.0]
+ALPIDE_2 = [0.0, 0.0, 40.0]
+ALPIDE_3 = [0.0, 0.0, 60.0]
+ALPIDE_4 = [0.0, 0.0, 80.0]
+
+# Tandem layer -> the chips in it.
+[DETECTOR.tandemlyrs]
+0 = ["ALPIDE_0"]
+1 = ["ALPIDE_1"]
+2 = ["ALPIDE_2"]
+3 = ["ALPIDE_3"]
+4 = ["ALPIDE_4"]
+
+[DIPOLE]
+# Dipole field [T] (E320), B = p sin(theta)/(0.3 L). The twelve [DIPOLE] keys go together; absent: no dipole (no
+# dipole-exit and flange planes, no momentum from the bend).
+fDipoleTesla = 0.219
+# Dipole length [m].
+zDipoleLenghMeters = 0.914
+# z of the dipole exit [mm].
+zDipoleExit = -3032.155
+# Dipole exit aperture, x min [mm].
+xDipoleExitMin = -22.352
+# Dipole exit aperture, x max [mm].
+xDipoleExitMax = 22.352
+# Dipole exit aperture, y min [mm].
+yDipoleExitMin = -66.927
+# Dipole exit aperture, y max [mm].
+yDipoleExitMax = 34.927
+# z of the flange exit [mm].
+zFlangeExit = -2772.115
+# Flange aperture, x min [mm].
+xFlangeMin = -22.352
+# Flange aperture, x max [mm].
+xFlangeMax = 22.352
+# Flange aperture, y min [mm].
+yFlangeMin = -63.752
+# Flange aperture, y max [mm].
+yFlangeMax = 31.752
+
+[TRANSFORMATIONS]
+# Global x offset [mm].
+xOffset0 = 0.0
+# Global y offset [mm] (E320 adds the pipe/box/chip distances below).
+yOffset0 = 0.0
+# Global z offset [mm] (E320 adds zWin2Box and zBox2chip).
+zOffset0 = 0.0
+# E320: from the pipe top to the box bottom [mm].
+yPipeTop2BoxBot = 1.525
+# E320: from the box bottom to the chip middle [mm].
+yMidChip2BoxBot = 36.85
+# E320: from the window to the box [mm].
+zWin2Box = 114.3
+# E320: from the box to the first chip [mm].
+zBox2chip = 10.5
+
+# Stave -> rotation about the x axis [degrees].
+[TRANSFORMATIONS.thetax]
+0 = 0.0
+
+# Stave -> rotation about the y axis [degrees].
+[TRANSFORMATIONS.thetay]
+0 = 0.0
+
+# Stave -> rotation about the z axis [degrees]; +90 swaps the pixel axes with the lab axes.
+[TRANSFORMATIONS.thetaz]
+0 = 90.0
+
+[FIT]
+# Extra material on the chip rows fit_material_rows only (e.g. the carrier board). Absent: none.
+# The FR-4 carrier board under the last rows of every chip (23 Dec 2026, the user: the same chip-board assembly as at
+# ELI, whose cosmics put the board edge at row ~427), as in the data setups; the fast MC simulates it too
+# (chip_board in config/mc/gen_E320_*.json, the _fr4 samples).
+fit_material_extra = [{name = "FR4", thickness_mm = 1.6, X0_mm = 178.7}]
+# Chip-frame rows (readout y, before any transformation) [min, max] that carry fit_material_extra.
+fit_material_rows = [427.0, 511.0]

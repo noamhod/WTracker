@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wtracker"
+version = "0.1.0"
+description = "Track reconstruction and alignment for the ALPIDE tracker at E320 (SLAC FACET-II) and ELI-NP"
+readme = "README.md"
+authors = [{name = "Noam Tal Hod", email = "noam.hod@weizmann.ac.il"}]
+requires-python = ">=3.11"
+dependencies = [
+    "numpy==2.3.5",
+    "scipy==1.16.3",
+    "iminuit==2.32.0",
+    "matplotlib==3.10.7",
+    "plotly==6.5.2",
+    "pillow==12.0.0",
+    "scikit-learn==1.9.1",
+]
+# ROOT (PyROOT) is required too, but it is not on PyPI: set it up with thisroot.sh (see docs/install.md)
+
+[project.optional-dependencies]
+dev = ["pytest", "pyflakes"]
+gif = ["kaleido"]  # wtracker displays gif
+
+[project.scripts]
+wtracker = "wtracker.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"wtracker.web" = ["index.html", "logo.svg", "favicon.png"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "legacy: compares with the old code, at legacy_root of local.toml (skipped when it is not found)",
+    "root: needs PyROOT",
+    "slow: takes more than a few seconds",
+]

@@ -1,0 +1,98 @@
+# job e320_jun2026
+# run with: wtracker <command> <this file> [--run N ...]
+# the [SECTION] tables below override the layers (28 keys)
+
+[job]
+name = "e320_jun2026"
+imported_from = "conf/config_beam_data_E320_prototype_tracker_Jun102026_alignment.txt"
+layers = ["../setups/e320_jun2026.toml", "../profiles/e320_beam_2026.toml", "../alignment/e320_jun2026.toml"]
+catalog = "../runs/e320_jun2026.toml"
+runs = [943, 945, 949, 951, 954, 955, 956, 958]
+
+[SEED]
+# Number of Hough-space bins along thetax in the low multiplicity class. The 4D cell is the product of the four
+# axes.
+seed_nbins_thetax_low = 2500
+# Number of Hough-space bins along thetay in the low multiplicity class. The 4D cell is the product of the four
+# axes.
+seed_nbins_thetay_low = 2500
+# Number of Hough-space bins along rhox in the low multiplicity class. The 4D cell is the product of the four
+# axes.
+seed_nbins_rhox_low = 2500
+# Number of Hough-space bins along rhoy in the low multiplicity class. The 4D cell is the product of the four
+# axes.
+seed_nbins_rhoy_low = 2500
+# Number of Hough-space bins along thetax in the middle multiplicity class. The 4D cell is the product of the
+# four axes.
+seed_nbins_thetax_mid = 2500
+# Number of Hough-space bins along thetay in the middle multiplicity class. The 4D cell is the product of the
+# four axes.
+seed_nbins_thetay_mid = 2500
+# Number of Hough-space bins along rhox in the middle multiplicity class. The 4D cell is the product of the four
+# axes.
+seed_nbins_rhox_mid = 2500
+# Number of Hough-space bins along rhoy in the middle multiplicity class. The 4D cell is the product of the four
+# axes.
+seed_nbins_rhoy_mid = 2500
+# Number of Hough-space bins along thetax in the high multiplicity class. The 4D cell is the product of the four
+# axes.
+seed_nbins_thetax_hgh = 2500
+# Number of Hough-space bins along thetay in the high multiplicity class. The 4D cell is the product of the four
+# axes.
+seed_nbins_thetay_hgh = 2500
+# Number of Hough-space bins along rhox in the high multiplicity class. The 4D cell is the product of the four
+# axes.
+seed_nbins_rhox_hgh = 2500
+# Number of Hough-space bins along rhoy in the high multiplicity class. The 4D cell is the product of the four
+# axes.
+seed_nbins_rhoy_hgh = 2500
+# Number of Hough-space bins along thetax in the highest multiplicity class. The 4D cell is the product of the
+# four axes.
+seed_nbins_thetax_inf = 2500
+# Number of Hough-space bins along thetay in the highest multiplicity class. The 4D cell is the product of the
+# four axes.
+seed_nbins_thetay_inf = 2500
+# Number of Hough-space bins along rhox in the highest multiplicity class. The 4D cell is the product of the
+# four axes.
+seed_nbins_rhox_inf = 2500
+# Number of Hough-space bins along rhoy in the highest multiplicity class. The 4D cell is the product of the
+# four axes.
+seed_nbins_rhoy_inf = 2500
+
+[CUTS]
+# Spot RoI centre x [mm].
+cut_RoI_spot_xcenter = -1.0
+# Spot RoI centre y [mm].
+cut_RoI_spot_ycenter = -1.0
+# Spot RoI half axis x [mm].
+cut_RoI_spot_radius_x = -1.0
+# Spot RoI half axis y [mm].
+cut_RoI_spot_radius_y = -1.0
+# The butterfly region of interest at the chip surface (centres per chip).
+cut_RoI_btrfly = false
+# Butterfly long half axis [mm].
+cut_RoI_btrfly_long_radius = -1.0
+# Butterfly short half axis [mm].
+cut_RoI_btrfly_shrt_radius = -1.0
+# Butterfly curvature parameter.
+cut_RoI_btrfly_theta_curv = -1.0
+# 0: keep only the best-chi2 track in each Hough tunnel.
+cut_allow_multiple_trks_per_tunnel = false
+# Spot half axis y [mm].
+cut_spot_radius_y = 5.0
+
+# Chip -> butterfly centre x [mm].
+[CUTS.cut_RoI_btrfly_xcenter]
+ALPIDE_0 = -1.0
+ALPIDE_1 = -1.0
+ALPIDE_2 = -1.0
+ALPIDE_3 = -1.0
+ALPIDE_4 = -1.0
+
+# Chip -> butterfly centre y [mm].
+[CUTS.cut_RoI_btrfly_ycenter]
+ALPIDE_0 = -1.0
+ALPIDE_1 = -1.0
+ALPIDE_2 = -1.0
+ALPIDE_3 = -1.0
+ALPIDE_4 = -1.0

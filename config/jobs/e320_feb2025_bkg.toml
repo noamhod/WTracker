@@ -1,0 +1,22 @@
+# job e320_feb2025_bkg
+# run with: wtracker <command> <this file> [--run N ...]
+# the [SECTION] tables below override the layers (4 keys)
+
+[job]
+name = "e320_feb2025_bkg"
+imported_from = "conf/config_beam_data_E320_prototype_tracker_Feb2025_bkg_alignment.txt"
+layers = ["../setups/e320_feb2025.toml", "../profiles/e320_feb2025.toml", "../alignment/e320_feb2025.toml"]
+catalog = "../runs/e320_feb2025_bkg.toml"
+runs = [503]
+
+[SEED]
+# How many of the comb(layers,2) layer pairs must agree on a Hough cell for it to be a seed. 0 = all of them.
+seed_min_layerpairs = 10
+
+[CUTS]
+# 0: keep only the best-chi2 track in each Hough tunnel.
+cut_allow_multiple_trks_per_tunnel = false
+# Spot centre x [mm].
+cut_spot_xcenter = 17.0
+# Spot centre y [mm].
+cut_spot_ycenter = -14.0

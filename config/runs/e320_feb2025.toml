@@ -1,0 +1,43 @@
+# run catalog e320_feb2025
+# imported from the old conf/config_beam_data_E320_prototype_tracker_Feb2025_alignment.txt
+
+[catalog]
+name = "e320_feb2025"
+facility = "E320"
+source = "conf/config_beam_data_E320_prototype_tracker_Feb2025_alignment.txt"
+
+[runs.502]
+file = "data/e320_prototype_beam_Feb2025_alignment/runs/tree_Run502.root"
+first2process = 357
+nmax2process = 0
+description = "run502 (Be window in):"
+[runs.502.overrides.BEAMQUALITY]
+# the thresholds hard-coded for this run in the old scripts/trigger_analyzer.py (the Feb 2025 files have no PV map;
+# that script did not read [BEAMQUALITY], whose windows were all off in the old config). No occupancy cut.
+toro_direction = "down"
+toro2040 = [1.0, 1.0, 0.083]
+toro2452 = [1.0, 1.0, 0.083]
+toro3163 = [1.0, 1.0, 0.083]
+toro3255 = [1.0, 1.0, 0.083]
+pmt_direction = "up"
+pmt3060 = [1.0, 79.5, 0.01]
+pmt3070 = [1.0, 8.3, 0.01]
+pmt3179 = [1.0, 18.0, 0.01]
+pmt3350 = [1.0, 130.0, 0.01]
+pmt3360 = [1.0, 351.5, 0.01]
+radmon_direction = "up"
+radmon = [1.0, 1.0, 0.01]
+bpm_direction = "down"
+bpm_pb_3156 = [1.0, 1.0, 0.01]
+bpm_q0_3218 = [1.0, 1.0, 0.01]
+bpm_q1_3265 = [1.0, 1.0, 0.01]
+bpm_q2_3315 = [1.0, 1.0, 0.01]
+[runs.502.overrides.CUTS]
+# the per-run cuts of the old alignment_fitter_multirun.py (its hard-coded dicts): the butterfly is applied by
+# combine and the alignment fits only; the strip at the dipole exit (combine_strip until 24 Dec 2026) is
+# CUTS.cut_strip, switched off (the user: switch it on in the combine step to use it)
+cut_strip = false
+cut_strip_xcenter = 6.5
+cut_strip_ycenter = -2.0
+cut_strip_xwidth = 5.0
+cut_strip_ywidth = 5.0

@@ -1,0 +1,35 @@
+# run catalog e320_jun2026_darkcurrent
+# imported from the old conf/config_beam_data_E320_prototype_tracker_Jun102026_darkcurrent.txt
+
+[catalog]
+name = "e320_jun2026_darkcurrent"
+facility = "E320"
+source = "conf/config_beam_data_E320_prototype_tracker_Jun102026_darkcurrent.txt"
+
+[runs.940]
+file = "data/e320_prototype_beam_Jun102026_darkcurrent/runs/tree_Run940.root"
+first2process = 0
+nmax2process = 0
+description = "run940"
+[runs.940.overrides.BEAMQUALITY]
+toro_direction = "both"
+toro2040 = [0.0, 5.0, 0.05]
+toro2452 = [0.0, 5.0, 0.05]
+toro3163 = [0.0, 5.0, 0.05]
+toro3255 = [0.0, 5.0, 0.05]
+pmt_direction = "up"
+pmt3060 = [1.0, 15.0, 0.01]
+pmt3070 = [0.0, 5.0, 0.01]
+pmt3179 = [0.0, 5.0, 0.01]
+pmt3350 = [0.0, 5.0, 0.01]
+pmt3360 = [0.0, 5.0, 0.01]
+radmon_direction = "up"
+radmon = [0.0, 3.0, 0.05]
+bpm_direction = "down"
+bpm_pb_3156 = [0.0, 25.0, 0.01]
+bpm_q0_3218 = [0.0, 25.0, 0.01]
+bpm_q1_3265 = [0.0, 25.0, 0.01]
+bpm_q2_3315 = [0.0, 25.0, 0.01]
+# the old trigger analyzer took the occupancy cut on the command line (-maxocc, see history1/2.log of the old
+# repo); with these values `wtracker e320 beam-quality` reproduces the old lists exactly
+maxocc = 2000.0

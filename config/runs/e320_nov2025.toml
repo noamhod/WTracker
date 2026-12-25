@@ -1,0 +1,12 @@
+# run catalog e320_nov2025
+# imported from the old conf/config_beam_data_E320_prototype_tracker_Nov2025.txt
+
+[catalog]
+name = "e320_nov2025"
+facility = "E320"
+source = "conf/config_beam_data_E320_prototype_tracker_Nov2025.txt"
+
+[runs.747]
+file = "data/e320_prototype_beam_Nov2025/runs/tree_Run747.root"
+first2process = 0
+nmax2process = 0

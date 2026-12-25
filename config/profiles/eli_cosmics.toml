@@ -1,0 +1,263 @@
+# profile eli_cosmics
+# imported from the common values of config_cosmics_data_ELI-NP_Dec_2025_synced_wmatmap_2200MeV.txt, config_cosmics_data_ELI-NP_Dec_2025_synced_wmatmap.txt, config_cosmics_data_ELI-NP_Dec_2025_synced.txt, config_cosmics_data_ELI-NP_Dec_2025_noalignment.txt, config_cosmics_data_ELI-NP_Dec_2025_alignmentX.txt
+# layer: profile  (keys documented in docs/configuration.md)
+
+[RUN]
+# Print debug output.
+dbg = false
+# The input is simulation (mc_generator output).
+isMC = false
+# The simulation carries per-pixel truth (fake-MC mode); enables the truth branches and histograms.
+isFakeMC = false
+# Add the vertex (VTX section) as an extra point in the track fit.
+doVtx = false
+# beam or cosmics; changes some defaults and checks (e.g. the cosmics momentum warning).
+runtype = "cosmics"
+# Skip the triggers in the bad-trigger list made by the trigger analyzer (SLAC EPICS only).
+checkbadtriggers = false
+# Stop after the pixel step (no clusters).
+skipclustering = false
+# Stop after clustering (no seeding/fitting); the histogram file gets the suffix _notrk.
+skiptracking = false
+# Print a summary line every nprintout events.
+doprintout = false
+# Keep all the (non-noisy) pixels of every event in the pickles.
+saveprimitive_pixels = false
+# Keep all the clusters of every event in the pickles (not only those on tracks), e.g. for plot_evtdisp_allcls.
+saveprimitive_clusters = false
+# Number of worker processes.
+nCPU = 10
+# Print every this many events when doprintout is on.
+nprintout = 20
+# Do not apply the noisy-pixel mask from the noise analyzer.
+skipmasking = false
+# Store the large occupancy maps as TH2F and skip their Sumw2 (a big per-worker memory saving).
+hists_light = true
+
+[SEED]
+# Upper edge of the low cluster-multiplicity class (clusters per layer); selects the low seeding/LUT binning
+# (the *_low keys).
+seed_cls_mult_low = 100.0
+# Upper edge of the middle multiplicity class (the *_mid keys).
+seed_cls_mult_mid = 1000.0
+# Upper edge of the high multiplicity class (the *_hgh keys).
+seed_cls_mult_hgh = 8000.0
+# Upper edge of the highest class; events above it stop the seeder.
+seed_cls_mult_inf = 50000.0
+# Allow seeds whose y falls with z (needed for cosmics).
+seed_allow_negative_vertical_inclination = true
+# Keep at most this many clusters per layer in a tunnel, the ones closest to the tunnel centre line. 0 = all.
+seed_maxcls_per_layer = 0
+# At most this many chips a seed crosses with no cluster on them. Negative = off. Only meaningful where a tandem
+# layer holds several chips.
+seed_maxholes = 0
+# How many of the comb(layers,2) layer pairs must agree on a Hough cell for it to be a seed. 0 = all of them.
+seed_min_layerpairs = 9
+# Hough-space range [min, max] of thetax for events in the low cluster-multiplicity class (see seed_cls_mult_*).
+seed_thetax_range_low = [0.63, 2.51]
+# Hough-space range [min, max] of rhox for events in the low cluster-multiplicity class (see seed_cls_mult_*).
+seed_rhox_range_low = [-61.87, 61.86]
+# Hough-space range [min, max] of thetay for events in the low cluster-multiplicity class (see seed_cls_mult_*).
+seed_thetay_range_low = [0.314, 2.83]
+# Hough-space range [min, max] of rhoy for events in the low cluster-multiplicity class (see seed_cls_mult_*).
+seed_rhoy_range_low = [-76.66, 76.65]
+# Hough-space range [min, max] of thetax for events in the middle cluster-multiplicity class (see
+# seed_cls_mult_*).
+seed_thetax_range_mid = [0.63, 2.51]
+# Hough-space range [min, max] of rhox for events in the middle cluster-multiplicity class (see
+# seed_cls_mult_*).
+seed_rhox_range_mid = [-61.87, 61.86]
+# Hough-space range [min, max] of thetay for events in the middle cluster-multiplicity class (see
+# seed_cls_mult_*).
+seed_thetay_range_mid = [0.314, 2.83]
+# Hough-space range [min, max] of rhoy for events in the middle cluster-multiplicity class (see
+# seed_cls_mult_*).
+seed_rhoy_range_mid = [-76.66, 76.65]
+# Hough-space range [min, max] of thetax for events in the high cluster-multiplicity class (see
+# seed_cls_mult_*).
+seed_thetax_range_hgh = [0.5, 2.5]
+# Hough-space range [min, max] of rhox for events in the high cluster-multiplicity class (see seed_cls_mult_*).
+seed_rhox_range_hgh = [-50.0, 50.0]
+# Hough-space range [min, max] of thetay for events in the high cluster-multiplicity class (see
+# seed_cls_mult_*).
+seed_thetay_range_hgh = [0.5, 2.5]
+# Hough-space range [min, max] of rhoy for events in the high cluster-multiplicity class (see seed_cls_mult_*).
+seed_rhoy_range_hgh = [-20.0, 180.0]
+# Hough-space range [min, max] of thetax for events in the highest cluster-multiplicity class (see
+# seed_cls_mult_*).
+seed_thetax_range_inf = [0.5, 2.5]
+# Hough-space range [min, max] of rhox for events in the highest cluster-multiplicity class (see
+# seed_cls_mult_*).
+seed_rhox_range_inf = [-50.0, 50.0]
+# Hough-space range [min, max] of thetay for events in the highest cluster-multiplicity class (see
+# seed_cls_mult_*).
+seed_thetay_range_inf = [0.5, 2.5]
+# Hough-space range [min, max] of rhoy for events in the highest cluster-multiplicity class (see
+# seed_cls_mult_*).
+seed_rhoy_range_inf = [-20.0, 180.0]
+# Number of Hough-space bins along thetax in the low multiplicity class. The 4D cell is the product of the four
+# axes.
+seed_nbins_thetax_low = 100
+# Number of Hough-space bins along thetay in the low multiplicity class. The 4D cell is the product of the four
+# axes.
+seed_nbins_thetay_low = 100
+# Number of Hough-space bins along rhox in the low multiplicity class. The 4D cell is the product of the four
+# axes.
+seed_nbins_rhox_low = 100
+# Number of Hough-space bins along rhoy in the low multiplicity class. The 4D cell is the product of the four
+# axes.
+seed_nbins_rhoy_low = 100
+# Number of Hough-space bins along thetax in the middle multiplicity class. The 4D cell is the product of the
+# four axes.
+seed_nbins_thetax_mid = 100
+# Number of Hough-space bins along thetay in the middle multiplicity class. The 4D cell is the product of the
+# four axes.
+seed_nbins_thetay_mid = 100
+# Number of Hough-space bins along rhox in the middle multiplicity class. The 4D cell is the product of the four
+# axes.
+seed_nbins_rhox_mid = 100
+# Number of Hough-space bins along rhoy in the middle multiplicity class. The 4D cell is the product of the four
+# axes.
+seed_nbins_rhoy_mid = 100
+# Number of Hough-space bins along thetax in the high multiplicity class. The 4D cell is the product of the four
+# axes.
+seed_nbins_thetax_hgh = 100
+# Number of Hough-space bins along thetay in the high multiplicity class. The 4D cell is the product of the four
+# axes.
+seed_nbins_thetay_hgh = 100
+# Number of Hough-space bins along rhox in the high multiplicity class. The 4D cell is the product of the four
+# axes.
+seed_nbins_rhox_hgh = 100
+# Number of Hough-space bins along rhoy in the high multiplicity class. The 4D cell is the product of the four
+# axes.
+seed_nbins_rhoy_hgh = 100
+# Number of Hough-space bins along thetax in the highest multiplicity class. The 4D cell is the product of the
+# four axes.
+seed_nbins_thetax_inf = 100
+# Number of Hough-space bins along thetay in the highest multiplicity class. The 4D cell is the product of the
+# four axes.
+seed_nbins_thetay_inf = 100
+# Number of Hough-space bins along rhox in the highest multiplicity class. The 4D cell is the product of the
+# four axes.
+seed_nbins_rhox_inf = 100
+# Number of Hough-space bins along rhoy in the highest multiplicity class. The 4D cell is the product of the
+# four axes.
+seed_nbins_rhoy_inf = 100
+
+[LUT]
+# Lookup-table bins along x in the low multiplicity class.
+lut_nbinsx_low = 2000
+# Lookup-table bins along y in the low multiplicity class.
+lut_nbinsy_low = 4000
+# Lookup-table bins along x in the middle multiplicity class.
+lut_nbinsx_mid = 2000
+# Lookup-table bins along y in the middle multiplicity class.
+lut_nbinsy_mid = 4000
+# Lookup-table bins along x in the high multiplicity class.
+lut_nbinsx_hgh = 3000
+# Lookup-table bins along y in the high multiplicity class.
+lut_nbinsy_hgh = 6000
+# Lookup-table bins along x in the highest multiplicity class.
+lut_nbinsx_inf = 4000
+# Lookup-table bins along y in the highest multiplicity class.
+lut_nbinsy_inf = 8000
+# Margin added to the chip size along x for the lookup table and occupancy maps (fraction of the chip size).
+lut_scaleX = 0.2
+# Margin added to the chip size along y (fraction of the chip size).
+lut_scaleY = 0.2
+
+[CLUSTER]
+# Pixels touching only at a corner belong to the same cluster.
+allow_diagonals = false
+
+[NOISE]
+# Fraction trimmed from the per-pixel hit distribution before the noise mean and sigma are computed.
+pTrim = 0.05
+# Ignore empty pixels in the noise estimate.
+zeroSupp = true
+# A pixel is noisy above mean + nSigma * sigma.
+nSigma = 10.0
+
+[ALIGNMENT]
+# Gaussian prior width on the shear weak mode (a shift growing linearly with z) [mm/mm]. 0 = off.
+alignment_shear_prior = 1e-05
+# Gaussian prior width on the torsion weak mode (a rotation growing linearly with z) [rad/mm]. 0 = off.
+alignment_torsion_prior = 0.0
+# Gaussian prior on the z-scale weak mode (dz proportional to z), used when z is in axes2align. Absent: the
+# shear prior.
+alignment_zscale_prior = 1e-05
+# The alignment parameters to fit, e.g. xytheta, xyz, xythetaz.
+axes2align = "xyztheta"
+# Number of alignment fit iterations.
+naligniter = 200
+# The minimizer of the alignment fit.
+alignmentmethod = "Powell"
+# 0: minimize sqrt(dx^2+dy^2); 1: minimize sqrt((dx/ex)^2+(dy/ey)^2).
+alignmentwerr = false
+# Do not fit with fewer good tracks than this.
+alignmentmintrks = 25
+
+# Fit bounds per parameter: {dx = {min, max}, dy = ..., theta = ...}.
+[ALIGNMENT.alignmentbounds]
+dx = {min = -0.5, max = 0.5}
+dy = {min = -0.5, max = 0.5}
+dz = {min = -0.5, max = 0.5}
+theta = {min = -0.05, max = 0.05}
+
+[FIT]
+# The track fit: CHI2, MLE or SVD.
+fit_method = "MLE"
+# Use the fast closed-form chi2 line fit.
+fit_chi2_fast = true
+# Keep the MLE scattering term fixed (Highland at fit_theta2_pMeV) instead of fitting it.
+fit_fixtheta2 = true
+# The momentum [MeV] of the fixed Highland scattering term (beam: the beam momentum; cosmics: 2200-2400).
+fit_theta2_pMeV = 2400.0
+# The stored chi2 = r^T V^-1 r with the fixed theta2 (0: the measurement errors only).
+fit_chi2_with_theta2 = true
+# The first-stage chi2 minimizer.
+fit_chi2_method0 = "Powell"
+# The second-stage chi2 minimizers, tried in order.
+fit_chi2_method1 = ["Nelder-Mead", "Powell"]
+# 1: all the material between the first and last hit, layer by layer (chips, both staves' boards, air). Absent:
+# 1 for ELI, 0 for E320.
+fit_material_layers = true
+
+[CUTS]
+# The cut-flow stages counted in h_cutflow, in order: any of All, BeamQC, 0Err, Non-empty, N_{hits/lyr}>0,
+# N_{hits/lyr}^{ROI}>0, N_{cls/lyr}>0, N_{seeds}>0, Fitted, #chi^{2}/N_{DoF}#leqX, Geo, Btrfly. A stage left out
+# is not counted. The butterfly cut (cut_RoI_btrfly) needs its Btrfly stage; a job without the stage leaves the
+# cut and its cut_RoI_btrfly_* keys out.
+cuts = ["All", "BeamQC", "0Err", "Non-empty", "N_{hits/lyr}>0", "N_{hits/lyr}^{ROI}>0", "N_{cls/lyr}>0", "N_{seeds}>0", "Fitted", "#chi^{2}/N_{DoF}#leqX", "Geo"]
+# The chi2/dof acceptance window [min, max]; the pickles keep only these tracks.
+cut_chi2dof = [0.0001, 5000.0]
+# Reject tracks with a cluster larger than this (pixels).
+cut_maxcls = 100.0
+# Allow several tracks to share a cluster (0: one-pass removal of the worse tracks).
+cut_allow_shared_clusters = false
+# Remove shared clusters iteratively (best chi2 first, drop every track sharing its clusters, repeat). Not
+# together with cut_allow_shared_clusters.
+cut_allow_shared_clusters_iterative = true
+# 0: keep only the best-chi2 track in each Hough tunnel.
+cut_allow_multiple_trks_per_tunnel = true
+# Allow tracks whose y falls with z.
+cut_allow_negative_yz_slope = true
+# Which tracks combine and the alignment fits use, by the staves their clusters are on: all, single (one stave
+# only) or cross (both staves). The analysis keeps them all. (Until 24 Dec 2026 in [COMBINE].)
+combine_stave_tracks = "all"
+# With combine_stave_tracks = single: which stave the tracks are on (-1 = either).
+combine_stave_id = -1
+
+[PLOT]
+# Event displays during the reconstruction.
+plot_online_evtdisp = false
+# Event displays during the analysis of the pickles.
+plot_offline_evtdisp = false
+# The event displays also draw, in gray, the clusters on no drawn track (offline needs a reco with
+# saveprimitive_clusters = 1).
+plot_evtdisp_allcls = false
+# How the online html displays carry plotly.js: directory (one shared file, ~50 kB per page) or inline (~5 MB
+# per page, each stands alone).
+plot_online_evtdisp_directoryORinline = "inline"
+# The same for the offline displays.
+plot_offline_evtdisp_directoryORinline = "directory"

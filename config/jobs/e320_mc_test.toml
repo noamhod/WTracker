@@ -1,0 +1,16 @@
+# job e320_mc_test
+# Since 22 Dec 2026 generated AND reconstructed with the high-chi2/dof alignment (e320_jun2026), as the user decided;
+# imported with zero alignment and a perfectly aligned generator. Its catalog keeps only the MC run.
+# run with: wtracker <command> <this file> [--run N ...]
+# the [SECTION] tables below override the layers (1 keys)
+
+[job]
+name = "e320_mc_test"
+imported_from = "conf/config_MC_E320_test.txt"
+layers = ["../setups/e320_mc_jun2026.toml", "../profiles/e320_mc.toml", "../alignment/e320_jun2026.toml"]
+catalog = "../runs/e320_mc_test.toml"
+runs = [943]
+
+[CUTS]
+# The butterfly region of interest at the chip surface (centres per chip).
+cut_RoI_btrfly = true

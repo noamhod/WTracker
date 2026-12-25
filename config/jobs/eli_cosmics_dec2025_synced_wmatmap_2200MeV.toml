@@ -1,0 +1,18 @@
+# job eli_cosmics_dec2025_synced_wmatmap_2200MeV
+# run with: wtracker <command> <this file> [--run N ...]
+# the [SECTION] tables below override the layers (2 keys)
+
+[job]
+name = "eli_cosmics_dec2025_synced_wmatmap_2200MeV"
+imported_from = "conf/config_cosmics_data_ELI-NP_Dec_2025_synced_wmatmap_2200MeV.txt"
+layers = ["../setups/eli_cosmics_dec2025.toml", "../profiles/eli_cosmics.toml", "../alignment/eli_cosmics_dec2025_synced_wmatmap_2200MeV.toml"]
+catalog = "../runs/eli_cosmics_dec2025_synced_wmatmap_2200MeV.toml"
+runs = [53, 54, 55, 56, 57, 58, 59]
+
+[ALIGNMENT]
+# Gaussian prior width on the torsion weak mode (a rotation growing linearly with z) [rad/mm]. 0 = off.
+alignment_torsion_prior = 1.0
+
+[FIT]
+# The momentum [MeV] of the fixed Highland scattering term (beam: the beam momentum; cosmics: 2200-2400).
+fit_theta2_pMeV = 2200.0

@@ -1,0 +1,47 @@
+# job e320_jun2026_bkg_HT1500
+# The beam-background runs 934-939 (beam on, foil out) at HT1500: the training background of the dark-current BDT
+# (studies/darkcurrent conf/BKG1500_93x.txt).
+# run with: wtracker <command> e320_jun2026_bkg_HT1500 [--run 1,2,4-8 | --run all]
+
+[job]
+name = "e320_jun2026_bkg_HT1500"
+layers = ["../setups/e320_jun2026.toml", "../profiles/e320_beam_2026.toml", "../alignment/e320_jun2026.toml"]
+catalog = "../runs/e320_jun2026_bkg.toml"
+runs = [934, 936, 937, 938, 939]
+
+[SEED]
+# the Hough binning of the dark-current BDT: 1500 in every multiplicity class
+seed_nbins_thetax_low = 1500
+seed_nbins_thetay_low = 1500
+seed_nbins_rhox_low = 1500
+seed_nbins_rhoy_low = 1500
+seed_nbins_thetax_mid = 1500
+seed_nbins_thetay_mid = 1500
+seed_nbins_rhox_mid = 1500
+seed_nbins_rhoy_mid = 1500
+seed_nbins_thetax_hgh = 1500
+seed_nbins_thetay_hgh = 1500
+seed_nbins_rhox_hgh = 1500
+seed_nbins_rhoy_hgh = 1500
+seed_nbins_thetax_inf = 1500
+seed_nbins_thetay_inf = 1500
+seed_nbins_rhox_inf = 1500
+seed_nbins_rhoy_inf = 1500
+
+[CUTS]
+# the dark-current BDT (off; switch on with --set CUTS.cut_bdt=true or here): see docs/bdt.md
+cut_bdt = false
+cut_bdt_model = "e320_jun2026_darkcurrent_HT1500"
+cut_bdt_wp = 0.10
+# Spot RoI centre x [mm].
+cut_RoI_spot_xcenter = -1.0
+# Spot RoI centre y [mm].
+cut_RoI_spot_ycenter = -1.0
+# Spot RoI half axis x [mm].
+cut_RoI_spot_radius_x = -1.0
+# Spot RoI half axis y [mm].
+cut_RoI_spot_radius_y = -1.0
+# 0: keep only the best-chi2 track in each Hough tunnel.
+cut_allow_multiple_trks_per_tunnel = false
+# Spot half axis y [mm].
+cut_spot_radius_y = 5.0

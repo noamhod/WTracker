@@ -1,0 +1,76 @@
+# alignment e320_jun2026
+# imported from the old conf/config_beam_data_E320_prototype_tracker_Jun102026_alignment.txt
+# layer: alignment  (keys documented in docs/configuration.md)
+#
+# The HIGH-chi2/dof-based alignment of the June 2026 data: its first iteration was fitted on the tracks of the
+# high-chi2/dof population of the unaligned runs 943-958 (400 < chi2/dof < 550), the next ones on ever tighter
+# windows (15-45, then 0.5-3); see the history at the end. Used by all the June 2026 jobs and the June 2026 MC
+# (whose generators are misaligned with the same numbers). The low-chi2/dof alternative (the old alignmentX) was
+# removed from config/ on 22 Dec 2026 (config/.backup/removed_2026-12-22/).
+
+[ALIGNMENT]
+
+# Per-chip alignment constants: {ALPIDE_k = {dx, dy, theta, ...}} in mm and rad.
+[ALIGNMENT.misalignment]
+ALPIDE_0 = {dx = 0.0, dy = 0.0, theta = 0.0}
+ALPIDE_1 = {dx = 0.108, dy = -0.105, theta = -0.00234}
+ALPIDE_2 = {dx = 0.0877, dy = -0.124, theta = 0.00133}
+ALPIDE_3 = {dx = 0.0653, dy = -0.0648, theta = -0.00172}
+ALPIDE_4 = {dx = -0.0915, dy = 0.0977, theta = 0.000697}
+
+[GLOBALIGNMENT]
+# Global rotation of the whole tracker about x [degrees].
+global_corr_thetax = 0.0
+# Global rotation about y [degrees].
+global_corr_thetay = 0.0
+# Global rotation about z [degrees].
+global_corr_thetaz = 0.0
+# Global shift along x [mm].
+global_corr_dx = 0.0
+# Global shift along y [mm].
+global_corr_dy = 0.0
+# Global shift along z [mm].
+global_corr_dz = 0.0
+
+
+# --------------------------------------------------------------------------------------------------------------------
+# The alignment history, copied verbatim from the old conf/config_beam_data_E320_prototype_tracker_Jun102026_alignment.txt ([ALIGNMENT], lines 484-520; no global-alignment iterations there).
+# Lines starting with "#=" were live there: the last iteration, which is what the tables above hold.
+# --------------------------------------------------------------------------------------------------------------------
+#####################################
+### DEFAULT MISALIGNMENT (before doing the alignment procedure):
+# misalignment = ALPIDE_0:dx=0,dy=0,theta=0 ALPIDE_1:dx=0,dy=0,theta=0 ALPIDE_2:dx=0,dy=0,theta=0 ALPIDE_3:dx=0,dy=0,theta=0 ALPIDE_4:dx=0,dy=0,theta=0
+#####################################
+
+
+
+#####################################
+#### based on runs [943, 945, 949, 951, 954, 955, 956, 958]
+### iteration 0 with the const cls errors (5um), HT binning 500^4, minpairs=6, maxclsperlyr=1, alwshrcls, alwmlttrkpertnl1, strip cut (8±5,-15±5), 400<chi2/dof<550 cut: 1383 tracks
+# Done collecting 1338 tracks (out of 1338) with chisqtot0=3782381.7803173773 and nll0=1635.5890543055289. Now going to fit misalignments
+# Starting Powell Alignment with Hesse errors...
+# Optimization terminated successfully.
+#          Current function value: 1201702.335559
+#          Iterations: 7
+#          Function evaluations: 543
+# ----------------------------------------
+# Alignment axes: xytheta
+# Reference detectors: ['ALPIDE_0']
+# Tracks used: 1338
+# Success?     True
+# nll:     898.132462 (original: 1635.589054)
+# chi2:        1986549.667932 (original: 3782381.780317)
+# theta final: [-0.00244854 -0.00034363 -0.00071555  0.00043439]
+# weak modes of this answer:  shear x = -5.107e-06 mm/mm   shear y = -9.172e-06 mm/mm   torsion = -5.908e-06 rad/mm   (priors: shear 1e-05, torsion 0.0)
+# the shear of this step as a global rotation:  global_corr_thetay += -2.9259e-04 deg   global_corr_thetax += +5.2550e-04 deg   (the config takes degrees)
+# Parameters:  [ 0.08056932  0.05576568  0.03556267 -0.07546318 -0.07087484 -0.06977811
+#  -0.03857878  0.08016609 -0.00244854 -0.00034363 -0.00071555  0.00043439]
+# Errors:      [2.66746169e-04 4.27676964e-04 6.14524050e-04 8.12743322e-04
+#  2.76847697e-04 4.60409345e-04 6.66535072e-04 8.82891274e-04
+#  2.79067587e-05 2.86197648e-05 2.79630979e-05 3.73394609e-06]
+# ----------------------------------------
+# misalignment = ALPIDE_0:dx=0.00E+00,dy=0.00E+00,theta=0.00E+00 ALPIDE_1:dx=8.06E-02,dy=-7.09E-02,theta=-2.45E-03 ALPIDE_2:dx=5.58E-02,dy=-6.98E-02,theta=-3.44E-04 ALPIDE_3:dx=3.56E-02,dy=-3.86E-02,theta=-7.16E-04 ALPIDE_4:dx=-7.55E-02,dy=8.02E-02,theta=4.34E-04
+### iteration 1 with the proper cls errors, HT binning 1000^4, minpairs=6, maxclsperlyr=1, alwshrcls, strip cut (12±5,-20±5), 15<chi2/dof<45 cut: 4000 tracks (500 good random tracks per sample)
+# misalignment = ALPIDE_0:dx=0.00E+00,dy=0.00E+00,theta=0.00E+00 ALPIDE_1:dx=1.03E-01,dy=-9.89E-02,theta=-2.41E-03 ALPIDE_2:dx=8.08E-02,dy=-1.13E-01,theta=9.15E-04 ALPIDE_3:dx=5.98E-02,dy=-5.99E-02,theta=-1.70E-03 ALPIDE_4:dx=-8.84E-02,dy=9.42E-02,theta=7.22E-04
+### iteration 2 with the proper cls errors, HT binning 1500^4, minpairs=7, maxclsperlyr=0, alwshrcls, strip cut (12±5,-20±5), 0.5<chi2/dof<3 cut: 4000 tracks (500 good random tracks per sample)
+#= misalignment = ALPIDE_0:dx=0.00E+00,dy=0.00E+00,theta=0.00E+00 ALPIDE_1:dx=1.08E-01,dy=-1.05E-01,theta=-2.34E-03 ALPIDE_2:dx=8.77E-02,dy=-1.24E-01,theta=1.33E-03 ALPIDE_3:dx=6.53E-02,dy=-6.48E-02,theta=-1.72E-03 ALPIDE_4:dx=-9.15E-02,dy=9.77E-02,theta=6.97E-04

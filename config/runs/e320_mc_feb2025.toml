@@ -1,0 +1,34 @@
+# run catalog e320_mc_feb2025
+# imported from the old conf/config_MC_E320_feb2025.txt
+
+[catalog]
+name = "e320_mc_feb2025"
+facility = "E320"
+source = "conf/config_MC_E320_feb2025.txt"
+
+# for every run below, unless the run says otherwise
+[overrides.BEAMQUALITY]
+toro_direction = "both"
+toro2040 = [0.0, 5.0, 0.0]
+toro2452 = [0.0, 5.0, 0.0]
+toro3163 = [0.0, 5.0, 0.0]
+toro3255 = [0.0, 5.0, 0.0]
+pmt_direction = "up"
+pmt3060 = [0.0, 5.0, 0.0]
+pmt3070 = [0.0, 5.0, 0.0]
+pmt3179 = [0.0, 5.0, 0.0]
+pmt3350 = [0.0, 5.0, 0.0]
+pmt3360 = [0.0, 5.0, 0.0]
+radmon_direction = "up"
+radmon = [0.0, 3.0, 0.0]
+bpm_direction = "down"
+bpm_pb_3156 = [0.0, 5.0, 0.0]
+bpm_q0_3218 = [0.0, 5.0, 0.0]
+bpm_q1_3265 = [0.0, 5.0, 0.0]
+bpm_q2_3315 = [0.0, 5.0, 0.0]
+
+[runs.502]
+file = "data/e320_mc_feb2025_fr4_misaligned_wobkg/runs/tree_Run1.root"
+first2process = 0
+nmax2process = 0
+description = "like run502 (Be window in), generated with the Feb 2025 high-chi2/dof misalignment (gen_E320_Feb2025.json); with the FR-4 board on rows 427-511 (23 Dec 2026; the board-less file: the same path without _fr4)"

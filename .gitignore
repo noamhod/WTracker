@@ -1,0 +1,33 @@
+# environment
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+
+# machine-local settings (copy local.example.toml)
+local.toml
+
+# outputs go below the output root, by default WTracker_data/ NEXT TO the repo; this only guards an
+# output_root set inside it
+output/
+
+# the backups the tools make before changing a config file (git keeps the committed history)
+config/.backup/
+
+# data never goes into git
+*.root
+*.pkl
+*.pickle
+
+# editor / OS
+.DS_Store
+.idea/
+.vscode/
+
+# DetectorEvent: the ROOT dictionaries are built per machine (tools/build_detector_event.sh)
+DetectorEvent/*/build/
+DetectorEvent/*/*.dylib
+DetectorEvent/*/*.so
+DetectorEvent/*/*.pcm
+DetectorEvent/*/*.rootmap
+DetectorEvent/*/module.modulemap

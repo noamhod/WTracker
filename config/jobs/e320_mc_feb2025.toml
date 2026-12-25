@@ -1,0 +1,88 @@
+# job e320_mc_feb2025
+# Since 22 Dec 2026 generated AND reconstructed with the high-chi2/dof alignment (e320_feb2025), as the user decided;
+# imported with zero alignment and a perfectly aligned generator. Its catalog keeps only the MC run.
+# run with: wtracker <command> <this file> [--run N ...]
+# the [SECTION] tables below override the layers (25 keys)
+
+[job]
+name = "e320_mc_feb2025"
+imported_from = "conf/config_MC_E320_feb2025.txt"
+layers = ["../setups/e320_mc_feb2025.toml", "../profiles/e320_mc.toml", "../alignment/e320_feb2025.toml"]
+catalog = "../runs/e320_mc_feb2025.toml"
+runs = [502]
+
+[SEED]
+# Number of Hough-space bins along thetax in the high multiplicity class. The 4D cell is the product of the four
+# axes.
+seed_nbins_thetax_hgh = 1000
+# Number of Hough-space bins along thetay in the high multiplicity class. The 4D cell is the product of the four
+# axes.
+seed_nbins_thetay_hgh = 1000
+# Number of Hough-space bins along rhox in the high multiplicity class. The 4D cell is the product of the four
+# axes.
+seed_nbins_rhox_hgh = 1000
+# Number of Hough-space bins along rhoy in the high multiplicity class. The 4D cell is the product of the four
+# axes.
+seed_nbins_rhoy_hgh = 1000
+# Number of Hough-space bins along thetax in the highest multiplicity class. The 4D cell is the product of the
+# four axes.
+seed_nbins_thetax_inf = 1000
+# Number of Hough-space bins along thetay in the highest multiplicity class. The 4D cell is the product of the
+# four axes.
+seed_nbins_thetay_inf = 1000
+# Number of Hough-space bins along rhox in the highest multiplicity class. The 4D cell is the product of the
+# four axes.
+seed_nbins_rhox_inf = 1000
+# Number of Hough-space bins along rhoy in the highest multiplicity class. The 4D cell is the product of the
+# four axes.
+seed_nbins_rhoy_inf = 1000
+
+[FIT]
+# The momentum [MeV] of the fixed Highland scattering term (beam: the beam momentum; cosmics: 2200-2400).
+fit_theta2_pMeV = 2500.0
+
+[CUTS]
+# Dark-current window, residual x max [mm].
+cut_dk_algn_dxmax = 0.09
+# Spot RoI centre x [mm].
+cut_RoI_spot_xcenter = 0.0
+# Spot RoI centre y [mm].
+cut_RoI_spot_ycenter = 0.0
+# Spot RoI half axis x [mm].
+cut_RoI_spot_radius_x = 0.0
+# Spot RoI half axis y [mm].
+cut_RoI_spot_radius_y = 0.0
+# Butterfly long half axis [mm].
+cut_RoI_btrfly_long_radius = -1.0
+# Butterfly short half axis [mm].
+cut_RoI_btrfly_shrt_radius = -1.0
+# Butterfly curvature parameter.
+cut_RoI_btrfly_theta_curv = -1.0
+# Spot half axis x [mm].
+cut_spot_radius_x = 2.0
+# Spot half axis y [mm].
+cut_spot_radius_y = 10.0
+# Spot centre x [mm].
+cut_spot_xcenter = -2.6
+# Spot centre y [mm].
+cut_spot_ycenter = 10.6
+# Strip centre x [mm].
+cut_strip_xcenter = 9.0
+# Strip centre y [mm].
+cut_strip_ycenter = -4.0
+
+# Chip -> butterfly centre x [mm].
+[CUTS.cut_RoI_btrfly_xcenter]
+ALPIDE_0 = -1.0
+ALPIDE_1 = -1.0
+ALPIDE_2 = -1.0
+ALPIDE_3 = -1.0
+ALPIDE_4 = -1.0
+
+# Chip -> butterfly centre y [mm].
+[CUTS.cut_RoI_btrfly_ycenter]
+ALPIDE_0 = -1.0
+ALPIDE_1 = -1.0
+ALPIDE_2 = -1.0
+ALPIDE_3 = -1.0
+ALPIDE_4 = -1.0

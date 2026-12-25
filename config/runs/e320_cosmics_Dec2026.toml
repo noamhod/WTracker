@@ -1,0 +1,43 @@
+# run catalog e320_cosmics_Dec2026
+# made by `wtracker web` (new job) on 2026-12-23 16:29
+
+[catalog]
+name = "e320_cosmics_Dec2026"
+facility = "ELI"
+data_dir = "data/e320_cosmics_Dec2026/runs"
+file_pattern = "tree_Run{run}.root"
+
+[runs.1304]
+first2process = 0
+nmax2process = 0
+description = "run 1304, added 2026-12-23 16:29"
+
+[runs.1305]
+first2process = 0
+nmax2process = 0
+description = "run 1305, added 2026-12-23 16:29"
+
+[runs.1306]
+first2process = 0
+nmax2process = 0
+description = "run 1306, added 2026-12-23 16:29"
+
+[runs.1307]
+first2process = 0
+nmax2process = 0
+description = "run 1307, added 2026-12-23 16:29"
+
+[runs.1308]
+first2process = 0
+nmax2process = 0
+description = "run 1308, added 2026-12-23 16:29"
+
+[runs.1309]
+first2process = 0
+nmax2process = 0
+description = "run 1309, added 2026-12-23 16:29"
+
+[runs.1310]
+first2process = 0
+nmax2process = 0
+description = "run 1310, added 2026-12-23 16:29"

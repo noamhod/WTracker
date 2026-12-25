@@ -1,0 +1,31 @@
+# alignment iteration 2 of job e320_cosmics_Dec2026: adopted on 2026-12-24 21:44 from <output_root>/e320_cosmics_Dec2026/alignment/chips_refALPIDE_0/chips_refALPIDE_0_alltrks_alignment.toml
+# (the job's alignment before: alignment/e320_cosmics_Dec2026.toml)
+# alignment chips_refALPIDE_0_alltrks
+# written by `wtracker align chips` on 2026-12-24 21:43 from job e320_cosmics_Dec2026 (layers: e320_cosmics_Dec2026.toml, e320_cosmics_Dec2026.toml, e320_cosmics_Dec2026.toml), runs 1304, 1305, 1306, 1307, 1308, 1309, 1310
+# axes2align = xyztheta, references: ALPIDE_0
+# fit: {"step": "chips", "job": "e320_cosmics_Dec2026", "iteration": 0, "runs": [1304, 1305, 1306, 1307, 1308, 1309, 1310], "base": "alignment/e320_cosmics_Dec2026.toml", "date": "2026-12-24 21:43", "tracks": "all", "stave_id": -1, "cuts": {"cut_chi2dof": [200.0, 400.0], "cut_maxcls": 100.0}, "set": {}, "axes": "xyztheta", "ref": ["ALPIDE_0"]}
+# layer: alignment  (keys documented in docs/configuration.md)
+
+[ALIGNMENT]
+
+# Per-chip alignment constants: {ALPIDE_k = {dx, dy, theta, ...}} in mm and rad.
+[ALIGNMENT.misalignment]
+ALPIDE_0 = {dx = 0.0, dy = 0.0, dz = 0.0, theta = 0.0}
+ALPIDE_1 = {dx = 0.09790031034529556, dy = -0.0983985982180593, dz = 0.034425697212532705, theta = -0.0024097683786931004}
+ALPIDE_2 = {dx = 0.07824701201562911, dy = -0.11613847934886362, dz = -0.03307016760939892, theta = 0.0014859636481707073}
+ALPIDE_3 = {dx = 0.055062692064946184, dy = -0.0469766349547337, dz = 0.011335536022291405, theta = -0.0018436754882764973}
+ALPIDE_4 = {dx = -0.1048956024485162, dy = 0.1179013655613742, dz = -0.0005552307864477469, theta = 0.00047783378741935725}
+
+[GLOBALIGNMENT]
+# Global rotation of the whole tracker about x [degrees].
+global_corr_thetax = 0.0
+# Global rotation about y [degrees].
+global_corr_thetay = 0.0
+# Global rotation about z [degrees].
+global_corr_thetaz = 0.0
+# Global shift along x [mm].
+global_corr_dx = 0.0
+# Global shift along y [mm].
+global_corr_dy = 0.0
+# Global shift along z [mm].
+global_corr_dz = 0.0

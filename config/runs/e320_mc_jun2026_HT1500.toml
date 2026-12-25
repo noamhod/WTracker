@@ -1,0 +1,49 @@
+# run catalog e320_mc_jun2026_HT1500
+# the fast-MC samples of the dark-current BDT (generator configs config/mc/gen_E320_Jun2026_dk_*.json), below
+# data_root; make each one with, e.g.
+#   wtracker mc gen_E320_Jun2026_dk_signal_v5.json --job e320_mc_jun2026_HT1500 \
+#       --out <data_root>/data/e320_dkstudy/MC943v5_fr4/runs/tree_RunX.root
+# (the generator tags the folder _misaligned_wbkg and puts the run number in the name: the paths below)
+
+[catalog]
+name = "e320_mc_jun2026_HT1500"
+facility = "E320"
+
+[overrides.BEAMQUALITY]
+# required keys; not used by the MC (checkbadtriggers is off). As the study's MC configs had them
+toro_direction = "both"
+toro2040 = [0.0, 5.0, 0.05]
+toro2452 = [0.0, 5.0, 0.05]
+toro3163 = [0.0, 5.0, 0.05]
+toro3255 = [0.0, 5.0, 0.05]
+pmt_direction = "up"
+pmt3060 = [1.0, 15.0, 0.01]
+pmt3070 = [0.0, 5.0, 0.01]
+pmt3179 = [0.0, 5.0, 0.01]
+pmt3350 = [0.0, 5.0, 0.01]
+pmt3360 = [0.0, 5.0, 0.01]
+radmon_direction = "up"
+radmon = [0.0, 3.0, 0.05]
+bpm_direction = "down"
+bpm_pb_3156 = [0.0, 25.0, 0.01]
+bpm_q0_3218 = [0.0, 25.0, 0.01]
+bpm_q1_3265 = [0.0, 25.0, 0.01]
+bpm_q2_3315 = [0.0, 25.0, 0.01]
+
+[runs.60]
+file = "data/e320_dkstudy/MC943v5_fr4_misaligned_wbkg/runs/tree_Run60.root"
+first2process = 0
+nmax2process = 0
+description = "signal MC v5: the Run943-like core and broad populations with background, 2000 events (gen_E320_Jun2026_dk_signal_v5.json); with the FR-4 board on rows 427-511 (23 Dec 2026; the board-less file: the same path without _fr4)"
+
+[runs.51]
+file = "data/e320_dkstudy/MCBoff_fr4_misaligned_wbkg/runs/tree_Run51.root"
+first2process = 0
+nmax2process = 0
+description = "background MC, beam off (~Run940), 15000 events (gen_E320_Jun2026_dk_bkg_off.json); with the FR-4 board on rows 427-511 (23 Dec 2026; the board-less file: the same path without _fr4)"
+
+[runs.52]
+file = "data/e320_dkstudy/MCBon_fr4_misaligned_wbkg/runs/tree_Run52.root"
+first2process = 0
+nmax2process = 0
+description = "background MC, beam on (~Runs 936-939), 15000 events (gen_E320_Jun2026_dk_bkg_on.json); with the FR-4 board on rows 427-511 (23 Dec 2026; the board-less file: the same path without _fr4)"

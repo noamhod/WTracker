@@ -1,0 +1,56 @@
+# alignment e320_nov2025
+# imported from the old conf/config_beam_data_E320_prototype_tracker_Nov2025.txt
+# layer: alignment  (keys documented in docs/configuration.md)
+
+[ALIGNMENT]
+
+# Per-chip alignment constants: {ALPIDE_k = {dx, dy, theta, ...}} in mm and rad.
+[ALIGNMENT.misalignment]
+ALPIDE_0 = {dx = 0.0, dy = 0.0, theta = 0.0}
+ALPIDE_1 = {dx = -0.00143, dy = 0.00959, theta = -0.00134}
+ALPIDE_2 = {dx = 0.0412, dy = -0.0733, theta = 0.00174}
+ALPIDE_3 = {dx = 0.0708, dy = -0.0782, theta = -0.00142}
+ALPIDE_4 = {dx = -0.0245, dy = 0.0196, theta = 0.000398}
+
+[GLOBALIGNMENT]
+# Global rotation of the whole tracker about x [degrees].
+global_corr_thetax = 0.172
+# Global rotation about y [degrees].
+global_corr_thetay = 0.0
+# Global rotation about z [degrees].
+global_corr_thetaz = 0.0
+# Global shift along x [mm].
+global_corr_dx = 0.0
+# Global shift along y [mm].
+global_corr_dy = 0.0
+# Global shift along z [mm].
+global_corr_dz = 0.0
+
+
+# --------------------------------------------------------------------------------------------------------------------
+# The alignment history, copied verbatim from the old conf/config_beam_data_E320_prototype_tracker_Nov2025.txt ([ALIGNMENT], lines 238-246; [GLOBALALIGNMENT], lines 269-280).
+# Lines starting with "#=" were live there: the last iteration, which is what the tables above hold.
+# --------------------------------------------------------------------------------------------------------------------
+#####################################
+### DEFAULT MISALIGNMENT (before doing the alignment procedure):
+# misalignment = ALPIDE_0:dx=0,dy=0,theta=0 ALPIDE_1:dx=0,dy=0,theta=0 ALPIDE_2:dx=0,dy=0,theta=0 ALPIDE_3:dx=0,dy=0,theta=0 ALPIDE_4:dx=0,dy=0,theta=0
+#####################################
+
+#####################################
+### FITTED MISALIGNMENT WITH THE DX,DY CUT AT ALPIDE_3 AND 10<CHI2<25 USING ALPIDE_0 AS REF
+#= misalignment  = ALPIDE_0:dx=0,dy=0,theta=0 ALPIDE_1:dx=-1.43E-03,dy=9.59E-03,theta=-1.34E-03 ALPIDE_2:dx=4.12E-02,dy=-7.33E-02,theta=1.74E-03 ALPIDE_3:dx=7.08E-02,dy=-7.82E-02,theta=-1.42E-03 ALPIDE_4:dx=-2.45E-02,dy=1.96E-02,theta=3.98E-04
+#####################################
+
+# [GLOBALALIGNMENT] (the global corrections tried; the live ones, "#=", are the values above):
+# global_corr_thetax = 0
+# global_corr_thetay = 0
+# global_corr_thetaz = 0
+# global_corr_dx     = 0
+# global_corr_dy     = 0
+# global_corr_dz     = 0
+#= global_corr_thetax = 0.172
+#= global_corr_thetay = 0
+#= global_corr_thetaz = 0
+#= global_corr_dx     = 0
+#= global_corr_dy     = 0
+#= global_corr_dz     = 0

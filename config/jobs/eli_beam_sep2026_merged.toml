@@ -1,0 +1,35 @@
+# job eli_beam_sep2026_merged
+# run with: wtracker <command> <this file> [--run N ...]
+# the [SECTION] tables below override the layers (7 keys)
+
+[job]
+name = "eli_beam_sep2026_merged"
+imported_from = "conf/config_beam_data_ELI-NP_Sep17_2026_merged.txt"
+layers = ["../setups/eli_beam_sep2026.toml", "../profiles/eli_beam.toml", "../alignment/eli_cosmics_dec2025_synced_wmatmap_2200MeV.toml"]
+catalog = "../runs/eli_beam_sep2026_merged.toml"
+runs = [1270, 1271]
+
+[RUN]
+# Keep all the clusters of every event in the pickles (not only those on tracks), e.g. for plot_evtdisp_allcls.
+saveprimitive_clusters = true
+
+[ALIGNMENT]
+# Gaussian prior on the z-scale weak mode (dz proportional to z), used when z is in axes2align. Absent: the
+# shear prior.
+alignment_zscale_prior = 1e-05
+
+[FIT]
+# The stored chi2 = r^T V^-1 r with the fixed theta2 (0: the measurement errors only).
+fit_chi2_with_theta2 = true
+# 1: all the material between the first and last hit, layer by layer (chips, both staves' boards, air). Absent:
+# 1 for ELI, 0 for E320.
+fit_material_layers = true
+
+[CUTS]
+# The chi2/dof acceptance window [min, max]; the pickles keep only these tracks.
+cut_chi2dof = [0.001, 3.0]
+
+[PLOT]
+# The event displays also draw, in gray, the clusters on no drawn track (offline needs a reco with
+# saveprimitive_clusters = 1).
+plot_evtdisp_allcls = true

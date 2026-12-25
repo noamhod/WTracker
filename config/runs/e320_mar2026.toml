@@ -1,0 +1,12 @@
+# run catalog e320_mar2026
+# imported from the old conf/config_beam_data_E320_prototype_tracker_Mar2026.txt
+
+[catalog]
+name = "e320_mar2026"
+facility = "E320"
+source = "conf/config_beam_data_E320_prototype_tracker_Mar2026.txt"
+
+[runs.856]
+file = "data/e320_prototype_beam_Mar2026/runs/tree_Run856.root"
+first2process = 0
+nmax2process = 0

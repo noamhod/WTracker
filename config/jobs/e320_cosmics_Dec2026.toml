@@ -1,0 +1,139 @@
+# job e320_cosmics_Dec2026
+# made by `wtracker web` (new job) on 2026-12-23 16:29
+# run with: wtracker <command> <this file> [--run 1,2,4-8 | --run all]
+# alignment set to iteration 0 on 2026-12-24 21:33 (`wtracker align rollback`): alignment/e320_cosmics_Dec2026.toml, was alignment/e320_cosmics_Dec2026.toml (iteration 2)
+# edited in `wtracker web` on 2026-12-24 21:36: CUTS.cut_chi2dof = [0.0001, 1000], SEED.seed_min_layerpairs = 3, SEED.seed_nbins_rhox_hgh = 20, SEED.seed_nbins_rhox_inf = 20, SEED.seed_nbins_rhox_low = 20, SEED.seed_nbins_rhox_mid = 20, SEED.seed_nbins_rhoy_hgh = 20, SEED.seed_nbins_rhoy_inf = 20, SEED.seed_nbins_rhoy_low = 20, SEED.seed_nbins_rhoy_mid = 20, SEED.seed_nbins_thetax_hgh = 20, SEED.seed_nbins_thetax_inf = 20, SEED.seed_nbins_thetax_low = 20, SEED.seed_nbins_thetax_mid = 20, SEED.seed_nbins_thetay_hgh = 20, SEED.seed_nbins_thetay_inf = 20, SEED.seed_nbins_thetay_low = 20, SEED.seed_nbins_thetay_mid = 20
+# edited in `wtracker web` on 2026-12-24 21:42: CUTS.cut_chi2dof = [200, 400]
+# alignment iteration 2 adopted on 2026-12-24 21:44 (`wtracker align adopt --in-place`): alignment/e320_cosmics_Dec2026/iter2.toml, was alignment/e320_cosmics_Dec2026.toml
+# edited in `wtracker web` on 2026-12-24 21:45: CUTS.cut_chi2dof = [0.0001, 1000]
+# edited in `wtracker web` on 2026-12-25 07:25: CUTS.cut_chi2dof = [0.0001, 5]
+# alignment iteration 3 adopted on 2026-12-25 07:26 (`wtracker align adopt --in-place`): alignment/e320_cosmics_Dec2026/iter3.toml, was alignment/e320_cosmics_Dec2026/iter2.toml
+# edited in `wtracker web` on 2026-12-25 07:29: CUTS.cut_chi2dof = [0.0001, 1000], SEED.seed_min_layerpairs = 8, SEED.seed_nbins_rhox_hgh = 50, SEED.seed_nbins_rhox_inf = 50, SEED.seed_nbins_rhox_low = 50, SEED.seed_nbins_rhox_mid = 50, SEED.seed_nbins_rhoy_hgh = 50, SEED.seed_nbins_rhoy_inf = 50, SEED.seed_nbins_rhoy_low = 50, SEED.seed_nbins_rhoy_mid = 50, SEED.seed_nbins_thetax_hgh = 50, SEED.seed_nbins_thetax_inf = 50, SEED.seed_nbins_thetax_low = 50, SEED.seed_nbins_thetax_mid = 50, SEED.seed_nbins_thetay_hgh = 50, SEED.seed_nbins_thetay_inf = 50, SEED.seed_nbins_thetay_low = 50, SEED.seed_nbins_thetay_mid = 50
+# alignment iteration 4 adopted on 2026-12-25 07:42 (`wtracker align adopt --in-place`): alignment/e320_cosmics_Dec2026/iter4.toml, was alignment/e320_cosmics_Dec2026/iter3.toml
+# alignment set to iteration 3 on 2026-12-25 07:43 (`wtracker align rollback`): alignment/e320_cosmics_Dec2026/iter3.toml, was alignment/e320_cosmics_Dec2026/iter4.toml (iteration 4)
+# edited in `wtracker web` on 2026-12-25 07:44: CUTS.cut_chi2dof = [0.0001, 3]
+# alignment iteration 5 adopted on 2026-12-25 07:45 (`wtracker align adopt --in-place`): alignment/e320_cosmics_Dec2026/iter5.toml, was alignment/e320_cosmics_Dec2026/iter3.toml
+# edited in `wtracker web` on 2026-12-25 07:46: CUTS.cut_chi2dof = [0.0001, 1000], SEED.seed_min_layerpairs = 9, SEED.seed_nbins_rhox_hgh = 100, SEED.seed_nbins_rhox_inf = 100, SEED.seed_nbins_rhox_low = 100, SEED.seed_nbins_rhox_mid = 100, SEED.seed_nbins_rhoy_hgh = 100, SEED.seed_nbins_rhoy_inf = 100, SEED.seed_nbins_rhoy_low = 100, SEED.seed_nbins_rhoy_mid = 100, SEED.seed_nbins_thetax_hgh = 100, SEED.seed_nbins_thetax_inf = 100, SEED.seed_nbins_thetax_low = 100, SEED.seed_nbins_thetax_mid = 100, SEED.seed_nbins_thetay_hgh = 100, SEED.seed_nbins_thetay_inf = 100, SEED.seed_nbins_thetay_low = 100, SEED.seed_nbins_thetay_mid = 100
+# edited in `wtracker web` on 2026-12-25 07:53: CUTS.cut_chi2dof = [0.0001, 3]
+# alignment iteration 6 adopted on 2026-12-25 07:53 (`wtracker align adopt --in-place`): alignment/e320_cosmics_Dec2026/iter6.toml, was alignment/e320_cosmics_Dec2026/iter5.toml
+# edited in `wtracker web` on 2026-12-25 07:54: CUTS.cut_chi2dof = [0.0001, 1000]
+# edited in `wtracker web` on 2026-12-25 08:02: CUTS.cut_chi2dof = [0.0001, 2]
+# alignment iteration 7 adopted on 2026-12-25 08:02 (`wtracker align adopt --in-place`): alignment/e320_cosmics_Dec2026/iter7.toml, was alignment/e320_cosmics_Dec2026/iter6.toml
+# edited in `wtracker web` on 2026-12-25 08:03: CUTS.cut_chi2dof = [0.0001, 1000]
+# edited in `wtracker web` on 2026-12-25 08:09: CUTS.cut_chi2dof = [0.0001, 3]
+# edited in `wtracker web` on 2026-12-25 09:36: PLOT.plot_offline_evtdisp = true
+# edited in `wtracker web` on 2026-12-25 11:08: PLOT.plot_evtdisp_allcls = true
+
+[job]
+name = "e320_cosmics_Dec2026"
+description = "new job, made on 2026-12-23 16:29"
+layers = ["../setups/e320_cosmics_Dec2026.toml", "../profiles/e320_cosmics_Dec2026.toml", "../alignment/e320_cosmics_Dec2026/iter7.toml"]
+catalog = "../runs/e320_cosmics_Dec2026.toml"
+runs = [1304, 1305, 1306, 1307, 1308, 1309, 1310]
+alignment_iteration = 7
+
+[RUN]
+# Which experiment the setup belongs to. Replaces the old guess from the input-file name; it selects the global
+# offsets and the material default.
+facility = "E320"
+# beam or cosmics; changes some defaults and checks (e.g. the cosmics momentum warning).
+runtype = "cosmics"
+# The DetectorEvent dictionary version (a folder under DetectorEvent/) that can read this campaign's raw files.
+detevtlib = "20260318"
+# Do not apply the noisy-pixel mask from the noise analyzer.
+skipmasking = false
+# Keep all the clusters of every event in the pickles (not only those on tracks), e.g. for plot_evtdisp_allcls.
+saveprimitive_clusters = true
+
+[SEED]
+# Number of Hough-space bins along thetax in the low multiplicity class. The 4D cell is the product of the four
+# axes.
+seed_nbins_thetax_low = 100
+# Number of Hough-space bins along thetax in the middle multiplicity class. The 4D cell is the product of the
+# four axes.
+seed_nbins_thetax_mid = 100
+# Number of Hough-space bins along thetax in the high multiplicity class. The 4D cell is the product of the four
+# axes.
+seed_nbins_thetax_hgh = 100
+# Number of Hough-space bins along thetax in the highest multiplicity class. The 4D cell is the product of the
+# four axes.
+seed_nbins_thetax_inf = 100
+# Number of Hough-space bins along thetay in the low multiplicity class. The 4D cell is the product of the four
+# axes.
+seed_nbins_thetay_low = 100
+# Number of Hough-space bins along thetay in the middle multiplicity class. The 4D cell is the product of the
+# four axes.
+seed_nbins_thetay_mid = 100
+# Number of Hough-space bins along thetay in the high multiplicity class. The 4D cell is the product of the four
+# axes.
+seed_nbins_thetay_hgh = 100
+# Number of Hough-space bins along thetay in the highest multiplicity class. The 4D cell is the product of the
+# four axes.
+seed_nbins_thetay_inf = 100
+# Number of Hough-space bins along rhox in the low multiplicity class. The 4D cell is the product of the four
+# axes.
+seed_nbins_rhox_low = 100
+# Number of Hough-space bins along rhox in the middle multiplicity class. The 4D cell is the product of the four
+# axes.
+seed_nbins_rhox_mid = 100
+# Number of Hough-space bins along rhox in the high multiplicity class. The 4D cell is the product of the four
+# axes.
+seed_nbins_rhox_hgh = 100
+# Number of Hough-space bins along rhox in the highest multiplicity class. The 4D cell is the product of the
+# four axes.
+seed_nbins_rhox_inf = 100
+# Number of Hough-space bins along rhoy in the low multiplicity class. The 4D cell is the product of the four
+# axes.
+seed_nbins_rhoy_low = 100
+# Number of Hough-space bins along rhoy in the middle multiplicity class. The 4D cell is the product of the four
+# axes.
+seed_nbins_rhoy_mid = 100
+# Number of Hough-space bins along rhoy in the high multiplicity class. The 4D cell is the product of the four
+# axes.
+seed_nbins_rhoy_hgh = 100
+# Number of Hough-space bins along rhoy in the highest multiplicity class. The 4D cell is the product of the
+# four axes.
+seed_nbins_rhoy_inf = 100
+# How many of the comb(layers,2) layer pairs must agree on a Hough cell for it to be a seed. 0 = all of them.
+seed_min_layerpairs = 9
+
+[DIPOLE]
+# Dipole field [T] (E320), B = p sin(theta)/(0.3 L). The twelve [DIPOLE] keys go together; absent: no dipole (no
+# dipole-exit and flange planes, no momentum from the bend).
+fDipoleTesla = 0.0
+
+[FIT]
+# The momentum [MeV] of the fixed Highland scattering term (beam: the beam momentum; cosmics: 2200-2400).
+fit_theta2_pMeV = 5000.0
+
+[ALIGNMENT]
+# The alignment parameters to fit, e.g. xytheta, xyz, xythetaz.
+axes2align = "xyztheta"
+# Gaussian prior width on the torsion weak mode: a rotation (theta) growing linearly with z [rad/mm]. 0 = off.
+# Unlike a shear it bends tracks that are inclined, so tracks with a spread of slopes measure it: cosmics leave
+# it free (0; a very wide prior such as 1 is the same), ELI found ~0.1 mrad over the stave (~1e-6 rad/mm).
+# Nearly parallel tracks (beam) do not measure it. Few tracks (e.g. the E320 cosmics): if the fitted torsion
+# comes out well above 1e-5 rad/mm, it is not measured, and a prior of 1e-5 holds it like the shear.
+alignment_torsion_prior = 1.0
+# Gaussian prior width on the z-scale weak mode: dz growing linearly with z, a stretch of the telescope [mm/mm];
+# used when z is in axes2align. Straight tracks cannot see it (it rescales every slope); only the multiple
+# scattering does, weakly. In the ELI cosmics a 10x looser prior (1e-4) let dz drift by 3-4 um: keep 1e-5.
+# Absent: the shear prior.
+alignment_zscale_prior = 1e-05
+# Gaussian prior width on the shear weak mode: a shift of dx, dy growing linearly with z (from the mean z of the
+# reference chips) [mm/mm]. 0 = off. Straight tracks cannot see it (every track takes a slightly different
+# slope), so with one reference chip only this prior fixes it. 1e-5 (0.8 um at 80 mm, far below the resolution)
+# means no shear; keep it (ELI cosmics, E320).
+alignment_shear_prior = 1e-05
+
+[CUTS]
+# The chi2/dof window [min, max] of the selected tracks: the analysis keeps only these tracks, and combine and
+# the alignment fits apply the window again (a narrower one there needs no new analysis).
+cut_chi2dof = [0.0001, 3.0]
+
+[PLOT]
+# Event displays during the analysis of the pickles.
+plot_offline_evtdisp = true
+# The event displays also draw, in gray, the clusters on no drawn track (offline needs a reco with
+# saveprimitive_clusters = 1).
+plot_evtdisp_allcls = true

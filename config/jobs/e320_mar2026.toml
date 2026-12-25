@@ -1,0 +1,13 @@
+# job e320_mar2026
+# run with: wtracker <command> <this file> [--run N ...]
+# filled_keys: the old config predates these keys; they were added with the values of filled_from
+# (PRE_KEY_VALUES = the behaviour before the keys existed, see wtracker.config.legacy)
+
+[job]
+name = "e320_mar2026"
+imported_from = "conf/config_beam_data_E320_prototype_tracker_Mar2026.txt"
+filled_keys = ["RUN.hists_light", "SEED.seed_min_layerpairs", "SEED.seed_maxcls_per_layer", "FIT.fit_fixtheta2", "FIT.fit_theta2_pMeV", "CUTS.cut_antidk_algn", "BEAMQUALITY.toro_direction", "BEAMQUALITY.toro2040", "BEAMQUALITY.toro2452", "BEAMQUALITY.toro3163", "BEAMQUALITY.toro3255", "BEAMQUALITY.pmt_direction", "BEAMQUALITY.pmt3060", "BEAMQUALITY.pmt3070", "BEAMQUALITY.pmt3179", "BEAMQUALITY.pmt3350", "BEAMQUALITY.pmt3360", "BEAMQUALITY.radmon_direction", "BEAMQUALITY.radmon", "BEAMQUALITY.bpm_direction", "BEAMQUALITY.bpm_pb_3156", "BEAMQUALITY.bpm_q0_3218", "BEAMQUALITY.bpm_q1_3265", "BEAMQUALITY.bpm_q2_3315"]
+filled_from = "PRE_KEY_VALUES"
+layers = ["../setups/e320_mar2026.toml", "../profiles/e320_mar2026.toml", "../alignment/e320_mar2026.toml"]
+catalog = "../runs/e320_mar2026.toml"
+runs = [856]

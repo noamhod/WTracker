@@ -1,0 +1,66 @@
+# job e320_mc_jun2026_HT1500
+# The fast MC of the dark-current BDT, reconstructed exactly as e320_jun2026_HT1500 (the same layers, HT1500 and
+# cuts) with the MC switches on: the signal MC (run 60) sets the BDT's working points, the background MC (51, 52)
+# validates. The MC files: see the catalog config/runs/e320_mc_jun2026_HT1500.toml.
+# run with: wtracker <command> e320_mc_jun2026_HT1500 [--run 1,2,4-8 | --run all]
+
+[job]
+name = "e320_mc_jun2026_HT1500"
+layers = ["../setups/e320_jun2026.toml", "../profiles/e320_beam_2026.toml", "../alignment/e320_jun2026.toml"]
+catalog = "../runs/e320_mc_jun2026_HT1500.toml"
+runs = [60, 51, 52]
+
+[RUN]
+isMC = true
+isFakeMC = true
+checkbadtriggers = false
+
+[SEED]
+# the Hough binning of the dark-current BDT: 1500 in every multiplicity class
+seed_nbins_thetax_low = 1500
+seed_nbins_thetay_low = 1500
+seed_nbins_rhox_low = 1500
+seed_nbins_rhoy_low = 1500
+seed_nbins_thetax_mid = 1500
+seed_nbins_thetay_mid = 1500
+seed_nbins_rhox_mid = 1500
+seed_nbins_rhoy_mid = 1500
+seed_nbins_thetax_hgh = 1500
+seed_nbins_thetay_hgh = 1500
+seed_nbins_rhox_hgh = 1500
+seed_nbins_rhoy_hgh = 1500
+seed_nbins_thetax_inf = 1500
+seed_nbins_thetay_inf = 1500
+seed_nbins_rhox_inf = 1500
+seed_nbins_rhoy_inf = 1500
+
+[CUTS]
+cut_RoI_btrfly = true
+cut_RoI_btrfly_long_radius = 500.0
+cut_RoI_btrfly_shrt_radius = 27.0
+cut_RoI_btrfly_theta_deg = 2.0
+cut_RoI_btrfly_theta_curv = 200.0
+cut_RoI_spot_xcenter = 0.0
+cut_RoI_spot_ycenter = 0.0
+cut_RoI_spot_radius_x = 0.0
+cut_RoI_spot_radius_y = 0.0
+cut_allow_multiple_trks_per_tunnel = false
+cut_spot_radius_y = 5.0
+# the dark-current BDT (off; switch on with --set CUTS.cut_bdt=true or here): see docs/bdt.md
+cut_bdt = false
+cut_bdt_model = "e320_jun2026_darkcurrent_HT1500"
+cut_bdt_wp = 0.10
+
+[CUTS.cut_RoI_btrfly_xcenter]
+ALPIDE_0 = 472.0
+ALPIDE_1 = 487.0
+ALPIDE_2 = 497.0
+ALPIDE_3 = 507.0
+ALPIDE_4 = 517.0
+
+[CUTS.cut_RoI_btrfly_ycenter]
+ALPIDE_0 = 237.0
+ALPIDE_1 = 242.0
+ALPIDE_2 = 242.0
+ALPIDE_3 = 245.0
+ALPIDE_4 = 242.0

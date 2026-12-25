@@ -1,0 +1,61 @@
+# job e320_jun2026_HT1500
+# The June 2026 beam runs with the June 2026 alignment at HT1500 (all 16 seed_nbins = 1500), Run943's first 2000 entries:
+# the signal sample (Run943) of the dark-current BDT config/bdt/e320_jun2026_darkcurrent_HT1500.toml, as in
+# studies/darkcurrent (conf/HT1500c_943.txt).
+# run with: wtracker <command> e320_jun2026_HT1500 [--run 1,2,4-8 | --run all]
+
+[job]
+name = "e320_jun2026_HT1500"
+layers = ["../setups/e320_jun2026.toml", "../profiles/e320_beam_2026.toml", "../alignment/e320_jun2026.toml"]
+catalog = "../runs/e320_jun2026_HT1500.toml"
+runs = [943]
+
+[SEED]
+# the Hough binning of the dark-current BDT: 1500 in every multiplicity class
+seed_nbins_thetax_low = 1500
+seed_nbins_thetay_low = 1500
+seed_nbins_rhox_low = 1500
+seed_nbins_rhoy_low = 1500
+seed_nbins_thetax_mid = 1500
+seed_nbins_thetay_mid = 1500
+seed_nbins_rhox_mid = 1500
+seed_nbins_rhoy_mid = 1500
+seed_nbins_thetax_hgh = 1500
+seed_nbins_thetay_hgh = 1500
+seed_nbins_rhox_hgh = 1500
+seed_nbins_rhoy_hgh = 1500
+seed_nbins_thetax_inf = 1500
+seed_nbins_thetay_inf = 1500
+seed_nbins_rhox_inf = 1500
+seed_nbins_rhoy_inf = 1500
+
+[CUTS]
+cut_RoI_btrfly = true
+cut_RoI_btrfly_long_radius = 500.0
+cut_RoI_btrfly_shrt_radius = 27.0
+cut_RoI_btrfly_theta_deg = 2.0
+cut_RoI_btrfly_theta_curv = 200.0
+cut_RoI_spot_xcenter = 0.0
+cut_RoI_spot_ycenter = 0.0
+cut_RoI_spot_radius_x = 0.0
+cut_RoI_spot_radius_y = 0.0
+cut_allow_multiple_trks_per_tunnel = false
+cut_spot_radius_y = 5.0
+# the dark-current BDT (off; switch on with --set CUTS.cut_bdt=true or here): see docs/bdt.md
+cut_bdt = false
+cut_bdt_model = "e320_jun2026_darkcurrent_HT1500"
+cut_bdt_wp = 0.10
+
+[CUTS.cut_RoI_btrfly_xcenter]
+ALPIDE_0 = 472.0
+ALPIDE_1 = 487.0
+ALPIDE_2 = 497.0
+ALPIDE_3 = 507.0
+ALPIDE_4 = 517.0
+
+[CUTS.cut_RoI_btrfly_ycenter]
+ALPIDE_0 = 237.0
+ALPIDE_1 = 242.0
+ALPIDE_2 = 242.0
+ALPIDE_3 = 245.0
+ALPIDE_4 = 242.0

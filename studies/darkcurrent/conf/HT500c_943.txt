@@ -1,0 +1,463 @@
+[RUN]
+dbg              = 0
+isMC             = 0
+isFakeMC         = 0
+doVtx            = 0
+runtype          = beam
+### 1 when there is one file per beam shot and the run number needs the last TWO
+### words of the file name (tree_..._Run1270_10.root). 0 for tree_RunNNN.root.
+is_file_per_shot = 0
+checkbadtriggers = 1
+iszerosuppressed = 0
+skipclustering   = 0
+skiptracking     = 0
+doprintout       = 1
+### keep in the pickles ALL the pixels / ALL the clusters of every event (not only those on tracks)
+saveprimitive_pixels   = 0
+saveprimitive_clusters = 0
+nCPU             = 10
+nprintout        = 20
+skipmasking      = 1
+### store large occupancy maps as TH2F and skip their Sumw2 (big per-worker memory saving)
+hists_light      = 1
+detevtlib        = 20260318
+
+##########################################################
+### in all runs:
+### z image = 2009.5 m (tracker 1st layer)
+### z object = 1992.82 m (PICCENT)
+### beam waist=PIC_CENT,
+### M12=0 and M34=0
+##########################################################
+
+
+
+# ##########################################################
+# ### run930
+# ### E320 positrons B, foil in!
+# ### xcorr at -0.035, foil in fully, positrons at the center!
+# ### dipole at 8 GeV
+# ### E=1.93 GeV
+# ### XCORR at -0.035 kG*m
+# first2process = 0
+# nmax2process  = 0
+# inputfile     = data/e320_prototype_beam_Jun102026_darkcurrent/runs/tree_Run930.root
+# [BEAMQUALITY]
+# toro_direction = both
+# toro2040 = 0 5 0.05
+# toro2452 = 0 5 0.05
+# toro3163 = 0 5 0.05
+# toro3255 = 0 5 0.05
+# ###
+# pmt_direction = up
+# pmt3060 = 1 15 0.01
+# pmt3070 = 0 5 0.01
+# pmt3179 = 0 5 0.01
+# pmt3350 = 0 5 0.01
+# pmt3360 = 0 5 0.01
+# ###
+# radmon_direction = up
+# radmon = 0 3 0.05
+# ###
+# bpm_direction = down
+# bpm_pb_3156 = 0 25 0.01
+# bpm_q0_3218 = 0 25 0.01
+# bpm_q1_3265 = 0 25 0.01
+# bpm_q2_3315 = 0 25 0.01
+
+
+### begin 940
+##########################################################
+### run940
+### E320 positrons B, everything retracted, background only, beam shuttered (dark current) at occ of ~50 pix/shot
+### xcorr at -0.035, foil in fully, positrons at the center!
+### dipole at 8 GeV
+### E=1.93 GeV
+### XCORR at -0.035 kG*m
+first2process = 0
+nmax2process = 2000
+inputfile = data/e320_dkstudy/HT500c/runs/tree_Run943.root
+[BEAMQUALITY]
+toro_direction = both
+toro2040 = 0 5 0.05
+toro2452 = 0 5 0.05
+toro3163 = 0 5 0.05
+toro3255 = 0 5 0.05
+###
+pmt_direction = up
+pmt3060 = 1 15 0.01
+pmt3070 = 0 5 0.01
+pmt3179 = 0 5 0.01
+pmt3350 = 0 5 0.01
+pmt3360 = 0 5 0.01
+###
+radmon_direction = up
+radmon = 0 3 0.05
+###
+bpm_direction = down
+bpm_pb_3156 = 0 25 0.01
+bpm_q0_3218 = 0 25 0.01
+bpm_q1_3265 = 0 25 0.01
+bpm_q2_3315 = 0 25 0.01
+### end 940
+
+
+
+
+[MULTIRUN]
+runnums = 958 957 956
+
+
+[CLUSTERSMULT]
+cls_mult_low = 100
+cls_mult_mid = 1000
+cls_mult_hgh = 8000
+cls_mult_inf = 50000
+
+
+[SEED]
+seed_allow_negative_vertical_inclination = 0
+### max clusters per layer entering the seed combinatorics (0 = unlimited)
+### how many of the 10 layer-pairs must agree on a cell (0 --> all of them)
+seed_min_layerpairs = 8
+seed_maxcls_per_layer = 0
+### at most this many chips a seed crosses with no cluster on them. negative = off.
+seed_maxholes = 0
+###
+seed_thetax_range_low = 0.6 2.5
+seed_rhox_range_low   = -72 +72
+seed_thetay_range_low = 0.3 2.8
+seed_rhoy_range_low   = -64 64
+###
+# seed_thetax_range_mid = 1.0 2.2
+# seed_rhox_range_mid   = -50 +50
+# seed_thetay_range_mid = 1.0 2.2
+# seed_rhoy_range_mid   = -50 50
+seed_thetax_range_mid = 0.6283185307179586 2.5132741228718345
+seed_rhox_range_mid   = -61.870507404703886 61.86576750442943
+seed_thetay_range_mid = 0.3141592653589793 2.827433388230814
+seed_rhoy_range_mid   = -76.66509418369621 76.65377907696791
+###
+seed_thetax_range_hgh = 0.6 2.5
+seed_rhox_range_hgh   = -72 +72
+seed_thetay_range_hgh = 0.3 2.8
+seed_rhoy_range_hgh   = -64 64
+###
+seed_thetax_range_inf = 0.6 2.5
+seed_rhox_range_inf   = -72 +72
+seed_thetay_range_inf = 0.3 2.8
+seed_rhoy_range_inf   = -64 64
+###
+### LOW TIGHT seed_nbins_thetarho (use for alignment)
+seed_nbins_thetax_low = 500
+seed_nbins_thetay_low = 500
+seed_nbins_rhox_low = 500
+seed_nbins_rhoy_low = 500
+# ### LOW LOOSE seed_nbins_thetarho (use for alignment)
+# seed_nbins_thetax_low = 500
+# seed_nbins_thetay_low = 500
+# seed_nbins_rhox_low   = 500
+# seed_nbins_rhoy_low   = 500
+###
+### MID TIGHT seed_nbins_thetarho (after alignment)
+seed_nbins_thetax_mid = 500
+seed_nbins_thetay_mid = 500
+seed_nbins_rhox_mid = 500
+seed_nbins_rhoy_mid = 500
+# ### MID LOOSE seed_nbins_thetarho (use for alignment)
+# seed_nbins_thetax_mid = 500
+# seed_nbins_thetay_mid = 500
+# seed_nbins_rhox_mid   = 500
+# seed_nbins_rhoy_mid   = 500
+###
+seed_nbins_thetax_hgh = 500
+seed_nbins_thetay_hgh = 500
+seed_nbins_rhox_hgh = 500
+seed_nbins_rhoy_hgh = 500
+###
+seed_nbins_thetax_inf = 500
+seed_nbins_thetay_inf = 500
+seed_nbins_rhox_inf = 500
+seed_nbins_rhoy_inf = 500
+
+
+[LUT]
+lut_nbinsx_low = 2000
+lut_nbinsy_low = 4000
+###
+lut_nbinsx_mid = 2000
+lut_nbinsy_mid = 4000
+###
+lut_nbinsx_hgh = 3000
+lut_nbinsy_hgh = 6000
+###
+lut_nbinsx_inf = 4000
+lut_nbinsy_inf = 8000
+###
+lut_scaleX = 0.20
+lut_scaleY = 0.20
+
+
+[CUTS]
+cuts = All BeamQC 0Err Non-empty N_{hits/lyr}>0 N_{hits/lyr}^{ROI}>0 N_{cls/lyr}>0 N_{seeds}>0 Fitted #chi^{2}/N_{DoF}#leqX Geo Btrfly
+# cut_chi2dof = 0.001 5
+# cut_chi2dof = 0.001 3
+cut_chi2dof = 0.2 0.7
+# cut_chi2dof = 0.001 1000
+# only during alignment !!!
+cut_dk_algn       = 0
+cut_antidk_algn   = 0
+cut_dk_algn_det   = ALPIDE_2
+cut_dk_algn_dxmin = 0.03
+cut_dk_algn_dxmax = 0.08
+cut_dk_algn_dymin = -0.10
+cut_dk_algn_dymax = -0.06
+cut_maxcls = 4
+cut_allow_shared_clusters = 0
+### 0 --> keep only the best chi2 track in each tunnel (acts only where a layer had >1 cluster in the tunnel)
+cut_allow_multiple_trks_per_tunnel = 0
+cut_allow_negative_yz_slope = 0
+cut_theta2     = 0
+cut_theta2_max = 1e-8
+cut_windowaprtr = 0
+cut_flangeaprtr = 0
+cut_dipoleaprtr = 0
+cut_strip         = 0
+cut_strip_xcenter = 12
+cut_strip_ycenter = -20
+cut_strip_xwidth  = 5
+cut_strip_ywidth  = 5
+cut_spot          = 0
+cut_spot_xcenter  = 12
+cut_spot_ycenter  = -20
+cut_spot_radius_x = 1
+cut_spot_radius_y = 5
+### elliptical RoI at the chips surface
+cut_RoI_spot           = 0
+cut_RoI_spot_xcenter   = 0
+cut_RoI_spot_ycenter   = 0
+cut_RoI_spot_radius_x  = 0
+cut_RoI_spot_radius_y  = 0
+cut_RoI_spot_theta_deg = 0
+### butterfly RoI at the chips surface
+cut_RoI_btrfly             = 1
+cut_RoI_btrfly_xcenter     = ALPIDE_0:472 ALPIDE_1:487 ALPIDE_2:497 ALPIDE_3:507 ALPIDE_4:517
+cut_RoI_btrfly_ycenter     = ALPIDE_0:237 ALPIDE_1:242 ALPIDE_2:242 ALPIDE_3:245 ALPIDE_4:242
+cut_RoI_btrfly_long_radius = 500
+cut_RoI_btrfly_shrt_radius = 27
+cut_RoI_btrfly_theta_deg   = 2
+cut_RoI_btrfly_theta_curv  = 200
+### full chip ROI, i.e. no cuts
+cut_ROI_xmin = 0
+cut_ROI_xmax = 1024
+cut_ROI_ymin = 0
+cut_ROI_ymax = 512
+### just the strip of the positrons of run 490 etc
+# cut_ROI_xmin = 850
+# cut_ROI_xmax = 1024
+# cut_ROI_ymin = 0
+# cut_ROI_ymax = 150
+
+
+[ALIGNMENT]
+### if the misalignment is zero, then use_large_clserr_for_algnmnt must be 1!!!
+use_large_clserr_for_algnmnt = 0
+### a CONSTANT cluster error for the alignment step, in mm (0.005 = 5um). 0 = off.
+### cannot be used together with use_large_clserr_for_algnmnt
+use_const_clserr_for_algnmnt = 0
+# chi2dofalgnrange = 0.001 0.7
+chi2dofalgnrange = 0.2 0.7
+# chi2dofalgnrange = 0.5 0.7
+# chi2dofalgnrange = 0.001 1000
+# chi2dofalgnrange = 0.001 3
+### gaussian priors pinning the weak modes (shear in mm/mm, torsion in rad/mm), 0 = off
+alignment_shear_prior   = 0
+alignment_torsion_prior = 0
+axes2align = xytheta
+naligniter = 200
+alignmentbounds = dx:min=-0.5,max=+0.5 dy:min=-0.5,max=0.5 theta:min=-0.05,max=+0.05
+### with 0 it minimizes dabs=sqrt(dx^2+dy^2), while with 1 it minimizes dabs=sqrt((dx/ex)^2+(dy/ey)^2)
+alignmentwerr = 0
+### fast alignment fit (COBYLA is faster)
+# alignmentmethod = COBYLA
+# alignmentmethod = SLSQP
+alignmentmethod = Powell
+# alignmentmethod = least_squares
+alignmentmintrks = 25
+
+
+
+#####################################
+### DEFAULT MISALIGNMENT (before doing the alignment procedure):
+# misalignment = ALPIDE_0:dx=0,dy=0,theta=0 ALPIDE_1:dx=0,dy=0,theta=0 ALPIDE_2:dx=0,dy=0,theta=0 ALPIDE_3:dx=0,dy=0,theta=0 ALPIDE_4:dx=0,dy=0,theta=0
+#####################################
+
+
+
+#####################################
+#### based on runs [943, 945, 949, 951, 954, 955, 956, 958]
+### iteration 0 with the const cls errors (5um), HT binning 500^4, minpairs=6, maxclsperlyr=1, alwshrcls, alwmlttrkpertnl1, strip cut (8±5,-15±5), 400<chi2/dof<550 cut: 1383 tracks
+# Done collecting 1338 tracks (out of 1338) with chisqtot0=3782381.7803173773 and nll0=1635.5890543055289. Now going to fit misalignments
+# Starting Powell Alignment with Hesse errors...
+# Optimization terminated successfully.
+#          Current function value: 1201702.335559
+#          Iterations: 7
+#          Function evaluations: 543
+# ----------------------------------------
+# Alignment axes: xytheta
+# Reference detectors: ['ALPIDE_0']
+# Tracks used: 1338
+# Success?     True
+# nll:     898.132462 (original: 1635.589054)
+# chi2:        1986549.667932 (original: 3782381.780317)
+# theta final: [-0.00244854 -0.00034363 -0.00071555  0.00043439]
+# weak modes of this answer:  shear x = -5.107e-06 mm/mm   shear y = -9.172e-06 mm/mm   torsion = -5.908e-06 rad/mm   (priors: shear 1e-05, torsion 0.0)
+# the shear of this step as a global rotation:  global_corr_thetay += -2.9259e-04 deg   global_corr_thetax += +5.2550e-04 deg   (the config takes degrees)
+# Parameters:  [ 0.08056932  0.05576568  0.03556267 -0.07546318 -0.07087484 -0.06977811
+#  -0.03857878  0.08016609 -0.00244854 -0.00034363 -0.00071555  0.00043439]
+# Errors:      [2.66746169e-04 4.27676964e-04 6.14524050e-04 8.12743322e-04
+#  2.76847697e-04 4.60409345e-04 6.66535072e-04 8.82891274e-04
+#  2.79067587e-05 2.86197648e-05 2.79630979e-05 3.73394609e-06]
+# ----------------------------------------
+# misalignment = ALPIDE_0:dx=0.00E+00,dy=0.00E+00,theta=0.00E+00 ALPIDE_1:dx=8.06E-02,dy=-7.09E-02,theta=-2.45E-03 ALPIDE_2:dx=5.58E-02,dy=-6.98E-02,theta=-3.44E-04 ALPIDE_3:dx=3.56E-02,dy=-3.86E-02,theta=-7.16E-04 ALPIDE_4:dx=-7.55E-02,dy=8.02E-02,theta=4.34E-04
+### iteration 1 with the proper cls errors, HT binning 1000^4, minpairs=6, maxclsperlyr=1, alwshrcls, strip cut (12±5,-20±5), 15<chi2/dof<45 cut: 4000 tracks (500 good random tracks per sample)
+# misalignment = ALPIDE_0:dx=0.00E+00,dy=0.00E+00,theta=0.00E+00 ALPIDE_1:dx=1.03E-01,dy=-9.89E-02,theta=-2.41E-03 ALPIDE_2:dx=8.08E-02,dy=-1.13E-01,theta=9.15E-04 ALPIDE_3:dx=5.98E-02,dy=-5.99E-02,theta=-1.70E-03 ALPIDE_4:dx=-8.84E-02,dy=9.42E-02,theta=7.22E-04
+### iteration 2 with the proper cls errors, HT binning 1500^4, minpairs=7, maxclsperlyr=0, alwshrcls, strip cut (12±5,-20±5), 0.5<chi2/dof<3 cut: 4000 tracks (500 good random tracks per sample)
+misalignment = ALPIDE_0:dx=0.00E+00,dy=0.00E+00,theta=0.00E+00 ALPIDE_1:dx=1.08E-01,dy=-1.05E-01,theta=-2.34E-03 ALPIDE_2:dx=8.77E-02,dy=-1.24E-01,theta=1.33E-03 ALPIDE_3:dx=6.53E-02,dy=-6.48E-02,theta=-1.72E-03 ALPIDE_4:dx=-9.15E-02,dy=9.77E-02,theta=6.97E-04
+
+
+
+
+[GLOBALALIGNMENT]
+global_corr_thetax = 0
+global_corr_thetay = 0
+global_corr_thetaz = 0
+global_corr_dx     = 0
+global_corr_dy     = 0
+global_corr_dz     = 0
+
+
+[FIT]
+fit_method = MLE
+# fit_method = CHI2
+# fit_method = SVD
+fit_chi2_fast = 1
+### keep the MLE scattering fixed until the detector is aligned (0 --> fit it)
+fit_fixtheta2 = 1
+### beam momentum in MeV for the Highland theta2
+fit_theta2_pMeV = 1930
+fit_chi2_method0 = Powell
+fit_chi2_method1 = Nelder-Mead Powell
+
+
+[PLOT]
+plot_online_evtdisp  = 0
+### how the interactive html carries plotly.js: "directory" = one shared plotly.min.js
+### in the folder (~50kB per event, the html needs that file next to it), or "inline"
+### = the library baked into each page (~5MB each, but every file stands on its own).
+plot_online_evtdisp_directoryORinline  = directory
+plot_offline_evtdisp_directoryORinline = directory
+plot_offline_evtdisp = 0
+### 1 --> the online and offline event displays also draw, in gray, the clusters on no drawn track
+### (the offline ones need a reco with saveprimitive_clusters = 1)
+plot_evtdisp_allcls  = 0
+
+
+
+####################
+####################
+####################
+### ~fixed parts ###
+####################
+####################
+####################
+
+
+[CHIP]
+npix_x = 1024
+npix_y = 512
+pix_x = 0.02924
+pix_y = 0.02688
+
+[VTX]
+xVtx  = 0
+yVtx  = 0
+zVtx  = 0
+exVtx = 1.0
+eyVtx = 1.0
+ezVtx = 0.05
+
+[CLUSTER]
+ezCls = 0.1
+allow_diagonals = 0
+
+[WORLD]
+worldbounds = x:-100,+100 y:0,250 z:0,+250
+
+[NOISE]
+pTrim    = 0.01
+zeroSupp = 1
+nSigma   = 25
+
+[DETECTOR]
+layers     = 5
+staves     = 0
+detectors  = ALPIDE_0 ALPIDE_1 ALPIDE_2 ALPIDE_3 ALPIDE_4
+det2stvchp = ALPIDE_0:0,8 ALPIDE_1:0,6 ALPIDE_2:0,4 ALPIDE_3:0,2 ALPIDE_4:0,0
+rdetectors = ALPIDE_0:0,0,0 ALPIDE_1:0,0,20 ALPIDE_2:0,0,40 ALPIDE_3:0,0,60 ALPIDE_4:0,0,80
+tandemlyrs = 0:ALPIDE_0 1:ALPIDE_1 2:ALPIDE_2 3:ALPIDE_3 4:ALPIDE_4
+
+
+[WINDOW]
+zWindow       = 0.
+xWindowWidth  = 50.038
+yWindowHeight = 119.888
+xWindow       = 0.
+yWindowMin    = 53.5
+
+####################################
+### the sizes that we align are: ###
+### 1. xOffset
+### 2. thetax
+### 3. yZero2PipeTop
+####################################
+
+[BEAMPIPE]
+Rpipe = 304.8
+yMidWin2PipeCenter = 244.094
+yZero2PipeTop = 51.65
+
+
+[DIPOLE]
+### this is wrt to the window which I set at z=0
+### B = p_e*sin(theta)/(0.3*L) with a fixed 6 mrad bend at the dipole energy
+### setting: Jun 2026 ran at 8 GeV -> 8*sin(0.006)/(0.3*0.914) = 0.175 T
+fDipoleTesla       = 0.175
+zDipoleLenghMeters = 0.914
+zDipoleExit        = -3032.155
+xDipoleExitMin     = -22.352
+xDipoleExitMax     = +22.352
+yDipoleExitMin     = -66.927
+yDipoleExitMax     = +34.927
+zFlangeExit        = -2772.115
+xFlangeMin         = -22.352
+xFlangeMax         = +22.352
+yFlangeMin         = -63.752
+yFlangeMax         = +31.752
+
+
+[TRANSFORMATIONS]
+### thetax/y are the angles in degrees ARROUND the x/y axis in real space, such that
+### thetax rotates the blob up/down vertically and thetay rotates the blob horizontally.
+### thetay in !!!degrees!!! is "found" from the dipole exit plane
+thetay = 0:0
+thetax = 0:0
+thetaz = 0:+90
+xOffset0 = 0
+yOffset0 = 0
+zOffset0 = 0
+### this is used for the Feb 2025 shifts: box is ~2mm above the beampipe (stage is at 86mm):
+yPipeTop2BoxBot = 1.525
+yMidChip2BoxBot = 36.85
+zWin2Box = 114.3
+zBox2chip = 10.5

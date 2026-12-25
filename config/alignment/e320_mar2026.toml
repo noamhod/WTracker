@@ -1,0 +1,77 @@
+# alignment e320_mar2026
+# imported from the old conf/config_beam_data_E320_prototype_tracker_Mar2026.txt
+# layer: alignment  (keys documented in docs/configuration.md)
+
+[ALIGNMENT]
+
+# Per-chip alignment constants: {ALPIDE_k = {dx, dy, theta, ...}} in mm and rad.
+[ALIGNMENT.misalignment]
+ALPIDE_0 = {dx = 0.0, dy = 0.0, theta = 0.0}
+ALPIDE_1 = {dx = -0.0178, dy = 0.0357, theta = -0.00119}
+ALPIDE_2 = {dx = 0.0279, dy = -0.0552, theta = 0.00206}
+ALPIDE_3 = {dx = 0.0691, dy = -0.0649, theta = -0.00145}
+ALPIDE_4 = {dx = -0.0258, dy = 0.0278, theta = 0.000513}
+
+[GLOBALIGNMENT]
+# Global rotation of the whole tracker about x [degrees].
+global_corr_thetax = 0.34
+# Global rotation about y [degrees].
+global_corr_thetay = 0.0
+# Global rotation about z [degrees].
+global_corr_thetaz = 0.0
+# Global shift along x [mm].
+global_corr_dx = -1.3
+# Global shift along y [mm].
+global_corr_dy = 3.4
+# Global shift along z [mm].
+global_corr_dz = 0.0
+
+
+# --------------------------------------------------------------------------------------------------------------------
+# The alignment history, copied verbatim from the old conf/config_beam_data_E320_prototype_tracker_Mar2026.txt ([ALIGNMENT], lines 247-276; [GLOBALALIGNMENT], lines 281-292).
+# Lines starting with "#=" were live there: the last iteration, which is what the tables above hold.
+# --------------------------------------------------------------------------------------------------------------------
+#####################################
+### DEFAULT MISALIGNMENT (before doing the alignment procedure):
+# misalignment = ALPIDE_0:dx=0,dy=0,theta=0 ALPIDE_1:dx=0,dy=0,theta=0 ALPIDE_2:dx=0,dy=0,theta=0 ALPIDE_3:dx=0,dy=0,theta=0 ALPIDE_4:dx=0,dy=0,theta=0
+#####################################
+
+
+#####################################
+### USING MLE FITS WITH THETA2 CUTS BASED ON RUN 856
+### iteration 0 with the large cls errors, HT binning 650^4, dk cut at (0.02,0.08)x(-0.07,-0.03), strip cut (-2,-8) 7x7, theta2<1e-8, 13<chi2inf<20 cut, 4344 tracks
+# misalignment = ALPIDE_0:dx=0.00E+00,dy=0.00E+00,theta=0.00E+00 ALPIDE_1:dx=-1.09E-02,dy=2.67E-02,theta=-9.65E-04 ALPIDE_2:dx=2.00E-02,dy=-4.39E-02,theta=1.57E-03 ALPIDE_3:dx=6.61E-02,dy=-6.25E-02,theta=-1.31E-03 ALPIDE_4:dx=-2.37E-02,dy=2.55E-02,theta=4.89E-04
+# ----------------------------------------
+# Alignment axes: xytheta
+# Reference detectors: ['ALPIDE_0']
+# Events used: 1567 out of 2433
+# Tracks used: 4344
+# Success?     True
+# nll:     -62.889019 (original: -5.149794)
+# chi2:        94097.454480 (original: 352641.705059)
+# theta final: [-0.00096531  0.00157183 -0.00131002  0.00048906]
+# Parameters:  [-0.0109  0.0200   0.0661   -0.0237  0.0267   -0.0439  -0.0625  0.0255   -0.000965  0.00157  -0.00131 0.000489]
+# Errors:      [3.53e-04 5.42e-04 1.24e-03 1.43e-03 1.07e-03 1.29e-03 2.03e-03 2.97e-03 5.78e-05   1.86e-04 2.13e-04 3.19e-04]
+# ----------------------------------------
+### iteration 1 with the proper clusters errors, HT binning 1700^4, theta2<1e-8, chi2<5 cut, 1139 tracks
+# misalignment = ALPIDE_0:dx=0.00E+00,dy=0.00E+00,theta=0.00E+00 ALPIDE_1:dx=-1.63E-02,dy=3.39E-02,theta=-1.15E-03 ALPIDE_2:dx=2.63E-02,dy=-5.30E-02,theta=1.93E-03 ALPIDE_3:dx=6.85E-02,dy=-6.46E-02,theta=-1.45E-03 ALPIDE_4:dx=-2.54E-02,dy=2.74E-02,theta=5.12E-04
+### iteration 2 with the proper cls errors, HT binning 1700^4, theta2<1e-8, chi2<3 cut, 1400 tracks
+# misalignment = ALPIDE_0:dx=0.00E+00,dy=0.00E+00,theta=0.00E+00 ALPIDE_1:dx=-1.75E-02,dy=3.52E-02,theta=-1.17E-03 ALPIDE_2:dx=2.75E-02,dy=-5.47E-02,theta=2.03E-03 ALPIDE_3:dx=6.89E-02,dy=-6.47E-02,theta=-1.46E-03 ALPIDE_4:dx=-2.57E-02,dy=2.77E-02,theta=5.13E-04
+### iteration 3 with the proper cls errors, HT binning 1700^4, theta2<1e-8, chi2<3 cut, 1422 tracks
+# misalignment = ALPIDE_0:dx=0.00E+00,dy=0.00E+00,theta=0.00E+00 ALPIDE_1:dx=-1.77E-02,dy=3.56E-02,theta=-1.18E-03 ALPIDE_2:dx=2.78E-02,dy=-5.51E-02,theta=2.05E-03 ALPIDE_3:dx=6.90E-02,dy=-6.48E-02,theta=-1.46E-03 ALPIDE_4:dx=-2.58E-02,dy=2.78E-02,theta=5.14E-04
+### iteration 4 with the proper cls errors, HT binning 1700^4, theta2<1e-8, chi2<3 cut, 1432 tracks
+#= misalignment = ALPIDE_0:dx=0.00E+00,dy=0.00E+00,theta=0.00E+00 ALPIDE_1:dx=-1.78E-02,dy=3.57E-02,theta=-1.19E-03 ALPIDE_2:dx=2.79E-02,dy=-5.52E-02,theta=2.06E-03 ALPIDE_3:dx=6.91E-02,dy=-6.49E-02,theta=-1.45E-03 ALPIDE_4:dx=-2.58E-02,dy=2.78E-02,theta=5.13E-04
+
+# [GLOBALALIGNMENT] (the global corrections tried; the live ones, "#=", are the values above):
+# global_corr_thetax = 0
+# global_corr_thetay = 0
+# global_corr_thetaz = 0
+# global_corr_dx     = 0
+# global_corr_dy     = 0
+# global_corr_dz     = 0
+#= global_corr_thetax = 0.34
+#= global_corr_thetay = 0
+#= global_corr_thetaz = 0
+#= global_corr_dx     = -1.3
+#= global_corr_dy     = +3.4
+#= global_corr_dz     = 0

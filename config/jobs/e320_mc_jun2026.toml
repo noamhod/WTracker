@@ -1,0 +1,11 @@
+# job e320_mc_jun2026
+# Since 22 Dec 2026 generated AND reconstructed with the high-chi2/dof alignment (e320_jun2026), as the user decided;
+# imported with zero alignment and a perfectly aligned generator. Its catalog keeps only the MC run.
+# run with: wtracker <command> <this file> [--run N ...]
+
+[job]
+name = "e320_mc_jun2026"
+imported_from = "conf/config_MC_E320_jun2026.txt"
+layers = ["../setups/e320_mc_jun2026.toml", "../profiles/e320_mc.toml", "../alignment/e320_jun2026.toml"]
+catalog = "../runs/e320_mc_jun2026.toml"
+runs = [1]

@@ -1,0 +1,49 @@
+# run catalog eli_cosmics_dec2025_synced_wmatmap_2200MeV
+# imported from the old conf/config_cosmics_data_ELI-NP_Dec_2025_synced_wmatmap_2200MeV.txt
+
+[catalog]
+name = "eli_cosmics_dec2025_synced_wmatmap_2200MeV"
+facility = "ELI"
+source = "conf/config_cosmics_data_ELI-NP_Dec_2025_synced_wmatmap_2200MeV.txt"
+
+[runs.53]
+file = "data/eli_cosmics_Dec2025_synced_wmatmap_2200MeV/runs/tree_Run53.root"
+first2process = 0
+nmax2process = 0
+description = "Run 53 FULL"
+
+[runs.54]
+file = "data/eli_cosmics_Dec2025_synced_wmatmap_2200MeV/runs/tree_Run54.root"
+first2process = 0
+nmax2process = 0
+description = "Run 54 FULL"
+
+[runs.55]
+file = "data/eli_cosmics_Dec2025_synced_wmatmap_2200MeV/runs/tree_Run55.root"
+first2process = 0
+nmax2process = 0
+description = "Run 55 FULL"
+
+[runs.56]
+file = "data/eli_cosmics_Dec2025_synced_wmatmap_2200MeV/runs/tree_Run56.root"
+first2process = 0
+nmax2process = 0
+description = "Run 56 FULL"
+
+[runs.57]
+file = "data/eli_cosmics_Dec2025_synced_wmatmap_2200MeV/runs/tree_Run57.root"
+first2process = 0
+nmax2process = 0
+description = "Run 57 FULL"
+
+[runs.58]
+file = "data/eli_cosmics_Dec2025_synced_wmatmap_2200MeV/runs/tree_Run58.root"
+first2process = 0
+nmax2process = 0
+description = "Run 58 FULL"
+
+[runs.59]
+file = "data/eli_cosmics_Dec2025_synced_wmatmap_2200MeV/runs/tree_Run59.root"
+first2process = 0
+nmax2process = 0
+description = "Run 59 FULL"

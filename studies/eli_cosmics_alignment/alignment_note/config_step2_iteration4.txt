@@ -1,0 +1,592 @@
+[RUN]
+dbg              = 0
+isMC             = 0
+isFakeMC         = 0
+doVtx            = 0
+runtype          = cosmics
+### no SLAC EPICS at ELI-NP, so no bad trigger list
+checkbadtriggers = 0
+iszerosuppressed = 0
+skipclustering   = 0
+skiptracking     = 0
+doprintout       = 0
+### keep in the pickles ALL the pixels / ALL the clusters of every event (not only those on tracks)
+saveprimitive_pixels   = 0
+saveprimitive_clusters = 0
+nCPU             = 10
+nprintout        = 20
+skipmasking      = 0
+detevtlib        = 20251209
+### skip booking the very large histograms
+hists_light      = 1
+is_file_per_shot = 0
+
+
+
+### begin 53
+### Run 53 FULL
+first2process = 0
+nmax2process  = 0
+inputfile     = data/eli_cosmics_Dec2025_synced_wmatmap/runs/tree_Run53.root
+### end 53
+
+# ### begin 54
+# ### Run 54 FULL
+# first2process = 0
+# nmax2process  = 0
+# inputfile     = data/eli_cosmics_Dec2025_synced_wmatmap/runs/tree_Run54.root
+# ### end 54
+
+# ### begin 55
+# ### Run 55 FULL
+# first2process = 0
+# nmax2process  = 0
+# inputfile     = data/eli_cosmics_Dec2025_synced_wmatmap/runs/tree_Run55.root
+# ### end 55
+
+# ### begin 56
+# ### Run 56 FULL
+# first2process = 0
+# nmax2process  = 0
+# inputfile     = data/eli_cosmics_Dec2025_synced_wmatmap/runs/tree_Run56.root
+# ### end 56
+
+# ### begin 57
+# ### Run 57 FULL
+# first2process = 0
+# nmax2process  = 0
+# inputfile     = data/eli_cosmics_Dec2025_synced_wmatmap/runs/tree_Run57.root
+# ### end 57
+
+# ### begin 58
+# ### Run 58 FULL
+# first2process = 0
+# nmax2process  = 0
+# inputfile     = data/eli_cosmics_Dec2025_synced_wmatmap/runs/tree_Run58.root
+# ### end 58
+
+# ### begin 59
+# ### Run 59 FULL
+# first2process = 0
+# nmax2process  = 0
+# inputfile     = data/eli_cosmics_Dec2025_synced_wmatmap/runs/tree_Run59.root
+# ### end 59
+
+
+
+[BEAMQUALITY]
+### SLAC only. kept because config.py reads the keys, all switched off with the leading 0.
+toro_direction = both
+toro2040 = 0 5 0.05
+toro2452 = 0 5 0.05
+toro3163 = 0 5 0.05
+toro3255 = 0 5 0.05
+###
+pmt_direction = up
+pmt3060 = 0 15 0.01
+pmt3070 = 0 5 0.01
+pmt3179 = 0 5 0.01
+pmt3350 = 0 5 0.01
+pmt3360 = 0 5 0.01
+###
+radmon_direction = up
+radmon = 0 3 0.05
+###
+bpm_direction = down
+bpm_pb_3156 = 0 25 0.01
+bpm_q0_3218 = 0 25 0.01
+bpm_q1_3265 = 0 25 0.01
+bpm_q2_3315 = 0 25 0.01
+
+
+[MULTIRUN]
+runnums = 255
+
+
+[CLUSTERSMULT]
+cls_mult_low = 100
+cls_mult_mid = 1000
+cls_mult_hgh = 8000
+cls_mult_inf = 50000
+
+[SEED]
+seed_allow_negative_vertical_inclination = 1
+### accept a cell that fired on at least this many of the 10 layer pairs, 0 = demand all of them
+seed_min_layerpairs = 9
+### keep at most this many clusters per layer, the ones closest to the tunnel centre line. 0 = all
+seed_maxcls_per_layer = 0
+### at most this many chips a seed crosses with no cluster on them. negative = off.
+seed_maxholes = 0
+###
+# seed_thetax_range_low = 0 3.14
+# seed_rhox_range_low   = -250 250
+# seed_thetay_range_low = 0 3.14
+# seed_rhoy_range_low   = -250 250
+seed_thetax_range_low = 0.63 2.51
+seed_rhox_range_low   = -61.87 61.86
+seed_thetay_range_low = 0.314 2.83
+seed_rhoy_range_low   = -76.66 76.65
+###
+seed_thetax_range_mid = 0.63 2.51
+seed_rhox_range_mid   = -61.87 61.86
+seed_thetay_range_mid = 0.314 2.83
+seed_rhoy_range_mid   = -76.66 76.65
+###
+seed_thetax_range_hgh = 0.5 2.5
+seed_rhox_range_hgh   = -50 50
+seed_thetay_range_hgh = 0.5 2.5
+seed_rhoy_range_hgh   = -20 180
+###
+seed_thetax_range_inf = 0.5 2.5
+seed_rhox_range_inf   = -50 50
+seed_thetay_range_inf = 0.5 2.5
+seed_rhoy_range_inf   = -20 180
+###
+seed_nbins_thetax_low = 100
+seed_nbins_thetay_low = 100
+seed_nbins_rhox_low   = 100
+seed_nbins_rhoy_low   = 100
+###
+seed_nbins_thetax_mid = 100
+seed_nbins_thetay_mid = 100
+seed_nbins_rhox_mid   = 100
+seed_nbins_rhoy_mid   = 100
+###
+seed_nbins_thetax_hgh = 100
+seed_nbins_thetay_hgh = 100
+seed_nbins_rhox_hgh   = 100
+seed_nbins_rhoy_hgh   = 100
+###
+seed_nbins_thetax_inf = 100
+seed_nbins_thetay_inf = 100
+seed_nbins_rhox_inf   = 100
+seed_nbins_rhoy_inf   = 100
+
+
+[LUT]
+lut_nbinsx_low = 2000
+lut_nbinsy_low = 4000
+###
+lut_nbinsx_mid = 2000
+lut_nbinsy_mid = 4000
+###
+lut_nbinsx_hgh = 3000
+lut_nbinsy_hgh = 6000
+###
+lut_nbinsx_inf = 4000
+lut_nbinsy_inf = 8000
+###
+lut_scaleX = 0.20
+lut_scaleY = 0.20
+
+
+[CUTS]
+cuts = All BeamQC 0Err Non-empty N_{hits/lyr}>0 N_{hits/lyr}^{ROI}>0 N_{cls/lyr}>0 N_{seeds}>0 Fitted #chi^{2}/N_{DoF}#leqX Geo Btrfly
+### the chi2/dof window, two floats "min max"
+# cut_chi2dof = 500 1300
+# cut_chi2dof = 0.0001 2
+# cut_chi2dof = 0.0001 3
+# cut_chi2dof = 0.0001 5
+# cut_chi2dof = 5 13
+# cut_chi2dof = 20 60
+# cut_chi2dof = 30 80
+cut_chi2dof = 0.0001 5000
+cut_dk_algn      = 0
+cut_antidk_algn  = 0
+cut_dk_algn_det  = ALPIDE_3
+cut_dk_algn_dxmin = 0
+cut_dk_algn_dxmax = 0
+cut_dk_algn_dymin = 0
+cut_dk_algn_dymax = 0
+cut_maxcls  = 100
+cut_allow_shared_clusters = 0
+### 1 = remove shared clusters iteratively (best chi2 first, drop all tracks sharing its clusters, repeat); exclusive with the line above
+cut_allow_shared_clusters_iterative = 1
+cut_allow_multiple_trks_per_tunnel = 1
+cut_allow_negative_yz_slope = 1
+### theta2 is fixed by fit_fixtheta2, so this must stay 0
+cut_theta2     = 0
+cut_theta2_max = 1e-8
+cut_windowaprtr = 0
+cut_flangeaprtr = 0
+cut_dipoleaprtr = 0
+cut_spot          = 0
+cut_spot_xcenter  = 0
+cut_spot_ycenter  = 0
+cut_spot_radius_x = 0
+cut_spot_radius_y = 0
+# cut_strip         = 0
+# cut_strip_xcenter = 0
+# cut_strip_ycenter = 0
+# cut_strip_xwidth  = 0
+# cut_strip_ywidth  = 0
+cut_strip         = 0
+cut_strip_xcenter = 0
+cut_strip_ycenter = 0
+cut_strip_xwidth  = 0
+cut_strip_ywidth  = 0
+### the butterfly RoI at the chips surface. off, and the centers are per detector
+cut_RoI_btrfly             = 0
+cut_RoI_btrfly_xcenter     = ALPIDE_0:0 ALPIDE_1:0 ALPIDE_2:0 ALPIDE_3:0 ALPIDE_4:0 ALPIDE_5:0 ALPIDE_6:0 ALPIDE_7:0 ALPIDE_8:0 ALPIDE_9:0
+cut_RoI_btrfly_ycenter     = ALPIDE_0:0 ALPIDE_1:0 ALPIDE_2:0 ALPIDE_3:0 ALPIDE_4:0 ALPIDE_5:0 ALPIDE_6:0 ALPIDE_7:0 ALPIDE_8:0 ALPIDE_9:0
+cut_RoI_btrfly_long_radius = 0
+cut_RoI_btrfly_shrt_radius = 0
+cut_RoI_btrfly_theta_deg   = 0
+cut_RoI_btrfly_theta_curv  = 0
+### tilted eliptical RoI at the chips surface
+cut_RoI_spot           = 0
+cut_RoI_spot_xcenter   = 0
+cut_RoI_spot_ycenter   = 0
+cut_RoI_spot_radius_x  = 0
+cut_RoI_spot_radius_y  = 0
+cut_RoI_spot_theta_deg = 0
+### full chip ROI, i.e. no cuts
+cut_ROI_xmin = 0
+cut_ROI_xmax = 1024
+cut_ROI_ymin = 0
+cut_ROI_ymax = 512
+### just the strip of the positrons of run 490 etc
+# cut_ROI_xmin = 850
+# cut_ROI_xmax = 1024
+# cut_ROI_ymin = 0
+# cut_ROI_ymax = 150
+
+
+[ALIGNMENT]
+### if the misalignment is zero, then use_large_clserr_for_algnmnt must be 1!!!
+use_large_clserr_for_algnmnt = 0
+### a CONSTANT cluster error for the alignment step, in mm (0.005 = 5um). 0 = off.
+### cannot be used together with use_large_clserr_for_algnmnt
+use_const_clserr_for_algnmnt = 0.005
+### the chi2/dof window of the tracks going into the alignment fit, two floats "min max".
+### must sit inside cut_chi2dof.
+# chi2dofalgnrange = 500 1300
+# chi2dofalgnrange = 0.0001 2
+# chi2dofalgnrange = 0.0001 3
+# chi2dofalgnrange = 0.0001 5
+# chi2dofalgnrange = 5 13
+# chi2dofalgnrange = 20 60
+# chi2dofalgnrange = 30 80
+chi2dofalgnrange = 0.0001 5000
+### which tracks go into the alignment: all (both staves) | single (one stave only) | cross (clusters on both staves)
+alignment_stave_tracks = cross
+### with alignment_stave_tracks = single: which stave the tracks are on (-1 = either one, 0 or 1 = that stave only)
+alignment_stave = -1
+### gaussian priors pinning the weak modes (shear in mm/mm, torsion in rad/mm), 0 = off
+alignment_shear_prior   = 1e-5
+alignment_torsion_prior = 0
+### Gaussian prior on the z-scale weak mode (dz proportional to z); used only when z is in axes2align
+alignment_zscale_prior  = 1e-5
+axes2align    = xyztheta
+naligniter    = 200
+alignmentbounds = dx:min=-0.5,max=+0.5 dy:min=-0.5,max=0.5 dz:min=-0.5,max=+0.5 theta:min=-0.05,max=+0.05
+### with 0 it minimizes dabs=sqrt(dx^2+dy^2), while with 1 it minimizes dabs=sqrt((dx/ex)^2+(dy/ey)^2)
+alignmentwerr = 0
+### fast alignment fit (COBYLA is faster)
+# alignmentmethod = COBYLA
+# alignmentmethod = SLSQP
+alignmentmethod = Powell
+# alignmentmethod = least_squares
+alignmentmintrks = 25
+
+
+#####################################
+### DEFAULT MISALIGNMENT (before doing the alignment procedure):
+# misalignment = ALPIDE_0:dx=0,dy=0,dz=0,theta=0 ALPIDE_1:dx=0,dy=0,dz=0,theta=0 ALPIDE_2:dx=0,dy=0,dz=0,theta=0 ALPIDE_3:dx=0,dy=0,dz=0,theta=0 ALPIDE_4:dx=0,dy=0,dz=0,theta=0 ALPIDE_5:dx=0,dy=0,dz=0,theta=0 ALPIDE_6:dx=0,dy=0,dz=0,theta=0 ALPIDE_7:dx=0,dy=0,dz=0,theta=0 ALPIDE_8:dx=0,dy=0,dz=0,theta=0 ALPIDE_9:dx=0,dy=0,dz=0,theta=0
+#####################################
+
+
+#####################################
+### Using Dec 2025 cosmic runs 53-59 with ALPIDE_4 as reference for stave0 and ALPIDE_9 as reference for stave1
+### Iteration 0: HT20_minpairs3_maxcls0_alwshrcls0_mlttrkpertnl1_cnstclserr_stave0/1, stave0:20chisq60, stave1:30chisq80
+### stave0
+# Starting Migrad Alignment with Hesse errors (2658 tracks, 16 parameters)...
+# Migrad from zero: -2lnL=-192043.782, valid=True, 1120 cost evaluations
+# Migrad from random start 1: -2lnL=-192043.781, valid=True, 1341 cost evaluations
+# Migrad from random start 2: -2lnL=-192043.781, valid=True, 2459 cost evaluations
+# Best minimum -2lnL=-192043.782, reached by 3 of 3 starts
+# ----------------------------------------
+# Alignment axes: xyztheta
+# Reference detectors: ['ALPIDE_4']
+# Held fixed (alignment_stave=0, other stave): ['ALPIDE_5', 'ALPIDE_6', 'ALPIDE_7', 'ALPIDE_8', 'ALPIDE_9']
+# Tracks used: 2658
+# Success?     True
+# nll:     -72.251273 (original: 130.691936)
+# chi2:        55429.653726 (original: 594875.675418)
+# theta final: [ 0.00110537 -0.00026862  0.00040859  0.00129633]
+# dz final:    [-0.01432892  0.00448846 -0.00157566  0.04508132]
+# weak modes of this answer:  shear x = -1.287e-09 mm/mm   shear y = 9.957e-11 mm/mm   torsion = -9.549e-06 rad/mm   (priors: shear 1e-05, torsion 0.0)
+# weak mode of dz:  z-scale = 3.201e-06 mm/mm   (prior 1e-05)
+# the shear of this step belongs to stave 0 only, so it stays in the per-chip constants (no global rotation)
+# Parameters:  [ 0.02618862 -0.03223991  0.02071152 -0.04945702  0.01336666 -0.00414377
+#  -0.02127393  0.00151246  0.00110537 -0.00026862  0.00040859  0.00129633
+#  -0.01432892  0.00448846 -0.00157566  0.04508132]
+# Errors:      [9.57758786e-04 7.18055476e-04 7.80230220e-04 6.86618306e-04
+#  8.13324349e-04 6.09309486e-04 4.30482081e-04 2.57221998e-04
+#  7.66741102e-05 6.44494222e-05 4.87833864e-05 2.95367693e-05
+#  1.30295534e-03 9.25012892e-04 1.23206228e-03 1.17415272e-03]
+# ----------------------------------------
+# this iteration only: ALPIDE_0:dx=2.62E-02,dy=1.34E-02,dz=-1.43E-02,theta=1.11E-03 ALPIDE_1:dx=-3.22E-02,dy=-4.14E-03,dz=4.49E-03,theta=-2.69E-04 ALPIDE_2:dx=2.07E-02,dy=-2.13E-02,dz=-1.58E-03,theta=4.09E-04 ALPIDE_3:dx=-4.95E-02,dy=1.51E-03,dz=4.51E-02,theta=1.30E-03 ALPIDE_4:dx=0.00E+00,dy=0.00E+00,dz=0.00E+00,theta=0.00E+00 ALPIDE_5:dx=0.00E+00,dy=0.00E+00,dz=0.00E+00,theta=0.00E+00 ALPIDE_6:dx=0.00E+00,dy=0.00E+00,dz=0.00E+00,theta=0.00E+00 ALPIDE_7:dx=0.00E+00,dy=0.00E+00,dz=0.00E+00,theta=0.00E+00 ALPIDE_8:dx=0.00E+00,dy=0.00E+00,dz=0.00E+00,theta=0.00E+00 ALPIDE_9:dx=0.00E+00,dy=0.00E+00,dz=0.00E+00,theta=0.00E+00
+# misalignment = ALPIDE_0:dx=2.62E-02,dy=1.34E-02,dz=-1.43E-02,theta=1.11E-03 ALPIDE_1:dx=-3.22E-02,dy=-4.14E-03,dz=4.49E-03,theta=-2.69E-04 ALPIDE_2:dx=2.07E-02,dy=-2.13E-02,dz=-1.58E-03,theta=4.09E-04 ALPIDE_3:dx=-4.95E-02,dy=1.51E-03,dz=4.51E-02,theta=1.30E-03 ALPIDE_4:dx=0.00E+00,dy=0.00E+00,dz=0.00E+00,theta=0.00E+00 ALPIDE_5:dx=0.00E+00,dy=0.00E+00,dz=0.00E+00,theta=0.00E+00 ALPIDE_6:dx=0.00E+00,dy=0.00E+00,dz=0.00E+00,theta=0.00E+00 ALPIDE_7:dx=0.00E+00,dy=0.00E+00,dz=0.00E+00,theta=0.00E+00 ALPIDE_8:dx=0.00E+00,dy=0.00E+00,dz=0.00E+00,theta=0.00E+00 ALPIDE_9:dx=0.00E+00,dy=0.00E+00,dz=0.00E+00,theta=0.00E+00
+################################
+### stave1
+# Starting Migrad Alignment with Hesse errors (2915 tracks, 16 parameters)...
+# Migrad from zero: -2lnL=-207500.077, valid=True, 974 cost evaluations
+# Migrad from random start 1: -2lnL=-207500.078, valid=True, 1196 cost evaluations
+# Migrad from random start 2: -2lnL=-207500.078, valid=True, 1131 cost evaluations
+# Best minimum -2lnL=-207500.078, reached by 3 of 3 starts
+# ----------------------------------------
+# Alignment axes: xyztheta
+# Reference detectors: ['ALPIDE_9']
+# Held fixed (alignment_stave=1, other stave): ['ALPIDE_0', 'ALPIDE_1', 'ALPIDE_2', 'ALPIDE_3', 'ALPIDE_4']
+# Tracks used: 2915
+# Success?     True
+# nll:     -71.183584 (original: 214.835122)
+# chi2:        67518.895064 (original: 901297.215661)
+# theta final: [-0.00145896 -0.00110308 -0.00108047 -0.00118656]
+# dz final:    [ 0.0110817   0.01225813 -0.04489977  0.0102687 ]
+# weak modes of this answer:  shear x = -2.182e-12 mm/mm   shear y = 2.601e-10 mm/mm   torsion = -2.082e-05 rad/mm   (priors: shear 1e-05, torsion 0.0)
+# weak mode of dz:  z-scale = 2.617e-06 mm/mm   (prior 1e-05)
+# the shear of this step belongs to stave 1 only, so it stays in the per-chip constants (no global rotation)
+# Parameters:  [-0.00238444  0.04772064 -0.0703049   0.00698565  0.02922023 -0.03319264
+#  -0.01339315  0.00948346 -0.00145896 -0.00110308 -0.00108047 -0.00118656
+#   0.0110817   0.01225813 -0.04489977  0.0102687 ]
+# Errors:      [8.13002376e-04 6.07982411e-04 4.32177455e-04 2.60503641e-04
+#  8.11012305e-04 6.07700895e-04 4.27223563e-04 2.53213384e-04
+#  7.00632579e-05 5.91041876e-05 4.50236759e-05 2.74115799e-05
+#  1.23792552e-03 8.77788491e-04 1.14075193e-03 1.07329480e-03]
+# ----------------------------------------
+# this iteration only: ALPIDE_0:dx=0.00E+00,dy=0.00E+00,dz=0.00E+00,theta=0.00E+00 ALPIDE_1:dx=0.00E+00,dy=0.00E+00,dz=0.00E+00,theta=0.00E+00 ALPIDE_2:dx=0.00E+00,dy=0.00E+00,dz=0.00E+00,theta=0.00E+00 ALPIDE_3:dx=0.00E+00,dy=0.00E+00,dz=0.00E+00,theta=0.00E+00 ALPIDE_4:dx=0.00E+00,dy=0.00E+00,dz=0.00E+00,theta=0.00E+00 ALPIDE_5:dx=-2.38E-03,dy=2.92E-02,dz=1.11E-02,theta=-1.46E-03 ALPIDE_6:dx=4.77E-02,dy=-3.32E-02,dz=1.23E-02,theta=-1.10E-03 ALPIDE_7:dx=-7.03E-02,dy=-1.34E-02,dz=-4.49E-02,theta=-1.08E-03 ALPIDE_8:dx=6.99E-03,dy=9.48E-03,dz=1.03E-02,theta=-1.19E-03 ALPIDE_9:dx=0.00E+00,dy=0.00E+00,dz=0.00E+00,theta=0.00E+00
+# misalignment = ALPIDE_0:dx=0.00E+00,dy=0.00E+00,dz=0.00E+00,theta=0.00E+00 ALPIDE_1:dx=0.00E+00,dy=0.00E+00,dz=0.00E+00,theta=0.00E+00 ALPIDE_2:dx=0.00E+00,dy=0.00E+00,dz=0.00E+00,theta=0.00E+00 ALPIDE_3:dx=0.00E+00,dy=0.00E+00,dz=0.00E+00,theta=0.00E+00 ALPIDE_4:dx=0.00E+00,dy=0.00E+00,dz=0.00E+00,theta=0.00E+00 ALPIDE_5:dx=-2.38E-03,dy=2.92E-02,dz=1.11E-02,theta=-1.46E-03 ALPIDE_6:dx=4.77E-02,dy=-3.32E-02,dz=1.23E-02,theta=-1.10E-03 ALPIDE_7:dx=-7.03E-02,dy=-1.34E-02,dz=-4.49E-02,theta=-1.08E-03 ALPIDE_8:dx=6.99E-03,dy=9.48E-03,dz=1.03E-02,theta=-1.19E-03 ALPIDE_9:dx=0.00E+00,dy=0.00E+00,dz=0.00E+00,theta=0.00E+00
+#####################################
+### Iteration 0: HT20_minpairs3_maxcls0_alwshrcls0_mlttrkpertnl1_cnstclserr_stave0/1, stave0:20chisq60, stave1:30chisq80
+# misalignment = ALPIDE_0:dx=2.62E-02,dy=1.34E-02,dz=-1.43E-02,theta=1.11E-03 ALPIDE_1:dx=-3.22E-02,dy=-4.14E-03,dz=4.49E-03,theta=-2.69E-04 ALPIDE_2:dx=2.07E-02,dy=-2.13E-02,dz=-1.58E-03,theta=4.09E-04 ALPIDE_3:dx=-4.95E-02,dy=1.51E-03,dz=4.51E-02,theta=1.30E-03 ALPIDE_4:dx=0.00E+00,dy=0.00E+00,dz=0.00E+00,theta=0.00E+00 ALPIDE_5:dx=-2.38E-03,dy=2.92E-02,dz=1.11E-02,theta=-1.46E-03 ALPIDE_6:dx=4.77E-02,dy=-3.32E-02,dz=1.23E-02,theta=-1.10E-03 ALPIDE_7:dx=-7.03E-02,dy=-1.34E-02,dz=-4.49E-02,theta=-1.08E-03 ALPIDE_8:dx=6.99E-03,dy=9.48E-03,dz=1.03E-02,theta=-1.19E-03 ALPIDE_9:dx=0.00E+00,dy=0.00E+00,dz=0.00E+00,theta=0.00E+00
+### Iteration 1: HT20_minpairs3_maxcls0_alwshrcls0_mlttrkpertnl1_cnstclserr_stave0/1 stave0:5chisq13, stave1:chisq3
+# misalignment = ALPIDE_0:dx=1.73E-02,dy=1.40E-02,dz=-1.56E-02,theta=1.13E-03 ALPIDE_1:dx=-9.43E-03,dy=-4.36E-03,dz=5.08E-03,theta=-2.38E-04 ALPIDE_2:dx=1.93E-02,dy=-2.20E-02,dz=-4.14E-04,theta=4.21E-04 ALPIDE_3:dx=-7.96E-02,dy=1.06E-03,dz=4.56E-02,theta=1.33E-03 ALPIDE_4:dx=0.00E+00,dy=0.00E+00,dz=0.00E+00,theta=0.00E+00 ALPIDE_5:dx=-1.94E-03,dy=2.97E-02,dz=9.90E-03,theta=-1.24E-03 ALPIDE_6:dx=4.78E-02,dy=-3.36E-02,dz=1.37E-02,theta=-9.14E-04 ALPIDE_7:dx=-7.12E-02,dy=-1.37E-02,dz=-4.45E-02,theta=-9.35E-04 ALPIDE_8:dx=6.58E-03,dy=9.21E-03,dz=9.95E-03,theta=-1.14E-03 ALPIDE_9:dx=0.00E+00,dy=0.00E+00,dz=0.00E+00,theta=0.00E+00
+### Iteration 2: HT50_minpairs8_maxcls0_alwshrcls0_mlttrkpertnl1_cnstclserr_stave0/1 stave0:chisq2, stave1:chisq2
+# misalignment = ALPIDE_0:dx=1.75E-02,dy=1.40E-02,dz=-1.44E-02,theta=1.17E-03 ALPIDE_1:dx=-9.32E-03,dy=-4.44E-03,dz=3.47E-03,theta=-2.26E-04 ALPIDE_2:dx=1.91E-02,dy=-2.18E-02,dz=-2.96E-04,theta=4.22E-04 ALPIDE_3:dx=-8.02E-02,dy=1.16E-03,dz=4.52E-02,theta=1.36E-03 ALPIDE_4:dx=0.00E+00,dy=0.00E+00,dz=0.00E+00,theta=0.00E+00 ALPIDE_5:dx=-2.09E-03,dy=2.98E-02,dz=9.12E-03,theta=-1.28E-03 ALPIDE_6:dx=4.79E-02,dy=-3.36E-02,dz=1.39E-02,theta=-9.53E-04 ALPIDE_7:dx=-7.11E-02,dy=-1.39E-02,dz=-4.34E-02,theta=-9.46E-04 ALPIDE_8:dx=6.59E-03,dy=9.06E-03,dz=9.92E-03,theta=-1.16E-03 ALPIDE_9:dx=0.00E+00,dy=0.00E+00,dz=0.00E+00,theta=0.00E+00
+### Iteration 3: HT100_minpairs9_maxcls0_alwshrcls0_mlttrkpertnl1_cnstclserr_stave0/1 stave0:chisq3, stave1:chisq3
+# misalignment = ALPIDE_0:dx=1.71E-02,dy=1.40E-02,dz=-1.42E-02,theta=1.13E-03 ALPIDE_1:dx=-9.34E-03,dy=-4.38E-03,dz=3.16E-03,theta=-2.60E-04 ALPIDE_2:dx=2.00E-02,dy=-2.19E-02,dz=-5.11E-04,theta=4.19E-04 ALPIDE_3:dx=-8.02E-02,dy=1.09E-03,dz=4.53E-02,theta=1.37E-03 ALPIDE_4:dx=0.00E+00,dy=0.00E+00,dz=0.00E+00,theta=0.00E+00 ALPIDE_5:dx=-2.02E-03,dy=2.97E-02,dz=9.51E-03,theta=-1.28E-03 ALPIDE_6:dx=4.79E-02,dy=-3.36E-02,dz=1.37E-02,theta=-9.61E-04 ALPIDE_7:dx=-7.12E-02,dy=-1.38E-02,dz=-4.41E-02,theta=-9.59E-04 ALPIDE_8:dx=6.57E-03,dy=9.16E-03,dz=9.96E-03,theta=-1.16E-03 ALPIDE_9:dx=0.00E+00,dy=0.00E+00,dz=0.00E+00,theta=0.00E+00
+### Iteration 4: HT100_minpairs9_maxcls0_alwshrcls0_mlttrkpertnl1_cnstclserr_stave0/1 stave0:chisq2, stave1:chisq2
+misalignment = ALPIDE_0:dx=1.73E-02,dy=1.40E-02,dz=-1.43E-02,theta=1.18E-03 ALPIDE_1:dx=-8.79E-03,dy=-4.46E-03,dz=3.26E-03,theta=-2.16E-04 ALPIDE_2:dx=1.92E-02,dy=-2.18E-02,dz=-3.17E-04,theta=4.30E-04 ALPIDE_3:dx=-8.12E-02,dy=1.18E-03,dz=4.49E-02,theta=1.37E-03 ALPIDE_4:dx=0.00E+00,dy=0.00E+00,dz=0.00E+00,theta=0.00E+00 ALPIDE_5:dx=-2.18E-03,dy=2.98E-02,dz=9.05E-03,theta=-1.29E-03 ALPIDE_6:dx=4.80E-02,dy=-3.36E-02,dz=1.36E-02,theta=-9.79E-04 ALPIDE_7:dx=-7.10E-02,dy=-1.39E-02,dz=-4.33E-02,theta=-9.63E-04 ALPIDE_8:dx=6.64E-03,dy=9.03E-03,dz=1.02E-02,theta=-1.17E-03 ALPIDE_9:dx=0.00E+00,dy=0.00E+00,dz=0.00E+00,theta=0.00E+00
+#####################################
+
+
+
+#####################################
+### the cross-staves alignment: a rigid move of each whole stave (stave 0 stays fixed), from scripts/stave_alignment_fitter.py.
+### applied after thetax/y/z, the misalignment and rdetectors:  r -> R*(r-P) + P + (deltax,deltay,deltaz),  P = stavepivot.
+### the rotations are in the lab frame, about the stave pivot, in degrees. the shifts and the pivot are in mm (rdetectors frame)
+stavepivot     = 0:0,27.4,40 1:0.05,0,47.2
+global_corr_dz = 0
+# ### Default
+# deltax      = 0:0 1:0
+# deltay      = 0:0 1:0
+# deltaz      = 0:0 1:0
+# deltathetax = 0:0 1:0
+# deltathetay = 0:0 1:0
+# deltathetaz = 0:0 1:0
+#####################################
+### Using Dec 2025 cosmic runs 53-59
+#####################################
+# ### Iteration 0: HT20_minpairs3_maxcls0_alwshrcls0_mlttrkpertnl1_cnstclserr_snglstviter4_nocuts, nocuts
+# deltax      = 0:0 1:0.790563
+# deltay      = 0:0 1:0.029497
+# deltaz      = 0:0 1:0.149291
+# deltathetax = 0:0 1:0.016760
+# deltathetay = 0:0 1:0.000845
+# deltathetaz = 0:0 1:0.164550
+# ### Iteration 1: HT20_minpairs3_maxcls0_alwshrcls0_mlttrkpertnl1_cnstclserr_snglstviter4_crsstviter0, chisq5
+# deltax      = 0:0 1:0.792179
+# deltay      = 0:0 1:0.028864
+# deltaz      = 0:0 1:0.152946
+# deltathetax = 0:0 1:0.018005
+# deltathetay = 0:0 1:0.000321
+# deltathetaz = 0:0 1:0.163036
+# ### Iteration 2: HT50_minpairs8_maxcls0_alwshrcls0_mlttrkpertnl1_cnstclserr_snglstviter4_crsstviter1, chisq2
+# deltax      = 0:0 1:0.791749
+# deltay      = 0:0 1:0.028691
+# deltaz      = 0:0 1:0.153843
+# deltathetax = 0:0 1:0.018112
+# deltathetay = 0:0 1:-0.000018
+# deltathetaz = 0:0 1:0.161175
+# ### Iteration 3: HT100_minpairs9_maxcls0_alwshrcls0_mlttrkpertnl1_cnstclserr_snglstviter4_crsstviter2, chisq5
+# deltax      = 0:0 1:0.791600
+# deltay      = 0:0 1:0.028736
+# deltaz      = 0:0 1:0.153860
+# deltathetax = 0:0 1:0.018270
+# deltathetay = 0:0 1:0.000137
+# deltathetaz = 0:0 1:0.160239
+### Iteration 4: HT100_minpairs9_maxcls0_alwshrcls0_mlttrkpertnl1_cnstclserr_snglstviter4_crsstviter3, chisq5
+deltax      = 0:0 1:0.791605
+deltay      = 0:0 1:0.028740
+deltaz      = 0:0 1:0.153848
+deltathetax = 0:0 1:0.018281
+deltathetay = 0:0 1:0.000137
+deltathetaz = 0:0 1:0.160270
+
+
+
+[GLOBALALIGNMENT]
+### thetax/y/z in !!!degrees!!!
+global_corr_thetax = 0
+global_corr_thetay = 0
+global_corr_thetaz = 0
+global_corr_dx     = 0
+global_corr_dy     = 0
+global_corr_dz     = 0
+
+
+
+[FIT]
+fit_method = MLE
+# fit_method = CHI2
+# fit_method = SVD
+fit_chi2_fast = 1
+### keep the MLE scattering fixed until the detector is aligned (0 --> fit it)
+fit_fixtheta2 = 1
+### cosmics: the median momentum of the sea-level vertical muons (Reyna 2006), in MeV. goes with fit_material_layers = 1.
+### (1100, the <1/p^2>^-1/2, was for the material at the hit planes only: put it back if you set fit_material_layers = 0)
+fit_theta2_pMeV = 2400
+### stored chi2 = r^T V^-1 r with this fixed theta2 (0 or absent: errors only)
+fit_chi2_with_theta2 = 1
+### material per plane for the fixed MS term, "name:thickness_mm:X0_mm" (x/X0 summed; X0 from PDG, FR-4 ~ G10, glue approximate)
+fit_material_full  = Si:0.050:93.7 Kapton:0.050:285.7
+### chip-frame rows (readout y, before any transformation) over the FR-4 carrier board, and the extra material there
+fit_material_rows  = 432 511
+fit_material_extra = FR4:1.6:178.7 glue:0.1:360
+### 1: describe ALL the material between the first and last hit, layer by layer (chips, the carrier boards of both
+### staves, air), from the CAD "2 9CA pack". fit_material_rows/extra above are then not used. this is the default for ELI
+fit_material_layers = 1
+fit_board_material  = FR4:1.6:178.7
+### board centre minus chip plane along the lab z, per stave [mm]: the two boards of a pair face each other
+fit_board_dz        = 0:0.8 1:-0.8
+### half size of the board along the long and the short side of the chip [mm]
+fit_board_half      = 35 35
+### the opening behind the chip, from the chip centre [mm]: long min max, short min max (readout x, y).
+### CAD: +-15.7 and 13.05 wide. the tracks prefer +-15.5 and the edge at row ~427 (+4.6 mm)
+fit_board_hole      = -15.5 15.5 -8.4 4.6
+### radiation length of air [mm] (0 = no air)
+fit_air_X0          = 303900
+fit_chi2_method0 = Powell
+fit_chi2_method1 = Nelder-Mead Powell
+
+
+[PLOT]
+plot_online_evtdisp  = 0
+plot_offline_evtdisp = 0
+### 1 --> the online and offline event displays also draw, in gray, the clusters on no drawn track
+### (the offline ones need a reco with saveprimitive_clusters = 1)
+plot_evtdisp_allcls  = 0
+### how the interactive html carries plotly.js: "directory" = one shared plotly.min.js
+### in the folder (~50kB per event, the html needs that file next to it), or "inline"
+### = the library baked into each page (~5MB each, but every file stands on its own).
+plot_online_evtdisp_directoryORinline  = inline
+plot_offline_evtdisp_directoryORinline = directory
+
+
+####################
+####################
+####################
+### ~fixed parts ###
+####################
+####################
+####################
+
+
+[CHIP]
+npix_x = 1024
+npix_y = 512
+pix_x = 0.02924
+pix_y = 0.02688
+
+[VTX]
+xVtx  = 0
+yVtx  = 0
+zVtx  = 0
+exVtx = 1.0
+eyVtx = 1.0
+ezVtx = 0.05
+
+[CLUSTER]
+ezCls = 0.1
+allow_diagonals = 0
+
+[WORLD]
+worldbounds = x:-50,+50 y:-50,50 z:0,+120
+
+[NOISE]
+pTrim    = 0.05
+zeroSupp = 1
+nSigma   = 10
+
+[DETECTOR]
+layers     = 5
+staves     = 0 1
+detectors  = ALPIDE_0 ALPIDE_1 ALPIDE_2 ALPIDE_3 ALPIDE_4 ALPIDE_5 ALPIDE_6 ALPIDE_7 ALPIDE_8 ALPIDE_9
+det2stvchp = ALPIDE_0:0,8 ALPIDE_1:0,6 ALPIDE_2:0,4 ALPIDE_3:0,2 ALPIDE_4:0,0 ALPIDE_5:1,8 ALPIDE_6:1,6 ALPIDE_7:1,4 ALPIDE_8:1,2 ALPIDE_9:1,0
+rdetectors = ALPIDE_0:0,27.4,0 ALPIDE_1:0,27.4,20 ALPIDE_2:0,27.4,40 ALPIDE_3:0,27.4,60 ALPIDE_4:0,27.4,80 ALPIDE_5:+0.05,0,87.2 ALPIDE_6:+0.05,0,67.2 ALPIDE_7:+0.05,0,47.2 ALPIDE_8:+0.05,0,27.2 ALPIDE_9:+0.05,0,7.2
+tandemlyrs = 0:ALPIDE_0,ALPIDE_9 1:ALPIDE_1,ALPIDE_8 2:ALPIDE_2,ALPIDE_7 3:ALPIDE_3,ALPIDE_6 4:ALPIDE_4,ALPIDE_5
+
+# [DETECTOR]
+# layers     = 3
+# staves     = 0 1
+# detectors  = ALPIDE_2 ALPIDE_3 ALPIDE_4 ALPIDE_7 ALPIDE_8 ALPIDE_9
+# det2stvchp = ALPIDE_2:0,4 ALPIDE_3:0,2 ALPIDE_4:0,0 ALPIDE_7:1,4 ALPIDE_8:1,2 ALPIDE_9:1,0
+# rdetectors = ALPIDE_2:0,27.4,40 ALPIDE_3:0,27.4,60 ALPIDE_4:0,27.4,80 ALPIDE_7:+0.05,0,47.2 ALPIDE_8:+0.05,0,27.2 ALPIDE_9:+0.05,0,7.2
+# tandemlyrs = 0:ALPIDE_9,ALPIDE_2 1:ALPIDE_8,ALPIDE_3 2:ALPIDE_7,ALPIDE_4
+
+
+
+[WINDOW]
+zWindow       = 0
+xWindowWidth  = 0
+yWindowHeight = 0
+xWindow       = 0
+yWindowMin    = 0
+
+####################################
+### the sizes that we align are: ###
+### 1. xOffset
+### 2. thetax
+### 3. yZero2PipeTop
+####################################
+
+[BEAMPIPE]
+Rpipe = 0
+yMidWin2PipeCenter = 0
+yZero2PipeTop = 0
+
+
+[DIPOLE]
+### this is wrt to the window which I set at z=0
+fDipoleTesla       = 0
+zDipoleLenghMeters = 0
+zDipoleExit        = 0
+xDipoleExitMin     = 0
+xDipoleExitMax     = 0
+yDipoleExitMin     = 0
+yDipoleExitMax     = 0
+zFlangeExit        = 0
+xFlangeMin         = 0
+xFlangeMax         = 0
+yFlangeMin         = 0
+yFlangeMax         = 0
+
+
+
+[TRANSFORMATIONS]
+### thetax/y are the angles in degrees ARROUND the x/y axis in real space, such that
+### thetax rotates the blob up/down vertically and thetay rotates the blob horizontally.
+### thetax,thetay,thetaz are given in !!!degrees!!!
+thetay = 0:0 1:180
+thetax = 0:0 1:0
+thetaz = 0:+90 1:+90
+### from design:
+xOffset0 = 0
+yOffset0 = 0
+zOffset0 = 0
+yPipeTop2BoxBot = 0
+yMidChip2BoxBot = 36.85
+zWin2Box = 0
+zBox2chip = 22.02912

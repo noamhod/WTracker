@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<!-- WTracker - written by Noam Tal Hod (noam.hod@weizmann.ac.il) -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>WTracker configuration</title>
+<!--WTRACKER-FAVICON-->
+<style>
+  :root { --bg:#fbfbfa; --panel:#ffffff; --ink:#1f2328; --muted:#5f6670; --line:#e3e4e6; --accent:#2a5bd7;
+          --edit:#ffe9a8; --err:#b42318; --errbg:#fdecea; --ok:#1a7f37; --warn:#8a5a00; --warnbg:#fff8e6;
+          --secL:97%; --secS:70%; --headL:91%; --headS:55%; --edgeL:80%; --edgeS:35%; --curbg:#eaf1ff; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#16181c; --panel:#1d2025; --ink:#e6e7e9; --muted:#9aa0a8; --line:#2e3238; --accent:#7aa2ff;
+            --edit:#4a3d14; --err:#ff8a80; --errbg:#3a1f1f; --ok:#5fd47f; --warn:#f2c76b; --warnbg:#3a3220;
+            --secL:15%; --secS:22%; --headL:21%; --headS:28%; --edgeL:32%; --edgeS:25%; --curbg:#1f2a40; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background:var(--bg); color:var(--ink); }
+  header { position:sticky; top:0; z-index:5; padding:8px 18px; border-bottom:1px solid var(--line); background:var(--panel);
+           display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+  header h1 { font-size:16px; margin:0; white-space:nowrap; }
+  header .logo svg { width:52px; height:40px; display:block; }
+  header select#job { min-width:320px; max-width:70vw; font-size:14px; padding:5px 8px; }
+  .muted { color:var(--muted); }
+  #view { padding:12px 18px 90px; max-width:1500px; margin:0 auto; }
+  /* the layouts of a job's page (the user, 25 Dec 2026: try a dashboard): header choice, remembered in the browser.
+     stacked: one column, as before; cols: the job, runs, commands and their output on the left ~2/3, the keys and the
+     earlier versions on the right ~1/3; fixed: the same, the right column scrolls on its own; tabs: the same, with
+     the keys and the earlier versions as tabs. The bar between the columns drags (double-click: back to 1/3). */
+  #view.lay-cols, #view.lay-fixed, #view.lay-tabs { display:grid; grid-template-columns:minmax(0,1fr) 10px var(--sidew, 34%);
+     max-width:none; align-items:start; }
+  #view .col-main, #view .col-side { min-width:0; }
+  #view.lay-stacked .divider { display:none; }
+  .divider { align-self:stretch; cursor:col-resize; position:relative; }
+  .divider::after { content:""; position:absolute; left:4px; top:0; bottom:0; width:2px; background:var(--line); border-radius:1px; }
+  .divider:hover::after, .divider.drag::after { background:var(--accent); }
+  #view.lay-fixed .col-side, #view.lay-tabs .col-side { position:sticky; top:calc(var(--headh, 50px) + 8px);
+     max-height:calc(100vh - var(--headh, 50px) - var(--saveh, 0px) - 16px); overflow:auto; }
+  #view .col-side table.grid { display:block; overflow-x:auto; max-width:100%; }
+  .tabbar { display:flex; gap:4px; margin-bottom:8px; position:sticky; top:0; z-index:2; background:var(--bg); padding:2px 0 6px; }
+  .tabbar button.on { background:var(--accent); border-color:var(--accent); color:#fff; }
+  header .layout { margin-left:auto; font-size:12.5px; }
+  @media (max-width: 1000px) { #view.lay-cols, #view.lay-fixed, #view.lay-tabs { display:block; } #view .divider { display:none; }
+     #view .col-side { position:static; max-height:none; } }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:10px 14px; margin-bottom:12px; }
+  details.card > summary { cursor:pointer; font-weight:600; }
+  details.card[open] > summary { margin-bottom:8px; }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .gap { margin-top:6px; }
+  select, input[type=text], input[type=number] { padding:4px 6px; border:1px solid var(--line); border-radius:5px;
+           background:var(--panel); color:var(--ink); font:inherit; }
+  button { padding:4px 10px; border:1px solid var(--line); border-radius:6px; background:var(--panel); color:var(--ink); cursor:pointer; font:inherit; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  button.small { padding:1px 7px; font-size:12px; white-space:nowrap; }
+  /* a link that looks like a small button (opens a new tab: the event displays' "open") */
+  a.button { padding:1px 7px; font-size:12px; white-space:nowrap; border:1px solid var(--line); border-radius:6px;
+             background:var(--panel); color:var(--ink); text-decoration:none; }
+  a.button:hover { border-color:var(--accent); }
+  a.button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  button:disabled { opacity:.5; cursor:default; }
+  table { border-collapse:collapse; width:100%; table-layout:fixed; }
+  td, th { border-bottom:1px solid var(--line); padding:4px 6px; vertical-align:top; text-align:left; }
+  th { font-weight:600; font-size:12px; color:var(--muted); }
+  td.k { font-family: ui-monospace, Menlo, monospace; font-size:12.5px; white-space:nowrap; }
+  td.v input[type=text], td.v select { width:100%; font-family: ui-monospace, Menlo, monospace; font-size:12.5px; }
+  td.v { overflow-wrap:anywhere; }
+  td.src { font-size:11.5px; color:var(--muted); overflow-wrap:break-word; }
+  td.doc { font-size:12px; color:var(--muted); }
+  th.fold, td.fold { padding:4px 2px; text-align:center; }
+  tr.changed td { background:var(--edit); }
+  tr.changed td:first-child { box-shadow: inset 4px 0 0 var(--accent); }
+  tr.ro td.v { color:var(--muted); font-family: ui-monospace, Menlo, monospace; font-size:12.5px; }
+  code, code.cmd { font-family: ui-monospace, Menlo, monospace; font-size:12.5px; overflow-wrap:anywhere; }
+  code.cmd { display:inline-block; max-width:100%; background:var(--bg); padding:2px 6px; border-radius:4px; border:1px solid var(--line); }
+  table.cmds col.c1 { width:130px; } table.cmds col.c3 { width:150px; }
+  /* where the job is: each step's state (done / to redo / next), what ran last, what runs now */
+  table.cmds tr.pg-done > td:first-child { box-shadow: inset 4px 0 0 var(--ok); }
+  table.cmds tr.pg-stale > td:first-child, table.cmds tr.pg-partial > td:first-child { box-shadow: inset 4px 0 0 #d97706; }
+  table.cmds tr.pg-ready > td:first-child, table.cmds tr.pg-current > td:first-child { box-shadow: inset 4px 0 0 var(--accent); }
+  table.cmds tr.pg-current > td { background:var(--curbg); }
+  table.cmds tr.pg-running > td:first-child { box-shadow: inset 4px 0 0 #d97706; animation: pgpulse 1.2s ease-in-out infinite; }
+  @keyframes pgpulse { 50% { box-shadow: inset 4px 0 0 transparent; } }
+  .badge { display:inline-block; font-size:10.5px; font-weight:600; padding:0 6px; border-radius:8px; margin:2px 4px 0 0; line-height:16px; }
+  .badge.next { background:var(--accent); color:#fff; } .badge.last { border:1px solid var(--accent); color:var(--accent); }
+  .badge.run { background:#d97706; color:#fff; }
+  .pgline { font-size:11.5px; margin-top:2px; cursor:help; } .pgline.done { color:var(--ok); } .pgline.stale, .pgline.partial { color:var(--warn); }
+  .pgline.missing, .pgline.idle { color:var(--muted); } .pgline.ready { color:var(--accent); } .pgline.failed { color:var(--err); }
+  /* the commands started from the page */
+  pre.shell { background:#101214; color:#d8dde3; font:12px/1.4 ui-monospace, Menlo, monospace; padding:8px 10px; border-radius:6px;
+              height:320px; min-height:80px; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; margin:8px 0 0; resize:vertical; }
+  pre.shell .partial { color:#9fb3c8; }
+  button.task { font-size:12px; }
+  button.task.sel { outline:2px solid var(--accent); }
+  .dot { font-size:15px; line-height:1; cursor:help; }
+  .dot.exists { color:var(--ok); } .dot.partial { color:#d97706; } .dot.missing { color:#d1242f; }
+  .inst { font-size:12.5px; margin-top:2px; } .inst.exists { color:var(--ok); } .inst.partial { color:var(--warn); }
+  .inst.missing { color:var(--err); } .inst.pgnow { color:var(--accent); } label.force { font-size:12.5px; display:inline-block; margin-top:3px; cursor:pointer; } .inst.unneeded { color:var(--muted); font-style:italic; }
+  #runsin, #setsin, #cutsin { font-family: ui-monospace, Menlo, monospace; }
+  #cutsin { width: 100%; max-width: 520px; min-height: 2.4em; resize: vertical; box-sizing: border-box; }
+  .alignbox { border-left:3px solid var(--line); padding:4px 10px; margin:2px 0 10px; font-size:13px; }
+  table.aparts { border-collapse:collapse; margin:3px 0; width:auto; table-layout:auto; } table.aparts td.by { max-width:640px; } table.aparts td { padding:1px 10px 1px 0; vertical-align:top; border:0; }
+  table.aparts td:first-child { white-space:nowrap; font-weight:600; } ol.chain { margin:3px 0 0 18px; padding:0; }
+  #setsin { width: 100%; max-width: 640px; min-height: 2.4em; resize: vertical; box-sizing: border-box; }
+  .st.running { color:var(--accent); } .st.done { color:var(--ok); } .st.failed { color:var(--err); } .st.stopped { color:var(--warn); }
+  table.grid { width:auto; margin:4px 0 8px; } table.grid td, table.grid th { padding:2px 6px; font-size:12.5px; }
+  table.grid th { text-align:left; font-weight:500; color:var(--muted); }
+  input.num, td.v input.num[type=text] { width:92px; font-family: ui-monospace, Menlo, monospace; font-size:12.5px; }
+  div.stv input.num[type=text] { width:84px; } div.stv.pivot input.num[type=text] { width:58px; } div.stv.pivot label { margin-right:2px; }
+  input.num.bad { outline:2px solid var(--err); }
+  td.wide { padding-left:28px; } div.stv label { margin-right:8px; white-space:nowrap; display:inline-block; } div.stv > div { margin:2px 0; white-space:nowrap; }
+  table.runs col.r1 { width:80px; } table.runs col.r3 { width:28%; } table.runs col.r4 { width:250px; }
+  .msg { padding:6px 10px; border-radius:6px; margin:6px 0; white-space:pre-wrap; }
+  .msg.err { background:var(--errbg); color:var(--err); }
+  .msg.warn { background:var(--warnbg); color:var(--warn); }
+  .msg.ok { color:var(--ok); border:1px solid var(--line); background:var(--panel); }
+  .note { font-size:12.5px; color:var(--muted); margin-top:4px; }
+  /* the sections: each its own tint (--h is set per section) */
+  details.sec { border:1px solid hsl(var(--h) var(--edgeS) var(--edgeL)); border-radius:8px; margin:8px 0;
+                background:hsl(var(--h) var(--secS) var(--secL)); overflow:hidden; scroll-margin-top:60px; }
+  details.sec > summary { cursor:pointer; padding:6px 12px; background:hsl(var(--h) var(--headS) var(--headL));
+                          display:flex; gap:10px; align-items:baseline; list-style:none; }
+  details.sec > summary::-webkit-details-marker { display:none; }
+  details.sec > summary::before { content:"\25B6"; display:inline-block; width:14px; font-size:11px; transition:transform .12s; }
+  details.sec[open] > summary::before { transform:rotate(90deg); }
+  details.sec > summary b { font-size:13.5px; letter-spacing:.02em; }
+  details.sec > summary .count { font-size:12px; color:var(--muted); }
+  details.sec table { margin:2px 0 6px; }
+  /* a section's tables scroll left-right together (the key names and the "from" column do not break) */
+  div.secbody { overflow-x:auto; }
+  details.sec td, details.sec th { border-bottom-color:hsl(var(--h) var(--edgeS) var(--edgeL)); }
+  details.grp { margin:4px 8px 6px 18px; border-left:3px solid hsl(var(--h) var(--edgeS) var(--edgeL)); border-radius:4px;
+                background:hsl(var(--h) var(--headS) var(--headL) / .45); }
+  details.grp > summary { cursor:pointer; padding:3px 8px; list-style:none; display:flex; gap:10px; align-items:baseline; }
+  details.grp > summary::-webkit-details-marker { display:none; }
+  details.grp > summary::before { content:"\25B6"; display:inline-block; width:12px; font-size:9px; transition:transform .12s; }
+  details.grp[open] > summary::before { transform:rotate(90deg); }
+  details.grp > summary code { font-weight:600; }
+  details.grp > summary .count { font-size:12px; color:var(--muted); }
+  details.grp table { margin:0 0 4px; }
+  table.head td, table.head th { border-bottom-width:1px; }
+  .chips { display:flex; flex-wrap:wrap; gap:4px; margin-top:8px; }
+  .chips a { font-size:12px; text-decoration:none; color:var(--ink); padding:1px 8px; border-radius:10px;
+             background:hsl(var(--h) var(--headS) var(--headL)); border:1px solid hsl(var(--h) var(--edgeS) var(--edgeL)); }
+  #savebar { position:fixed; bottom:0; left:0; right:0; background:var(--panel); border-top:1px solid var(--line); padding:8px 18px; z-index:5; }
+  #savebar .row { row-gap:6px; }
+  /* the new-job form */
+  table.nj col.n1 { width:170px; } table.nj col.n2 { width:230px; }
+  table.nj td select { width:100%; }
+  table.nj tr.need td:first-child { box-shadow: inset 4px 0 0 var(--accent); }
+  table.nj tr.unset td { background:var(--errbg); }
+  pre.file { max-height:380px; overflow:auto; background:var(--bg); border:1px solid var(--line); border-radius:6px;
+             padding:6px 8px; font:12px/1.4 ui-monospace, Menlo, monospace; white-space:pre; margin:4px 0 8px; }
+</style>
+</head>
+<body>
+<header>
+  <span class="logo" title="WTracker"><!--WTRACKER-LOGO--></span>
+  <h1>WTracker configuration</h1>
+  <button id="newjob" class="primary" title="make a brand new job: its setup, profile, alignment and run catalog, block by block">+ New job</button>
+  <select id="job" title="the jobs in config/jobs"></select>
+  <label class="layout muted">layout <select id="layout" title="how the job's page is arranged (remembered in this browser)">
+    <option value="stacked">one column (as before)</option>
+    <option value="cols">two columns</option>
+    <option value="fixed">two columns, the right one scrolls on its own</option>
+    <option value="tabs">two columns, tabs on the right</option>
+  </select></label>
+</header>
+<section id="view"><p class="muted">Choose a job above.</p></section>
+<div id="savebar" hidden>
+  <div class="row">
+    <span id="nchanged" class="muted"></span>
+    <button id="revert">Discard changes</button>
+    <span style="flex:1"></span>
+    <label id="owlabel" hidden><input type="checkbox" id="overwrite"> the job has outputs: change it anyway</label>
+    <button id="savejob">Save into this job</button>
+    <input type="text" id="newname" placeholder="new job name" size="28">
+    <button id="savenew" class="primary">Save as a new job</button>
+  </div>
+  <div id="saveerr"></div>
+  <div id="savemsg"></div>
+</div>
+<script>
+const TOKEN = "__TOKEN__";
+const API_VERSION = 13;  // the server's API this page needs (server.API_VERSION)
+// the sections closed until opened once (the browser remembers each section's state afterwards)
+const CLOSED_BY_DEFAULT = new Set(["CHIP", "LUT", "VTX", "CLUSTER", "WORLD", "DETECTOR",
+                                   "GLOBALIGNMENT", "DIPOLE", "TRANSFORMATIONS"]);
+let JOBS = [], CUR = null, VIEW = null, CHANGES = {}, timer = null, KEYFILTER = "", ONLYSET = false;
+let RUNS = null, BACKUPS = [], NOTE = null, GRID = {};
+let FORCED = new Set();   // the input steps whose "redo (--force)" is ticked (cleared on a new job, runs or --set, and once run)
+let ADOPT = {};           // the adopt and rollback steps' choices: {layer, mode, name, to} (cleared on a new job)
+const getRef = name => (localStorage.getItem("wt.ref." + name) || "").split(",").filter(x => x);   // the reference chips
+let SHOWDOC = localStorage.getItem("wt.doc") !== "0";
+const secOpen = s => { const v = localStorage.getItem("wt.sec." + s); return v === null ? !CLOSED_BY_DEFAULT.has(s) : v === "1"; };
+const setSecOpen = (s, o) => localStorage.setItem("wt.sec." + s, o ? "1" : "0");
+const grpOpen = g => localStorage.getItem("wt.grp." + g) === "1";  // the groups inside a section start closed
+const setGrpOpen = (g, o) => localStorage.setItem("wt.grp." + g, o ? "1" : "0");
+// a <details> whose state is remembered when the user opens or closes it (not when the page sets it)
+const remember = (det, save) => { det.firstChild.addEventListener("click", () => setTimeout(() => save(det.open))); return det; };
+const hue = i => Math.round((i * 137.508 + 200) % 360);  // well-separated hues, section by section
+
+async function call(method, url, body) {
+  const r = await fetch(url, {method, headers: {"X-WTracker-Token": TOKEN, "Content-Type": "application/json"},
+                              body: body ? JSON.stringify(body) : undefined});
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || r.statusText);
+  return j;
+}
+const el = (tag, attrs = {}, ...kids) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") e.className = v; else if (k.startsWith("on")) e[k] = v; else if (v !== false && v != null) e.setAttribute(k, v);
+  }
+  for (const c of kids) e.append(c instanceof Node ? c : document.createTextNode(c ?? ""));
+  return e;
+};
+const q = id => document.getElementById(id);
+const setDoc = show => { SHOWDOC = show; localStorage.setItem("wt.doc", show ? "1" : "0"); draw(true); };
+
+// ---------------------------------------------------------------- jobs
+async function loadJobs() {
+  JOBS = await call("GET", "/api/jobs");
+  const sel = q("job"); sel.innerHTML = "";
+  sel.append(el("option", {value: ""}, "- choose a job -"));
+  for (const j of JOBS) {
+    const d = j.error ? "error: " + j.error : (j.description || "");
+    sel.append(el("option", {value: j.name, disabled: j.error ? "" : false},
+                  j.name + (d ? "   -   " + (d.length > 80 ? d.slice(0, 80) + "..." : d) : "")));
+  }
+  sel.value = CUR || "";
+}
+async function openJob(name, run) {
+  if (Object.keys(CHANGES).length && !confirm("Discard the unsaved changes?")) { q("job").value = CUR || ""; return; }
+  if (!name) return;
+  if (name !== CUR) ADOPT = {};
+  CUR = name; CHANGES = {}; GRID = {}; FORCED = new Set(); q("job").value = name;
+  localStorage.setItem("wt.job", name);
+  VIEW = await call("GET", `/api/job?name=${encodeURIComponent(name)}` + (run != null ? `&run=${run}` : ""));
+  RUNS = null; BACKUPS = [];
+  RUNSIN.value = localStorage.getItem("wt.runs." + name) || "";
+  SETSIN.value = localStorage.getItem("wt.sets." + name) || "";
+  CUTSIN.value = localStorage.getItem("wt.cuts." + name) || "";
+  if (CMDS && CMDS.name !== name) { CMDS = null; CMDERR = null; }
+  draw();
+  loadSide();
+  refreshCommands();
+}
+async function loadSide() {
+  const name = CUR;
+  let runs, backups = [];
+  try { runs = await call("GET", `/api/runs?name=${encodeURIComponent(name)}`); } catch (e) { runs = {catalog: null, error: e.message, runs: [], new: []}; }
+  try { backups = await call("GET", `/api/backups?name=${encodeURIComponent(name)}`); } catch (e) {}
+  if (name !== CUR) return;
+  RUNS = runs; BACKUPS = backups;
+  draw(true);
+}
+function schedulePreview() {
+  clearTimeout(timer);
+  timer = setTimeout(async () => {
+    try { VIEW = await call("POST", "/api/preview", {name: CUR, run: VIEW.run, changes: CHANGES}); }
+    catch (e) { VIEW.error = e.message; }
+    draw(true);
+  }, 300);
+}
+async function reopen(note) {
+  NOTE = note; CHANGES = {}; GRID = {};
+  await loadJobs(); await openJob(CUR, VIEW.run);
+}
+
+// ---------------------------------------------------------------- the per-chip and per-stave constants
+// GRID: path -> the value being edited, kept across redraws until it is saved or reverted
+const MISPARS = [["dx", "mm"], ["dy", "mm"], ["dz", "mm"], ["theta", "rad"], ["tiltx", "rad"], ["tilty", "rad"]];
+const NEEDPARS = new Set(["dx", "dy", "theta"]);   // the others may be left out (then 0)
+const STAVEKEYS = new Set(["stavepivot", "deltax", "deltay", "deltaz", "deltathetax", "deltathetay", "deltathetaz"]);
+const tnum = x => { let t = String(x); if (/^-?\d+$/.test(t)) t += ".0"; return t; };
+function tomlOf(k, v) {
+  if (k.name === "misalignment")
+    return "{" + Object.entries(v).map(([d, m]) => `${d} = {` + MISPARS.filter(([p]) => p in m).map(([p]) => `${p} = ${tnum(m[p])}`).join(", ") + "}").join(", ") + "}";
+  if (k.name === "stavepivot")
+    return "{" + Object.entries(v).map(([st, xyz]) => `${st} = [${xyz.map(tnum).join(", ")}]`).join(", ") + "}";
+  return "{" + Object.entries(v).map(([st, x]) => `${st} = ${tnum(x)}`).join(", ") + "}";
+}
+function gridState(k) {
+  if (!(k.path in GRID)) GRID[k.path] = structuredClone(k.data || {});
+  return GRID[k.path];
+}
+function gridSet(k) {
+  const v = GRID[k.path];
+  if (JSON.stringify(v) === JSON.stringify(k.data_before)) delete CHANGES[k.path]; else CHANGES[k.path] = tomlOf(k, v);
+  schedulePreview();
+}
+// how the alignment constants are shown (the page only: the files keep every digit): "full", "fixed" (n decimals) or
+// "sci" (n significant digits); remembered in the browser
+let NUMFMT = (() => { try { return {mode: "full", n: 3, ...JSON.parse(localStorage.getItem("wt.numfmt") || "{}")}; }
+                      catch (e) { return {mode: "full", n: 3}; } })();
+const fmtNum = x => {
+  const v = Number(x);
+  if (x === undefined || x === null || x === "" || !Number.isFinite(v)) return x === undefined || x === null ? "" : String(x);
+  if (NUMFMT.mode === "fixed") return v.toFixed(NUMFMT.n);
+  if (NUMFMT.mode === "sci") return v === 0 ? "0" : v.toExponential(NUMFMT.n - 1);
+  return String(x);
+};
+function numFmtControl() {
+  const n = el("input", {type: "number", min: 1, max: 12, value: NUMFMT.n, style: "width:46px",
+    onchange: e => { const v = Math.round(Number(e.target.value)); if (v >= 1 && v <= 12) setNumFmt({n: v}); }});
+  const mode = el("select", {onchange: e => setNumFmt({mode: e.target.value})},
+    el("option", {value: "full"}, "every digit"), el("option", {value: "fixed"}, "fixed: decimals"),
+    el("option", {value: "sci"}, "scientific: significant digits"));
+  mode.value = NUMFMT.mode;
+  if (NUMFMT.mode === "full") n.disabled = true;
+  return el("div", {class: "row", style: "gap:6px;margin:2px 0 4px"}, el("span", {class: "muted"}, "show the numbers with"), mode, n,
+    el("span", {class: "muted"}, "(display only, here and for the stave moves below: the files keep every digit; a cell shows all of " +
+       "them while you edit it, and in its tooltip)"));
+}
+const setNumFmt = o => { NUMFMT = {...NUMFMT, ...o}; localStorage.setItem("wt.numfmt", JSON.stringify(NUMFMT)); draw(true); };
+function numCell(value, onset, optional, plain) {   // plain: always every digit (the stave pivot, a position)
+  const full = value === undefined ? "" : String(value), shown = plain ? full : fmtNum(value);
+  const i = el("input", {type: "text", class: "num", value: shown, placeholder: optional ? "(0)" : "0",
+                         title: shown !== full ? `the value: ${full}` : ""});
+  i.onfocus = () => { if (i.value === shown) i.value = full; };     // edit the value itself, not its short form
+  i.onblur = () => { if (i.value === full) i.value = shown; };
+  i.onchange = () => {
+    const t = i.value.trim();
+    if (t === full) return;                                          // untouched
+    if (t === "" && optional) { i.classList.remove("bad"); onset(undefined); return; }
+    const x = t === "" ? 0 : Number(t);
+    if (!Number.isFinite(x)) { i.classList.add("bad"); return; }
+    i.classList.remove("bad"); onset(x);
+  };
+  return i;
+}
+function misalignmentGrid(k) {
+  const st = gridState(k);
+  const t = el("table", {class: "grid"}, el("tr", {}, el("th", {}, "chip"), ...MISPARS.map(([p, u]) => el("th", {}, `${p} [${u}]`))));
+  const chips = [...new Set([...(VIEW.detectors || []), ...Object.keys(st)])];
+  for (const d of chips) {
+    const extra = !(VIEW.detectors || []).includes(d);
+    t.append(el("tr", {}, el("td", {title: extra ? "not a chip of this setup (kept as it is)" : ""}, d + (extra ? " *" : "")),
+      ...MISPARS.map(([p]) => el("td", {}, numCell((st[d] || {})[p], x => {
+        st[d] = st[d] || {dx: 0, dy: 0, theta: 0};
+        if (x === undefined) delete st[d][p]; else st[d][p] = x;
+        gridSet(k);
+      }, !NEEDPARS.has(p))))));
+  }
+  return el("div", {}, numFmtControl(), t, el("div", {class: "note"}, "Shifts in mm, angles in rad. dz, tiltx and tilty may be left empty (0)." +
+    (chips.some(d => !(VIEW.detectors || []).includes(d)) ? " * not a chip of this setup: kept as it is." : "")));
+}
+function staveEditor(k) {
+  const st = gridState(k), pivot = k.name === "stavepivot";
+  const box = el("div", {class: pivot ? "stv pivot" : "stv"});
+  for (const s of (VIEW.staves || []).map(String)) {
+    if (pivot) {
+      const xyz = st[s] || [0, 0, 0];
+      box.append(el("div", {}, el("span", {class: "muted"}, `stave ${s} `),
+        ...["x", "y", "z"].map((a, i) => el("label", {}, ` ${a} `, numCell(xyz[i], x => { st[s] = [...(st[s] || xyz)]; st[s][i] = x; gridSet(k); }, false, true)))));
+    } else {
+      box.append(el("label", {}, el("span", {class: "muted"}, `stave ${s} `), numCell(st[s] ?? 0, x => { st[s] = x; gridSet(k); }, false)));
+    }
+  }
+  return box;
+}
+
+// ---------------------------------------------------------------- one value
+function input(k) {
+  if (k.data !== undefined && STAVEKEYS.has(k.name)) return staveEditor(k);
+  const cur = k.path in CHANGES ? CHANGES[k.path] : (k.value ?? "");
+  const set = v => { if (v === (k.before ?? "")) delete CHANGES[k.path]; else CHANGES[k.path] = v; schedulePreview(); };
+  // an optional key left unset: the code then derives its value (see the comment); it can be set, not unset, here
+  const unset = cur === "" ? [el("option", {value: ""}, "(unset)")] : [];
+  if (k.type === "bool") {
+    const s = el("select", {onchange: e => set(e.target.value)}, ...unset, el("option", {value: "true"}, "true"), el("option", {value: "false"}, "false"));
+    s.value = cur; return s;
+  }
+  if (k.choices.length) {
+    const s = el("select", {onchange: e => set(e.target.value)}, ...unset, ...k.choices.map(c => el("option", {value: JSON.stringify(c)}, c)));
+    s.value = cur; return s;
+  }
+  return el("input", {type: "text", value: cur, placeholder: "(unset)", onchange: e => set(e.target.value.trim())});
+}
+function sourceText(k) {
+  const perRun = (k.source_before || "").startsWith("catalog run");
+  if (k.path in CHANGES) {
+    return `edited (was ${k.before ?? "unset"})` +
+      (perRun ? "; it was set per run in the catalog, and a job value replaces that for ALL the job's runs" : "");
+  }
+  return k.source_before + (perRun ? " (this run only)" : "");
+}
+
+// ---------------------------------------------------------------- the page
+function draw(keepScroll) {
+  const v = VIEW, view = q("view");
+  const y = window.scrollY, sideY = SIDE ? SIDE.scrollTop : 0; view.innerHTML = "";
+  const job = JOBS.find(j => j.name === v.job) || {};
+  // the left column: the job, its runs, the commands and their output; the right one: the keys, the earlier versions
+  const box = el("div", {class: "col-main"}), side = el("div", {class: "col-side"});
+  view.className = "lay-" + LAYOUT;
+  view.append(box, divider(), side);
+  if (NOTE) box.append(el("div", {class: "msg ok"}, NOTE));
+  box.append(jobCard(v, job));
+  if (v.error) box.append(el("div", {class: "msg err"}, v.error));
+  for (const w of v.warnings || []) box.append(el("div", {class: "msg warn"}, w));
+  const sy = OUT.scrollTop;
+  box.append(runsCard(v), CHAIN, SHELL);
+  const keys = keysCard(v), bk = backupsCard();
+  if (LAYOUT === "tabs") {
+    const tab = localStorage.getItem("wt.sidetab") || "keys";
+    const pane = {keys, versions: bk};
+    const bar = el("div", {class: "tabbar"});
+    for (const [id, label] of [["keys", `Keys (${v.keys.length})`], ["versions", `Earlier versions (${BACKUPS.length})`]]) {
+      bar.append(el("button", {class: tab === id ? "on" : "", onclick: () => { localStorage.setItem("wt.sidetab", id); draw(true); }}, label));
+      pane[id].hidden = tab !== id;
+    }
+    if (bk.tagName === "DETAILS") bk.open = true;
+    side.append(bar, keys, bk);
+  } else side.append(keys, bk);
+  SIDE = side;
+  side.scrollTop = sideY;
+  drawCommands();
+  OUT.scrollTop = sy;
+  if (keepScroll) window.scrollTo(0, y);
+  // save bar
+  const n = Object.keys(CHANGES).length;
+  q("savebar").hidden = n === 0;
+  sizeVars();
+  const nal = Object.keys(CHANGES).filter(p => (v.keys.find(k => k.path === p) || {}).layer === "alignment").length;
+  const al = v.alignment || {};
+  q("nchanged").textContent = `${n} change${n === 1 ? "" : "s"}` + (!nal ? " (they go into the job file, for all its runs)" :
+    (n > nal ? ": the job keys go into the job file; " : ": ") + (al.error ? al.error : `the alignment constants into ${al.target}` +
+    (al.in_place ? " (this job's own alignment file)" : ` (a new file, which the job then uses; ${al.file || "the current layer"} stays as it is)`) +
+    "; with \u201csave as a new job\u201d: into alignment/<new name>.toml"));
+  q("owlabel").hidden = !v.has_outputs;
+  q("savejob").disabled = !!v.error;
+  q("savenew").disabled = !!v.error;
+  // why the save buttons are off, where they are (the same error is also at the top of the page)
+  q("saveerr").innerHTML = "";
+  if (v.error && n) q("saveerr").append(el("div", {class: "msg err"}, "Cannot save these changes: " + v.error));
+  for (const b of ["savejob", "savenew"]) q(b).title = v.error ? "the job does not resolve with these changes (see the red message)" : "";
+  if (!q("newname").value || !q("newname").value.startsWith(v.job)) q("newname").value = v.job + "_v2";
+}
+
+// the page layout (header choice) and the bar between the columns
+let LAYOUT = localStorage.getItem("wt.layout") || "cols", SIDE = null;
+q("layout").value = LAYOUT;
+q("layout").onchange = e => { LAYOUT = e.target.value; localStorage.setItem("wt.layout", LAYOUT); if (VIEW && !NJ) draw(true); };
+const sidew = localStorage.getItem("wt.sidew");
+if (sidew) document.documentElement.style.setProperty("--sidew", sidew);
+function sizeVars() {    // the sticky right column fits between the header and the save bar
+  const r = document.documentElement.style;
+  r.setProperty("--headh", document.querySelector("header").offsetHeight + "px");
+  r.setProperty("--saveh", q("savebar").hidden ? "0px" : q("savebar").offsetHeight + "px");
+}
+window.addEventListener("resize", sizeVars);
+function divider() {
+  const d = el("div", {class: "divider", title: "drag to change the width of the right column (double-click: 1/3)"});
+  d.onmousedown = e => {
+    e.preventDefault(); d.classList.add("drag");
+    const view = q("view"), right = view.getBoundingClientRect().right - parseFloat(getComputedStyle(view).paddingRight);
+    const move = m => {
+      const w = Math.min(Math.max(right - m.clientX - 5, 260), view.clientWidth * 0.7);
+      document.documentElement.style.setProperty("--sidew", w + "px");
+    };
+    const up = () => { d.classList.remove("drag"); removeEventListener("mousemove", move); removeEventListener("mouseup", up);
+                       localStorage.setItem("wt.sidew", getComputedStyle(document.documentElement).getPropertyValue("--sidew").trim()); };
+    addEventListener("mousemove", move); addEventListener("mouseup", up);
+  };
+  d.ondblclick = () => { document.documentElement.style.removeProperty("--sidew"); localStorage.removeItem("wt.sidew"); };
+  return d;
+}
+
+function jobCard(v, job) {
+  const catRuns = job.catalog_runs && job.catalog_runs.length ? job.catalog_runs : v.runs;
+  const runsel = el("select", {onchange: e => openJob(v.job, e.target.value)},
+    ...catRuns.map(r => el("option", {value: r}, `run ${r}` + (v.runs.includes(r) ? "" : " (not in the job)"))));
+  runsel.value = v.run;
+  const runsText = v.runs.length ? v.runs.join(", ") : "none (give --run on the command line, e.g. --run 1,2,4-8)";
+  return el("div", {class: "card"},
+    el("div", {class: "row"}, el("b", {}, v.job), ...(v.description ? [el("span", {class: "muted"}, v.description)] : [])),
+    el("div", {class: "muted"}, `facility ${v.facility}, ${v.runtype}; layers: ${(job.layers || []).join(", ")}; catalog: ${job.catalog || "-"}` +
+       (job.inputs_from && job.inputs_from.length ? `; noise scans / bad-trigger lists from ${job.inputs_from.join(", ")}` : "")),
+    el("div", {class: "row gap"}, "Values shown for", runsel, el("span", {class: "muted"}, `(the job's runs: ${runsText})`)),
+    el("div", {class: "note"}, "Your edits are saved in the job file and apply to every run of the job. The run chosen here only " +
+       "changes what is shown for the few keys that the catalog sets per run (their \"from\" column says \"catalog run N\")."),
+    el("div", {class: "note"}, v.has_outputs
+      ? `Outputs exist in ${v.output_dir}. They were made with the current settings, so saving into this job asks you to confirm; "Save as a new job" keeps them consistent.`
+      : `No outputs yet (they will go to ${v.output_dir}): saving into this job is safe.`));
+}
+
+function runsCard(v) {
+  const d = el("details", {class: "card"});
+  d.open = localStorage.getItem("wt.card.runs") === "1";
+  d.ontoggle = () => localStorage.setItem("wt.card.runs", d.open ? "1" : "0");
+  const nnew = RUNS && RUNS.new ? RUNS.new.length : 0;
+  d.append(el("summary", {}, `Runs: ${v.runs.length} in the job` + (nnew ? `, ${nnew} new raw file${nnew > 1 ? "s" : ""} found` : "")));
+  if (!RUNS) { d.append(el("div", {class: "muted"}, "loading...")); return d; }
+  if (!RUNS.catalog) { d.append(el("div", {class: "muted"}, RUNS.error || "This job has no run catalog.")); return d; }
+  const msg = el("div");
+  const add = async entries => {
+    msg.innerHTML = "";
+    if (!entries.length) return;
+    try { const r = await call("POST", "/api/addruns", {name: CUR, runs: entries}); await reopen(r.log.join("\n")); }
+    catch (e) { msg.append(el("div", {class: "msg err"}, e.message)); }
+  };
+  const remove = async (run, fromCatalog) => {
+    msg.innerHTML = "";
+    if (fromCatalog && !confirm(`Delete run ${run} from the catalog runs/${RUNS.catalog}? Its entry (raw file, ` +
+        `description, per-run settings) goes; the previous version of the catalog stays in "Earlier versions".`)) return;
+    try { const r = await call("POST", "/api/removeruns", {name: CUR, runs: [run], from_catalog: fromCatalog}); await reopen(r.log.join("\n")); }
+    catch (e) { msg.append(el("div", {class: "msg err"}, e.message)); }
+  };
+  const t = el("table", {class: "runs"}, el("colgroup", {}, el("col", {class: "r1"}), el("col", {class: "r2"}), el("col", {class: "r3"}), el("col", {class: "r4"})),
+               el("tr", {}, el("th", {}, "run"), el("th", {}, "raw file"), el("th", {}, "description"), el("th", {}, "in this job")));
+  for (const r of RUNS.runs) {
+    // a catalog entry can be deleted only when no job lists the run and no job of the catalog has its outputs
+    const why = r.other_jobs && r.other_jobs.length ? `also in the run list of ${r.other_jobs.join(", ")}` :
+                (r.outputs ? `it has outputs (${r.outputs}), made with this entry` : "");
+    const act = r.in_job
+      ? [el("span", {}, "yes "), el("button", {class: "small", title: "take the run out of this job's run list (the catalog entry stays)",
+                                             onclick: () => remove(r.run, false)}, "remove")]
+      : [el("button", {class: "small", onclick: () => add([{run: r.run}])}, "add to the job"), " ",
+         el("button", {class: "small", disabled: why ? "" : false,
+                       title: why ? `the catalog entry stays: ${why}` : "delete the run's entry from the catalog (backed up first)",
+                       onclick: () => remove(r.run, true)}, "delete from the catalog")];
+    t.append(el("tr", {}, el("td", {}, String(r.run)), el("td", {}, el("code", {}, r.file)),
+      el("td", {}, r.description + (r.overrides.length ? ` (sets ${r.overrides.join(", ")})` : "")),
+      el("td", {}, ...act)));
+  }
+  d.append(el("div", {class: "note"}, `The catalog runs/${RUNS.catalog} lists the runs and their raw files.`), t);
+  if (RUNS.error) d.append(el("div", {class: "msg warn"}, "Looking for new raw files failed: " + RUNS.error));
+  if (nnew) {
+    const boxes = RUNS.new.map(n => { const c = el("input", {type: "checkbox"}); c.checked = true; return [c, n]; });
+    d.append(el("div", {class: "gap"}, el("b", {}, "New raw files next to the catalog's files")),
+      ...boxes.map(([c, n]) => el("div", {}, el("label", {}, c, ` run ${n.run}: `, el("code", {}, n.file)))),
+      el("button", {class: "primary gap", onclick: () => add(boxes.filter(([c]) => c.checked).map(([, n]) => ({run: n.run, file: n.file})))},
+         "Add the checked runs"));
+  }
+  const run = el("input", {type: "number", placeholder: "run", style: "width:90px"});
+  const file = el("input", {type: "text", placeholder: "raw file (found by itself when it is next to the others)", size: 60});
+  const desc = el("input", {type: "text", placeholder: "description (optional)", size: 28});
+  run.onchange = async () => {
+    if (!run.value || file.value) return;
+    try { const r = await call("GET", `/api/suggest?name=${encodeURIComponent(CUR)}&run=${run.value}`); if (r.file) file.value = r.file; } catch (e) {}
+  };
+  d.append(el("div", {class: "gap"}, el("b", {}, "Add a run by hand")),
+    el("div", {class: "row"}, run, file, desc,
+       el("button", {onclick: () => run.value && add([{run: Number(run.value), file: file.value.trim(), description: desc.value.trim()}])}, "Add")),
+    el("div", {class: "note"}, "Adding writes a new entry at the end of the catalog (existing entries are never changed) and the run " +
+       "into the job's run list; both files are backed up first. The same from a terminal: wtracker runs add " + v.job + " --new. " +
+       "\"remove\" takes a run out of the job's list only; a run in no job's list and without outputs can then be deleted from the " +
+       "catalog (wtracker runs remove " + v.job + " --run N [--from-catalog])."), msg);
+  return d;
+}
+
+// ---------------------------------------------------------------- the commands card (built once, kept across redraws)
+let CMDS = null, CMDERR = null, runsTimer = null, CMDSEQ = 0;
+const RUNSIN = el("input", {type: "text", id: "runsin", size: 28,
+  title: "the runs of the commands: all (the job's run list), or a list like 943,945-951 (A-B: every run from A to B)"});
+const RUNSHINT = el("span", {class: "muted"}), RUNSMSG = el("div"), CMDBOX = el("div");
+const CHAIN = el("details", {class: "card"});
+CHAIN.open = localStorage.getItem("wt.card.chain") !== "0";
+CHAIN.ontoggle = () => localStorage.setItem("wt.card.chain", CHAIN.open ? "1" : "0");
+RUNSIN.oninput = () => { clearTimeout(runsTimer); runsTimer = setTimeout(refreshCommands, 350); };
+const SETSIN = el("textarea", {id: "setsin", rows: 2, spellcheck: "false",
+  placeholder: "SECTION.key=value, one per line - e.g. CUTS.cut_chi2dof=[0.2, 1.0] or RUN.nmax2process=1000"});
+SETSIN.oninput = RUNSIN.oninput;
+// the cuts of the combine step (and the alignment fits): one element kept across redraws, so typing keeps its focus
+const CUTSIN = el("textarea", {id: "cutsin", rows: 2, spellcheck: "false",
+  placeholder: "CUTS.key=value, one per line - e.g. CUTS.cut_chi2dof=[0.2, 3] or CUTS.cut_strip=true"});
+CUTSIN.oninput = RUNSIN.oninput;
+// where the job's alignment comes from (server: alignment.history.status), in the card's banner and above its commands
+const ALIGNHEAD = el("span", {class: "muted", style: "font-weight:normal"}), ALIGNBOX = el("div");
+const setRuns = t => { RUNSIN.value = t; refreshCommands(); };
+CHAIN.append(el("summary", {}, "The commands for this job", ALIGNHEAD), ALIGNBOX,
+  el("div", {class: "row"}, el("b", {}, "Runs"), RUNSIN,
+     el("button", {class: "small", onclick: () => setRuns("all")}, "all"),
+     el("button", {class: "small", onclick: () => setRuns(String(VIEW.run))}, "the run shown above"), RUNSHINT),
+  el("div", {class: "row", style: "align-items:flex-start"}, el("b", {style: "margin-top:4px"}, "--set"), SETSIN,
+     el("button", {class: "small", onclick: () => { SETSIN.value = ""; refreshCommands(); }}, "clear")),
+  el("div", {class: "muted", style: "margin:-2px 0 6px"}, "Try values without changing the job: each line is added as " +
+     "--set to every command but the event displays (it is above the job and its layers; the keys are listed below)."),
+  RUNSMSG, CMDBOX,
+  el("div", {class: "note"}, "\u25B6 run starts the command as shown (the saved job file, the runs and --set values above), in the repository " +
+     "folder, and shows its output in the panel below; the full output also goes to a log file. Stopping `wtracker web` stops " +
+     "the commands started here. The dot of the bad-trigger list and the noise scan: green, it exists already for all the " +
+     "runs (reco finds it), so the step can be skipped; orange: it exists for some of the runs; red: it is missing, run " +
+     "the step before the reconstruction. The bar left of each step, from the files in the job's output for these runs: " +
+     "green, done (with the time of its newest output); orange, to redo (older than what it reads, made with another " +
+     "alignment, or for other runs); blue, \u201cnext\u201d: the first step still to do. \u201clast run\u201d marks the step " +
+     "with the newest output; a step running here pulses."));
+
+const cardOpts = name => ({ref: getRef(name).join(","), alayer: ADOPT.layer || "", amode: ADOPT.mode || "", aname: ADOPT.name || "",
+                           rto: ADOPT.to ?? "", cuts: CUTSIN.value});
+async function refreshCommands() {
+  const name = CUR, runs = RUNSIN.value.trim(), sets = SETSIN.value, cuts = CUTSIN.value, seq = ++CMDSEQ;
+  if (!name || !VIEW) return;
+  const o = cardOpts(name);
+  let c;
+  try { c = await call("GET", `/api/commands?name=${encodeURIComponent(name)}&runs=${encodeURIComponent(runs)}` +
+                              `&sets=${encodeURIComponent(sets)}&run=${VIEW.run}` +
+                              Object.entries(o).map(([k, v]) => `&${k}=${encodeURIComponent(v)}`).join("")); }
+  catch (e) { c = {error: e.message, commands: []}; }
+  if (seq !== CMDSEQ || name !== CUR || runs !== RUNSIN.value.trim() || sets !== SETSIN.value || cuts !== CUTSIN.value) return;   // a field changed meanwhile
+  localStorage.setItem("wt.runs." + name, runs);
+  localStorage.setItem("wt.sets." + name, sets);
+  localStorage.setItem("wt.cuts." + name, cuts);
+  CMDERR = c.error;
+  if (!c.error && (!CMDS || CMDS.name !== name || CMDS.runs !== c.runs || JSON.stringify(CMDS.sets) !== JSON.stringify(c.sets)))
+    FORCED = new Set();
+  if (!c.error) { CMDS = c; CMDS.name = name; RUNSIN.placeholder = c.runs; }
+  drawCommands();
+}
+
+function drawCommands() {
+  RUNSMSG.innerHTML = "";
+  if (CMDERR) RUNSMSG.append(el("div", {class: "msg err"}, CMDERR + " - the commands below are for the last valid runs and --set values; \u25B6 run is off"));
+  const v = VIEW, c = CMDS;
+  RUNSHINT.textContent = v && v.runs.length ? `all = the job's runs (${compactRuns(v.runs)}); e.g. 943,945-951` : "the job has no run list: give runs";
+  const typing = document.activeElement === CUTSIN, caret = [CUTSIN.selectionStart, CUTSIN.selectionEnd];
+  CMDBOX.innerHTML = "";
+  drawAlignment(c && c.alignment);
+  if (!c) { CMDBOX.append(el("div", {class: "muted"}, "loading...")); return; }
+  const t = el("table", {class: "cmds"}, el("colgroup", {}, el("col", {class: "c1"}), el("col", {class: "c2"}), el("col", {class: "c3"})),
+               el("tr", {}, el("th", {}, "step"), el("th", {}, "command"), el("th", {}, "")));
+  for (const x0 of c.commands) {
+    const forced = !!x0.force && FORCED.has(x0.step);
+    const x = forced ? {...x0, step: x0.force.step, cmd: x0.force.cmd, forced: true} : x0;
+    const st = x.status;
+    const info = st ? [el("div", {class: "inst " + st.state}, (st.state !== "unneeded" ? "\u25CF " : "") + st.text,
+                         ...(st.state === "partial" ? [" ", el("button", {class: "small", onclick: () => setRuns(st.missing)}, "only the missing runs")] : []))] : [];
+    if (x0.force) {   // the step's file exists in this job's own run folder: --force makes it again
+      const box = el("input", {type: "checkbox", onchange: e => { e.target.checked ? FORCED.add(x0.step) : FORCED.delete(x0.step); drawCommands(); }});
+      box.checked = forced;
+      info.push(el("label", {class: "force", title: "add --force: the existing file of these runs is made again and replaced"},
+                   box, " redo (--force)"));
+      if (forced) info.push(el("div", {class: "inst partial"}, "\u25CF with --force the existing file of each of these runs " +
+                               "is made again and replaced; reco outputs made with the old one stay as they are until reco runs again"));
+    }
+    const choosers = [...(x0.ref ? [refChooser(x0.ref)] : []), ...(x0.adopt ? [adoptChooser(x0.adopt)] : []),
+                      ...(x0.rollback ? [rollbackChooser(x0.rollback)] : []), ...(x0.cuts ? [cutsChooser(x0.cuts)] : [])];
+    if (x0.error) info.push(el("div", {class: "inst missing"}, "\u25CF " + x0.error));
+    if (x0.warning) info.push(el("div", {class: "inst partial"}, "\u25CF " + x0.warning));
+    const dot = st && st.state !== "unneeded" ? [el("span", {class: "dot " + st.state, title: st.text}, "\u25CF")] : [];
+    // where the job is (server: api.progress) and the commands of this step started here (running, or failed last)
+    const pg = x0.progress, mine = TASKS.filter(t => t.job === CUR && (t.step === x0.step || t.step === x0.step + " --force"));
+    const running = mine.find(t => t.status === "running"), lt = mine[mine.length - 1];
+    const failed = !running && lt && (lt.status === "failed" || lt.status === "stopped") && (!pg || !pg.when || lt.started >= pg.when) ? lt : null;
+    const cls = (pg ? "pg-" + pg.state : "") + (pg && pg.current ? " pg-current" : "") + (pg && pg.last ? " pg-last" : "") + (running ? " pg-running" : "");
+    const badges = [...(running ? [el("span", {class: "badge run"}, `running #${running.id}`)] : pg && pg.current ? [el("span", {class: "badge next", title: "the next step: the first one still to do"}, "next")] : []),
+                    ...(pg && pg.last ? [el("span", {class: "badge last", title: "the step whose output is the newest"}, "last run")] : [])];
+    const mark = {done: "\u2713 ", stale: "\u27F3 ", partial: "\u25D0 ", ready: "\u25CF "};
+    const pgl = pg ? [el("div", {class: "pgline " + pg.state, title: pg.text + (pg.when ? ` (${pg.when})` : "")},
+                         (mark[pg.state] || "") + (pg.when ? pg.when.slice(5) : pg.state === "missing" ? "not yet" : pg.state === "ready" ? "ready" : ""))] : [];
+    if (failed) pgl.push(el("div", {class: "pgline failed", title: failed.cmd}, `\u2717 ${failed.status} ${failed.started.slice(5)} (#${failed.id})`));
+    if (pg && (pg.current || pg.state === "stale" || pg.state === "partial")) info.push(el("div", {class: "inst " + (pg.current ? "pgnow" : "partial")}, "\u25CF " + pg.text));
+    const buttons = x.cmd ? [
+        ...(x0.open ? [el("a", {class: "button primary", href: x0.open, target: "_blank", rel: "noopener",
+                                title: "open the event displays of these runs in a new tab (served by this editor)"}, "\u2197 open")] : []),
+        el("button", {class: "small", title: "copy the command", onclick: () => navigator.clipboard.writeText(x.cmd)}, "copy"),
+        el("button", {class: "small", disabled: CMDERR ? "" : false, title: x0.run_title || "run the command here; its output appears below",
+                      onclick: () => runStep(x)}, "\u25B6 " + (x0.run_label || "run"))] : [];
+    t.append(el("tr", {class: cls}, el("td", {}, x0.step, el("div", {}, ...badges), ...pgl),
+      el("td", {}, ...(x.cmd ? [el("code", {class: "cmd"}, x.cmd)] : []), ...choosers, el("div", {class: "muted"}, x.note || ""), ...info),
+      el("td", {}, el("div", {class: "row", style: "gap:4px;flex-wrap:wrap;justify-content:flex-end"}, ...dot, ...buttons))));
+  }
+  CMDBOX.append(t);
+  if (typing) { CUTSIN.focus(); CUTSIN.setSelectionRange(caret[0], caret[1]); }
+}
+// the cuts field of the combine step: --set CUTS.key=value for combine runs and the alignment fits only
+function cutsChooser(c) {
+  return el("div", {style: "margin:3px 0"},
+    el("div", {class: "row", style: "align-items:flex-start;gap:6px"},
+       el("span", {style: "margin-top:4px"}, "cuts for this step and the fits:"), CUTSIN,
+       el("button", {class: "small", onclick: () => { CUTSIN.value = ""; refreshCommands(); }}, "clear")),
+    el("div", {class: "muted"}, (c.now ? `The job's cuts now: ${c.now}. ` : "") + "Each line is added as --set to combine runs " +
+       "and the chip and stave alignment fits only: the job, reco and analysis stay as they are. The cuts are applied again " +
+       "to the tracks the analysis kept, so here they can only be narrowed."));
+}
+// where the job's alignment comes from: the iteration, the four parts and the layers behind it
+function drawAlignment(a) {
+  ALIGNBOX.innerHTML = ""; ALIGNHEAD.textContent = "";
+  if (!a) return;
+  ALIGNHEAD.textContent = " \u2014 alignment: " + a.headline;
+  const box = el("div", {class: "alignbox"},
+    el("div", {}, el("b", {}, "Alignment in use: "), a.headline, ...(a.layer ? [" \u2014 ", el("code", {}, a.layer)] : [])));
+  if (a.parts && a.parts.length) {
+    const t = el("table", {class: "aparts"});
+    for (const p of a.parts) t.append(el("tr", {}, el("td", {}, p.part), el("td", {}, p.value),
+                                         el("td", {class: "muted by"}, p.by ? "from " + p.by : "")));
+    box.append(t);
+  }
+  if (a.problem) box.append(el("div", {class: "inst missing"}, "\u25CF " + a.problem +
+                               " (the step \"roll back alignment\" below does it); until then adopt, the fits and combine refuse the job"));
+  if (a.overrides && a.overrides.length)
+    box.append(el("div", {class: "inst missing"}, "\u25CF the job sets alignment keys above its layers, which hide the layer's: " + a.overrides.join(", ")));
+  if (a.chain && a.chain.length) {
+    const d = el("details", {}, el("summary", {}, `based on: ${a.chain.length} layer${a.chain.length > 1 ? "s" : ""}, the newest first`));
+    const ol = el("ol", {class: "chain"});
+    for (const c of a.chain)
+      ol.append(el("li", {}, el("code", {}, c.file), c.owner ? ` (job ${c.owner}${c.iteration != null ? ", its iteration " + c.iteration : ""})` : "", ": " + c.origin));
+    d.append(ol);
+    box.append(d);
+  }
+  ALIGNBOX.append(box);
+}
+// the chip alignment's reference chips (--ref): held fixed in the fit; remembered per job
+function refChooser(r) {
+  const box = el("div", {class: "row", style: "gap:8px;margin:3px 0"}, el("span", {}, "reference chips (--ref, held fixed):"));
+  for (const d of r.chips) {
+    const b = el("input", {type: "checkbox", onchange: e => {
+      const cur = new Set(getRef(CUR)); e.target.checked ? cur.add(d) : cur.delete(d);
+      localStorage.setItem("wt.ref." + CUR, r.chips.filter(x => cur.has(x)).join(","));
+      refreshCommands(); }});
+    b.checked = r.chosen.includes(d);
+    box.append(el("label", {style: "cursor:pointer"}, b, " " + d));
+  }
+  return box;
+}
+// the adopt step: which fitted layer, into this job or as a new job
+function adoptChooser(a) {
+  const box = el("div", {style: "margin:3px 0"});
+  if (!a.layers.length) return box;
+  const sel = el("select", {onchange: e => { ADOPT.layer = e.target.value; refreshCommands(); }});
+  for (const l of a.layers) sel.append(el("option", {value: l.id}, `${l.id}   (${l.when}${l.state ? ", " + l.state : ""})`));
+  sel.value = a.layer;
+  const radio = (mode, label) => {
+    const b = el("input", {type: "radio", name: "adoptmode", onchange: () => { ADOPT.mode = mode; refreshCommands(); }});
+    b.checked = a.mode === mode;
+    return el("label", {style: "cursor:pointer"}, b, " " + label);
+  };
+  let nameTimer = null;
+  const name = el("input", {type: "text", size: 30, value: a.mode === "new" ? a.name : a.suggest,
+    title: "the name of the new job (and of its alignment layer)",
+    oninput: e => { clearTimeout(nameTimer); nameTimer = setTimeout(() => { ADOPT.name = e.target.value.trim(); refreshCommands(); }, 400); }});
+  if (a.mode !== "new") name.disabled = true;
+  box.append(el("div", {class: "row", style: "gap:6px"}, el("span", {}, "fitted layer:"), sel),
+             el("div", {class: "row", style: "gap:14px;margin-top:3px"},
+                radio("in-place", `into this job (its iteration ${a.next})`),
+                el("span", {class: "row", style: "gap:4px"}, radio("new", "as a new job:"), name)));
+  return box;
+}
+// the rollback step: which of the job's alignment iterations to set it to
+function rollbackChooser(r) {
+  const sel = el("select", {onchange: e => { ADOPT.to = Number(e.target.value); refreshCommands(); }});
+  for (const x of r.iterations)
+    sel.append(el("option", {value: String(x.n), disabled: x.can ? false : ""},
+                  `iteration ${x.n}: ${x.layer}${x.current ? " (now)" : ""}${x.origin ? " \u2014 " + x.origin : ""}`));
+  sel.value = String(r.to);
+  sel.style.maxWidth = "100%";
+  return el("div", {class: "row", style: "gap:6px;margin:3px 0"}, el("span", {}, "back to:"), sel);
+}
+const compactRuns = runs => {   // [943, 945, 946, 947] -> 943,945-947 (as runspec.compact)
+  const out = []; let i = 0;
+  while (i < runs.length) { let j = i; while (j + 1 < runs.length && runs[j + 1] === runs[j] + 1) j++;
+    out.push(j === i ? `${runs[i]}` : j === i + 1 ? `${runs[i]},${runs[j]}` : `${runs[i]}-${runs[j]}`); i = j + 1; }
+  return out.join(",");
+};
+
+function keysCard(v) {
+  const wrap = el("div");
+  const filt = el("input", {type: "text", placeholder: "filter keys (name or comment)", size: 36, value: KEYFILTER});
+  const onlySet = el("input", {type: "checkbox"}); onlySet.checked = ONLYSET;
+  const sections = [...new Set(v.keys.map(k => k.section))];
+  const hues = Object.fromEntries(sections.map((s, i) => [s, hue(i)]));
+  const body = el("div"), chips = el("div", {class: "chips"});
+  const redraw = () => {
+    KEYFILTER = filt.value; ONLYSET = onlySet.checked;
+    body.innerHTML = ""; chips.innerHTML = "";
+    const f = filt.value.toLowerCase();
+    for (const s of sections) {
+      const all = v.keys.filter(k => k.section === s);
+      const ks = all.filter(k => (!f || (k.path + " " + k.doc).toLowerCase().includes(f)) && (!onlySet.checked || k.source_before !== "default" || k.path in CHANGES));
+      if (!ks.length) continue;
+      const nedit = all.filter(k => k.path in CHANGES).length;
+      const nset = all.filter(k => k.source_before !== "default").length;
+      const det = el("details", {class: "sec", id: "s_" + s, style: `--h:${hues[s]}`});
+      det.open = f ? true : secOpen(s);
+      det.append(el("summary", {}, el("b", {}, s),
+        el("span", {class: "count"}, `${all.length} key${all.length > 1 ? "s" : ""}, ${nset} set in a file` + (nedit ? `, ${nedit} edited` : ""))));
+      remember(det, o => { if (!filt.value) setSecOpen(s, o); });
+      // the keys in schema order; keys with a common prefix (k.group) together in a group that opens and closes
+      const w = colWidths(all), sb = el("div", {class: "secbody"});
+      det.append(sb);
+      sb.append(headTable(w));
+      let loose = [];
+      const flush = () => { if (loose.length) sb.append(keyTable(loose, w)); loose = []; };
+      const done = new Set();
+      for (const k of ks) {
+        if (!k.group) { loose.push(k); continue; }
+        if (done.has(k.group)) continue;
+        done.add(k.group); flush();
+        const gk = ks.filter(x => x.group === k.group), gid = s + "." + k.group;
+        const gall = all.filter(x => x.group === k.group);
+        const gset = gall.filter(x => x.source_before !== "default").length, gedit = gall.filter(x => x.path in CHANGES).length;
+        const g = el("details", {class: "grp", style: `min-width:${w.min}px`});   // its colour spans the scrolled width
+        g.open = f ? true : (grpOpen(gid) || gedit > 0);
+        g.append(el("summary", {}, el("code", {}, k.group),
+          el("span", {class: "count"}, `${gall.length} keys, ${gset} set in a file` + (gedit ? `, ${gedit} edited` : ""))), keyTable(gk, w));
+        remember(g, o => { if (!filt.value) setGrpOpen(gid, o); });
+        sb.append(g);
+      }
+      flush();
+      body.append(det);
+      chips.append(el("a", {href: "#s_" + s, style: `--h:${hues[s]}`, onclick: () => { det.open = true; }}, s));
+    }
+  };
+  filt.oninput = redraw; onlySet.onchange = redraw;
+  const all = open => () => { for (const s of sections) setSecOpen(s, open); redraw(); };
+  wrap.append(el("div", {class: "card"},
+    el("div", {class: "row"}, filt, el("label", {}, onlySet, " only keys set in a file"), el("span", {style: "flex:1"}),
+       el("button", {onclick: all(true)}, "Open all sections"), el("button", {onclick: all(false)}, "Close all"),
+       el("button", {onclick: () => setDoc(!SHOWDOC)}, SHOWDOC ? "Hide the comments \u25B8" : "\u25C2 Show the comments")),
+    chips), body);
+  redraw();
+  return wrap;
+}
+
+// the columns of a section's tables: the key names and the "from" column as wide as their longest entry in the
+// section (never broken), the value (or, with them shown, the comments) takes the rest; the section scrolls
+// left-right when the page is narrower than that
+function colWidths(ks) {
+  const kw = Math.ceil(Math.max(...ks.map(k => k.name.length)) * 7.6) + 16;
+  const sw = Math.min(Math.max(120, Math.ceil(Math.max(...ks.map(k => (k.source_before || "").length + 12)) * 6.4) + 16), 440);
+  const cols = SHOWDOC ? [kw, 250, sw, null, 34] : [kw, null, sw, 34];
+  return {cols, min: cols.reduce((a, c) => a + (c ?? (SHOWDOC ? 320 : 240)), 0)};
+}
+const colgroup = w => el("colgroup", {}, ...w.cols.map(c => el("col", c == null ? {} : {style: `width:${c}px`})));
+function headTable(w) {
+  const fold = el("th", {class: "fold", title: SHOWDOC ? "hide the comments" : "show the comments"},
+                  el("button", {class: "small", onclick: () => setDoc(!SHOWDOC)}, SHOWDOC ? "\u25B8" : "\u25C2"));
+  return el("table", {class: "head", style: `min-width:${w.min}px`}, colgroup(w),
+    el("tr", {}, el("th", {}, "key"), el("th", {}, "value"), el("th", {}, "from"), ...(SHOWDOC ? [el("th", {}, "comment")] : []), fold));
+}
+function keyTable(ks, w) {
+  const t = el("table", {style: `min-width:${w.min}px`}, colgroup(w));
+  for (const k of ks) {
+    const ro = k.editable ? "" : " [per run: the catalog]";
+    const wide = k.editable && k.name === "misalignment" && k.data !== undefined;   // its table goes in a row of its own
+    const cls = (k.path in CHANGES ? "changed" : "") + (k.editable ? "" : " ro");
+    t.append(el("tr", {class: cls},
+      el("td", {class: "k", title: SHOWDOC ? `${k.type}, ${k.layer} layer` : `${k.doc}${ro}\n(${k.type}, ${k.layer} layer)`}, k.name),
+      el("td", {class: "v"}, wide ? el("span", {class: "muted"}, "per chip, in the table below") : (k.editable ? input(k) : (k.value ?? ""))),
+      el("td", {class: "src"}, sourceText(k)),
+      ...(SHOWDOC ? [el("td", {class: "doc"}, k.doc + ro)] : []),
+      el("td", {class: "fold"})));
+    if (wide) t.append(el("tr", {class: cls}, el("td", {class: "wide", colspan: SHOWDOC ? 5 : 4}, misalignmentGrid(k))));
+  }
+  return t;
+}
+
+function backupsCard() {
+  const d = el("details", {class: "card"});
+  d.append(el("summary", {}, `Earlier versions of the job file and its catalog (${BACKUPS.length})`),
+    el("div", {class: "note"}, "Each time the editor or `wtracker runs add` changes a file, the old version is kept in config/.backup/ " +
+      "(never deleted, not in git). A restore keeps the version it replaces there too."));
+  if (!BACKUPS.length) { d.append(el("div", {class: "muted gap"}, "none yet")); return d; }
+  const msg = el("div");
+  const t = el("table", {}, el("tr", {}, el("th", {}, "when"), el("th", {}, "file"), el("th", {}, "")));
+  for (const b of BACKUPS) {
+    t.append(el("tr", {}, el("td", {}, b.when), el("td", {}, el("code", {}, `${{job: "jobs", catalog: "runs", alignment: "alignment"}[b.which]}/${b.file}`)),
+      el("td", {}, el("button", {class: "small", onclick: async () => {
+        if (!confirm(`Put back ${b.file} as it was on ${b.when}?`)) return;
+        try { const r = await call("POST", "/api/restore", {name: CUR, which: b.which, backup: b.name}); await reopen(r.log.join("\n")); }
+        catch (e) { msg.innerHTML = ""; msg.append(el("div", {class: "msg err"}, e.message)); }
+      }}, "restore"))));
+  }
+  d.append(t, msg);
+  return d;
+}
+
+// ---------------------------------------------------------------- the commands started from the page
+let TASKS = [], SEL = null, SHOWN = null, POLL = null;
+const SHELLHEAD = el("div"), OUTL = el("span"), OUTP = el("span", {class: "partial"});
+const OUT = el("pre", {class: "shell"}, OUTL, OUTP);
+const SHELL = el("div", {class: "card", hidden: ""}, SHELLHEAD, OUT);
+const statusText = t => t.status === "running" ? `running, ${Math.round(t.seconds)} s`
+  : `${t.status === "done" ? "finished" : t.status} (exit code ${t.exit}) after ${Math.round(t.seconds)} s`;
+async function runStep(c) {
+  const n = Object.keys(CHANGES).length;
+  const rb = c.step === "roll back alignment", inPlace = rb || (c.step === "adopt alignment" && c.cmd.includes("--in-place"));
+  if (inPlace && n) { alert("The job has unsaved changes: save or revert them before changing its alignment."); return; }
+  if (inPlace && !confirm(`${rb ? "Roll back the alignment of " + CUR + "? This DELETES what the later iterations made (listed below)." : "Adopt the fitted layer into " + CUR + "?"}` +
+      `\n\n${c.cmd}\n\n${c.note}.\n\nThe job's present reconstruction ` +
+      "and analysis outputs then no longer match its alignment: the alignment fits refuse them until reco and analysis run again.")) return;
+  if (inPlace) { await doRun(c); return; }
+  const st = c.forced ? "\n\n--force: the existing file of each of these runs is made again and replaced (reco outputs made " +
+                        "with the old one stay as they are until reco runs again)." :
+             c.status && (c.status.state === "exists" || c.status.state === "partial") ? `\n\nNote: ${c.status.text}.` : "";
+  if (!confirm(`Run this command?\n\n${c.cmd}` + st + (n ? `\n\nThe job has ${n} unsaved change${n > 1 ? "s" : ""}: ` +
+      "the command uses the job file as it is saved now." : ""))) return;
+  await doRun(c);
+}
+async function doRun(c) {
+  try { const t = await call("POST", "/api/exec", {name: CUR, runs: CMDS.runs, sets: CMDS.sets.join("\n"), run: VIEW.run, step: c.step,
+                                                   ...cardOpts(CUR)}); SEL = t.id; }
+  catch (e) { alert(e.message); return; }
+  if (c.forced) { FORCED.delete(c.step.replace(/ --force$/, "")); drawCommands(); }   // the tick does not stay on
+  await poll();
+  SHELL.scrollIntoView({block: "nearest"});
+}
+async function stopTask(t) {
+  if (!confirm(`Stop #${t.id}?\n\n${t.cmd}`)) return;
+  try { await call("POST", "/api/stop", {id: t.id}); } catch (e) { alert(e.message); }
+  poll();
+}
+async function forgetTask(t) {
+  try { await call("POST", "/api/forget", {id: t.id}); } catch (e) { alert(e.message); }
+  poll();
+}
+function showOutput(t) {
+  const atEnd = OUT.scrollTop + OUT.clientHeight >= OUT.scrollHeight - 8;
+  if (t.skipped) OUTL.append(`[${t.skipped} earlier lines are only in the log file]\n`);
+  if (t.lines.length) OUTL.append(t.lines.join("\n") + "\n");
+  OUTP.textContent = t.partial || "";
+  SHOWN.next = t.next;
+  if (atEnd) OUT.scrollTop = OUT.scrollHeight;
+}
+// the header of "Commands started here" is rebuilt only when its tasks, their states or the selection change: the poll
+// runs every 0.7 s while a command runs, and a button replaced between press and release never gets the click (the
+// Stop button "did nothing", 25 Dec 2026); the running time is updated in place
+let SHELLSIG = null, SHELLST = null;
+function drawShell() {
+  SHELL.hidden = !TASKS.length;
+  const sig = JSON.stringify([SEL, TASKS.map(t => [t.id, t.status, t.step, t.job, t.run, t.cmd])]);
+  const t0 = TASKS.find(x => x.id === SEL);
+  if (sig === SHELLSIG && SHELLHEAD.isConnected) { if (t0 && SHELLST) SHELLST.textContent = statusText(t0); return; }
+  SHELLSIG = sig;
+  SHELLHEAD.innerHTML = "";
+  const chips = el("div", {class: "row", style: "gap:6px"}, el("b", {}, "Commands started here"));
+  for (const t of TASKS) {
+    chips.append(el("button", {class: "task" + (t.id === SEL ? " sel" : ""), onclick: () => { SEL = t.id; poll(); }},
+      `#${t.id} ${t.step}, ${t.job}${t.run != null ? " --run " + t.run : ""}: `, el("span", {class: "st " + t.status}, t.status)));
+  }
+  SHELLHEAD.append(chips);
+  const t = TASKS.find(x => x.id === SEL);
+  if (!t) return;
+  SHELLST = el("span", {class: "st " + t.status}, statusText(t));
+  SHELLHEAD.append(el("div", {class: "row gap"}, el("code", {class: "cmd"}, t.cmd), SHELLST,
+    t.status === "running" ? el("button", {class: "small", onclick: () => stopTask(t)}, "Stop")
+                           : el("button", {class: "small", title: "remove it from this list (the log file stays)", onclick: () => forgetTask(t)}, "Remove")),
+    el("div", {class: "note"}, "log file: ", el("code", {}, t.log)));
+}
+async function poll() {
+  clearTimeout(POLL);
+  try {
+    const was = new Set(TASKS.filter(t => t.status === "running").map(t => t.id));
+    TASKS = await call("GET", "/api/tasks");
+    const ended = TASKS.filter(t => was.has(t.id) && t.status !== "running");
+    const adopted = ended.filter(t => (t.step === "adopt alignment" || t.step === "roll back alignment") && t.status === "done");
+    if (adopted.length) {
+      ADOPT = {};
+      await loadJobs();
+      if (adopted.some(t => t.job === CUR && (t.cmd.includes("--in-place") || t.step === "roll back alignment")) &&
+          !Object.keys(CHANGES).length) await openJob(CUR, VIEW.run);
+      else refreshCommands();
+    } else if (ended.length) refreshCommands();
+    else if (TASKS.some(t => t.status === "running" && !was.has(t.id))) drawCommands();   // a step started: it pulses
+    if (!TASKS.some(t => t.id === SEL)) SEL = TASKS.length ? TASKS[TASKS.length - 1].id : null;
+    if (SEL != null) {
+      if (!SHOWN || SHOWN.id !== SEL) { SHOWN = {id: SEL, next: 0}; OUTL.textContent = ""; OUTP.textContent = ""; }
+      showOutput(await call("GET", `/api/task?id=${SEL}&since=${SHOWN.next}`));
+    }
+  } catch (e) {}
+  drawShell();
+  POLL = setTimeout(poll, TASKS.some(t => t.status === "running") ? 700 : 5000);
+}
+
+// ---------------------------------------------------------------- a brand new job
+const NJLAYERS = [["setup", "setups", "Setup", "the geometry: chips, staves, offsets, rotations, material"],
+                  ["profile", "profiles", "Profile", "the reconstruction choices: noise, clustering, seeding, fit, cuts, plots"],
+                  ["alignment", "alignment", "Alignment", "the per-chip constants and the global corrections"]];
+let NJ = null, NJOPT = null;
+async function newJobForm() {
+  if (Object.keys(CHANGES).length && !confirm("Discard the unsaved changes?")) return;
+  try { NJOPT = await call("GET", "/api/newjob"); } catch (e) { alert(e.message); return; }
+  CHANGES = {}; GRID = {}; NOTE = null;
+  NJ = {name: "", description: "", layers: {}, catalog: {}, files: null, error: null, busy: false};
+  njStartFrom(NJOPT.jobs.some(j => j.name === CUR) ? CUR : (NJOPT.jobs[0] || {}).name);
+  q("job").value = ""; q("savebar").hidden = true;
+  drawNewJob();
+}
+const njCat = name => NJOPT.catalogs.find(c => c.name === name) || {};
+function njStartFrom(jobName) {
+  const j = NJOPT.jobs.find(x => x.name === jobName) || {};
+  const cat = njCat(j.catalog), ov = cat.override_sections || [];
+  NJ.start = jobName;
+  for (const [ly] of NJLAYERS) {
+    const blocks = {};
+    for (const b of NJOPT.layers[ly].blocks) blocks[b.section] = b.files.includes(j[ly]) ? j[ly] : (ov.includes(b.section) ? "@catalog" : "");
+    NJ.layers[ly] = {mode: "new", share: j[ly] || NJOPT.layers[ly].files[0], blocks};
+  }
+  NJ.catalog = {mode: "new", share: j.catalog || (NJOPT.catalogs[0] || {}).name, runs: "", data_dir: cat.data_dir || "",
+                file_pattern: cat.file_pattern || "tree_Run{run}.root", overrides_from: ov.length ? j.catalog : ""};
+  NJ.files = null; NJ.error = null;
+}
+function njSpec() {
+  const layers = {};
+  for (const [ly] of NJLAYERS) {
+    const L = NJ.layers[ly];
+    layers[ly] = L.mode === "share" ? {share: L.share} : {blocks: Object.fromEntries(Object.entries(L.blocks).filter(([, v]) => v))};
+  }
+  const c = NJ.catalog;
+  const catalog = c.mode === "share" ? {share: c.share, runs: c.runs}
+    : {new: {data_dir: c.data_dir, file_pattern: c.file_pattern, runs: c.runs, overrides_from: c.overrides_from}};
+  return {name: NJ.name.trim(), description: NJ.description.trim(), layers, catalog};
+}
+const njChanged = () => { NJ.files = null; NJ.error = null; drawNewJob(true); };
+const njName = () => NJ.name.trim() || "<name>";
+function njSelect(value, options, onchange) {   // options: [[value, label], ...]
+  const s = el("select", {onchange: e => onchange(e.target.value)}, ...options.map(([v, t]) => el("option", {value: v}, t)));
+  s.value = value; return s;
+}
+function njRadio(group, value, label, checked, onpick) {
+  return el("label", {}, el("input", {type: "radio", name: group, value, checked: checked ? "" : false, onchange: onpick}), " ", label);
+}
+function njLayerCard(ly, folder, title, what) {
+  const L = NJ.layers[ly], blocks = NJOPT.layers[ly].blocks;
+  const files = NJOPT.layers[ly].files;
+  const catOv = NJ.catalog.mode === "share" ? (njCat(NJ.catalog.share).override_sections || [])
+                                           : (njCat(NJ.catalog.overrides_from).override_sections || []);
+  const d = el("div", {class: "card"}, el("div", {class: "row"}, el("b", {}, title), el("span", {class: "muted"}, what)),
+    el("div", {class: "row gap"},
+      njRadio("nj_" + ly, "new", `a new file ${folder}/${njName()}.toml, block by block`, L.mode === "new", () => { L.mode = "new"; njChanged(); }),
+      njRadio("nj_" + ly, "share", "an existing file, used as it is:", L.mode === "share", () => { L.mode = "share"; njChanged(); }),
+      njSelect(L.share, files.map(f => [f, `${folder}/${f}.toml`]), v => { L.share = v; L.mode = "share"; njChanged(); })));
+  if (L.mode === "share") {
+    d.append(el("div", {class: "note"}, `The job will use ${folder}/${L.share}.toml (shared with the jobs that use it; nothing is copied).`));
+    return d;
+  }
+  const all = njSelect("", [["", "- set every block a file has -"], ...files.map(f => [f, `${folder}/${f}.toml`])], v => {
+    for (const b of blocks) if (b.files.includes(v)) L.blocks[b.section] = v;
+    njChanged();
+  });
+  const t = el("table", {class: "nj"}, el("colgroup", {}, el("col", {class: "n1"}), el("col", {class: "n2"}), el("col", {})),
+    el("tr", {}, el("th", {}, "block"), el("th", {}, "needed?"), el("th", {}, "values from")));
+  for (const b of blocks) {
+    const opts = b.files.map(f => [f, `${folder}/${f}.toml`]);
+    if (catOv.includes(b.section)) opts.push(["@catalog", "set by the run catalog's overrides (below)"]);
+    if (b.defaults) opts.push(["@defaults", "the schema defaults"]);
+    if (b.zeros) opts.push(["@zeros", "all zero (no alignment assumed)"]);
+    opts.unshift(["", b.mandatory ? "- choose -" : "leave it out"]);
+    const v = L.blocks[b.section] || "";
+    t.append(el("tr", {class: (b.mandatory ? "need" : "") + (b.mandatory && !v ? " unset" : "")},
+      el("td", {class: "k", title: `the ${ly} keys of [${b.section}]: ${b.keys.join(", ")}`}, `[${b.section}]`),
+      el("td", {class: "muted"}, (b.mandatory ? "needed" : "optional") + (b.note ? ` - ${b.note}` : "")),
+      el("td", {}, njSelect(v, opts, x => { L.blocks[b.section] = x; njChanged(); }))));
+  }
+  d.append(el("div", {class: "row gap"}, el("span", {class: "muted"}, "Quick choice:"), all), t,
+    el("div", {class: "note"}, "Each block is copied whole from the file chosen for it (hover a block for its keys). A needed " +
+      "block must have values; an optional one can be left out (the job then works without it, e.g. no dipole)."));
+  return d;
+}
+function njCatalogCard() {
+  const c = NJ.catalog;
+  const withOv = NJOPT.catalogs.filter(x => (x.override_sections || []).length);
+  const field = (key, ph, size) => el("input", {type: "text", value: c[key], placeholder: ph, size, onchange: e => { c[key] = e.target.value; njChanged(); }});
+  const d = el("div", {class: "card"}, el("div", {class: "row"}, el("b", {}, "Runs"), el("span", {class: "muted"}, "the run catalog: run number -> raw file")),
+    el("div", {class: "row gap"},
+      njRadio("nj_cat", "new", `a new catalog runs/${njName()}.toml`, c.mode === "new", () => { c.mode = "new"; njChanged(); }),
+      njRadio("nj_cat", "share", "an existing catalog:", c.mode === "share", () => { c.mode = "share"; njChanged(); }),
+      njSelect(c.share, NJOPT.catalogs.map(x => [x.name, `runs/${x.name}.toml (${x.runs.length} runs)`]), v => { c.share = v; c.mode = "share"; njChanged(); })));
+  if (c.mode === "share") {
+    const cat = njCat(c.share);
+    d.append(el("div", {class: "row gap"}, el("span", {}, "The job's runs"), field("runs", "e.g. 943,945-951, all, or empty", 30),
+      el("span", {class: "muted"}, `the catalog has ${compactRuns(cat.runs || []) || "no runs"}`)));
+  } else {
+    d.append(el("div", {class: "row gap"}, el("span", {}, "Raw files in"), field("data_dir", "folder, relative to data_root", 50),
+               el("span", {}, "named"), field("file_pattern", "tree_Run{run}.root", 24)),
+      el("div", {class: "row gap"}, el("span", {}, "Runs"), field("runs", "e.g. 1272-1280 (or empty: add them later in the Runs panel)", 44)),
+      el("div", {class: "row gap"}, el("span", {}, "Copy the catalog-wide overrides of"),
+        njSelect(c.overrides_from, [["", "- none -"], ...withOv.map(x => [x.name, `runs/${x.name}.toml ([${x.override_sections.join("], [")}])`])],
+                 v => { c.overrides_from = v; njChanged(); })),
+      el("div", {class: "note"}, "The E320 beam-quality windows live in the catalogs ([overrides.BEAMQUALITY]): copy them to start " +
+        "from the same windows. Per-run overrides are never copied."));
+  }
+  return d;
+}
+function drawNewJob(keepScroll) {
+  const box = q("view"), y = window.scrollY;
+  box.innerHTML = ""; box.className = "";
+  const name = el("input", {type: "text", value: NJ.name, size: 36, placeholder: "e.g. eli_beam_mar2027",
+                            onchange: e => { NJ.name = e.target.value; njChanged(); }});
+  const desc = el("input", {type: "text", value: NJ.description, size: 60, placeholder: "what the job is for (optional)",
+                            onchange: e => { NJ.description = e.target.value; NJ.files = null; }});
+  const start = njSelect(NJ.start, NJOPT.jobs.map(j => [j.name, j.name]), v => { njStartFrom(v); drawNewJob(true); });
+  box.append(el("div", {class: "card"},
+    el("div", {class: "row"}, el("b", {}, "A new job"), el("span", {style: "flex:1"}),
+       el("button", {onclick: () => { NJ = null; CUR ? openJob(CUR) : (q("view").innerHTML = '<p class="muted">Choose a job above.</p>'); }}, "Cancel")),
+    el("div", {class: "row gap"}, el("span", {}, "Name"), name, el("span", {}, "Description"), desc),
+    el("div", {class: "row gap"}, el("span", {}, "Start from the files of the job"), start,
+       el("span", {class: "muted"}, "(this fills every choice below; change any of them)")),
+    el("div", {class: "note"}, "A job is a setup, a profile and an alignment layer, plus a run catalog. Each can be an existing " +
+      "file used as it is, or a new file named after the job, made block by block: each [SECTION] of the layer copied from " +
+      "a file that has it. Nothing is written until \u201cCreate the job\u201d, and only if the new job resolves for each of its runs; " +
+      "existing files are never changed.")));
+  for (const [ly, folder, title, what] of NJLAYERS) box.append(njLayerCard(ly, folder, title, what));
+  box.append(njCatalogCard());
+  const act = el("div", {class: "card"},
+    el("div", {class: "row"},
+      el("button", {disabled: NJ.busy ? "" : false, onclick: () => njSubmit(false)}, "Check and show the files"),
+      el("button", {class: "primary", disabled: NJ.busy ? "" : false, onclick: () => njSubmit(true)}, "Create the job")));
+  if (NJ.error) act.append(el("div", {class: "msg err"}, NJ.error));
+  if (NJ.files) {
+    act.append(el("div", {class: "msg ok"}, `The job resolves. "Create the job" writes these ${Object.keys(NJ.files).length} files into config/:`));
+    for (const [rel, text] of Object.entries(NJ.files)) {
+      const det = el("details", {}, el("summary", {}, el("code", {}, rel), el("span", {class: "muted"}, `  ${text.split("\n").length} lines`)),
+                     el("pre", {class: "file"}, text));
+      act.append(det);
+    }
+  }
+  box.append(act);
+  if (keepScroll) window.scrollTo(0, y);
+}
+async function njSubmit(create) {
+  NJ.busy = true; NJ.error = null; drawNewJob(true);
+  try {
+    if (create) {
+      const r = await call("POST", "/api/newjob/create", {spec: njSpec()});
+      NJ = null; NOTE = "New job " + r.job + ":\n" + r.log.join("\n");
+      await loadJobs(); await openJob(r.job); window.scrollTo(0, 0);
+      return;
+    }
+    NJ.files = (await call("POST", "/api/newjob/check", {spec: njSpec()})).files;
+  } catch (e) { NJ.error = e.message; NJ.files = null; }
+  NJ.busy = false; drawNewJob(true);
+}
+q("newjob").onclick = newJobForm;
+
+async function save(asNew) {
+  const msg = q("savemsg"); msg.innerHTML = "";
+  try {
+    const r = await call("POST", "/api/save", {name: CUR, changes: CHANGES,
+      new_name: asNew ? q("newname").value.trim() : null, overwrite: q("overwrite").checked});
+    CHANGES = {}; NOTE = r.log.join("\n"); q("overwrite").checked = false;
+    await loadJobs(); await openJob(r.job);
+  } catch (e) { msg.append(el("div", {class: "msg err"}, e.message)); }
+}
+q("job").onchange = e => { NOTE = null; openJob(e.target.value); };
+q("revert").onclick = () => { CHANGES = {}; GRID = {}; schedulePreview(); };
+q("savejob").onclick = () => save(false);
+q("savenew").onclick = () => save(true);
+async function checkServer() {
+  let v = 0;
+  try { v = (await call("GET", "/api/version")).api; } catch (e) {}
+  if (v < API_VERSION) {
+    document.body.prepend(el("div", {class: "msg err", style: "margin:0;border-radius:0"},
+      "The running server is older than this page (it was started before WTracker was updated): stop `wtracker web` " +
+      "with Ctrl-C in its terminal, start it again and reload this page. Until then some panels (Runs, Earlier versions, the commands and their run buttons) cannot work."));
+  }
+}
+checkServer().then(poll);
+loadJobs().then(() => { const last = localStorage.getItem("wt.job"); if (last && JOBS.some(j => j.name === last && !j.error)) openJob(last); });
+</script>
+</body>
+</html>

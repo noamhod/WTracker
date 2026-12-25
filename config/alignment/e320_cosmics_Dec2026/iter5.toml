@@ -1,0 +1,31 @@
+# alignment iteration 5 of job e320_cosmics_Dec2026: adopted on 2026-12-25 07:45 from <output_root>/e320_cosmics_Dec2026/alignment/iter3/chips_refALPIDE_0/chips_refALPIDE_0_alltrks_alignment.toml
+# (the job's alignment before: alignment/e320_cosmics_Dec2026/iter3.toml)
+# alignment chips_refALPIDE_0_alltrks
+# written by `wtracker align chips` on 2026-12-25 07:44 from job e320_cosmics_Dec2026 (layers: e320_cosmics_Dec2026.toml, e320_cosmics_Dec2026.toml, iter3.toml), runs 1304, 1305, 1306, 1307, 1308, 1309, 1310
+# axes2align = xyztheta, references: ALPIDE_0
+# fit: {"step": "chips", "job": "e320_cosmics_Dec2026", "iteration": 3, "runs": [1304, 1305, 1306, 1307, 1308, 1309, 1310], "base": "alignment/e320_cosmics_Dec2026/iter3.toml", "date": "2026-12-25 07:44", "tracks": "all", "stave_id": -1, "cuts": {"cut_chi2dof": [0.0001, 3.0], "cut_maxcls": 100.0}, "set": {}, "axes": "xyztheta", "ref": ["ALPIDE_0"]}
+# layer: alignment  (keys documented in docs/configuration.md)
+
+[ALIGNMENT]
+
+# Per-chip alignment constants: {ALPIDE_k = {dx, dy, theta, ...}} in mm and rad.
+[ALIGNMENT.misalignment]
+ALPIDE_0 = {dx = 0.0, dy = 0.0, dz = 0.0, theta = 0.0}
+ALPIDE_1 = {dx = 0.09872672829948224, dy = -0.09978360367224093, dz = 0.047815252739126235, theta = -0.002514990888642821}
+ALPIDE_2 = {dx = 0.07859187155230189, dy = -0.1176230341577746, dz = -0.013400731925719712, theta = 0.0010233893865244316}
+ALPIDE_3 = {dx = 0.05549420368491164, dy = -0.04802610148972234, dz = 0.022968656695910288, theta = -0.0022833839843070637}
+ALPIDE_4 = {dx = -0.10556395991350631, dy = 0.1198042443792037, dz = -0.02246600074181262, theta = -0.00018204320449705103}
+
+[GLOBALIGNMENT]
+# Global rotation of the whole tracker about x [degrees].
+global_corr_thetax = 0.0
+# Global rotation about y [degrees].
+global_corr_thetay = 0.0
+# Global rotation about z [degrees].
+global_corr_thetaz = 0.0
+# Global shift along x [mm].
+global_corr_dx = 0.0
+# Global shift along y [mm].
+global_corr_dy = 0.0
+# Global shift along z [mm].
+global_corr_dz = 0.0

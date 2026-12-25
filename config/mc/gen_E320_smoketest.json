@@ -1,0 +1,137 @@
+{
+  "_comment": "Jun2026: source at the dipole exit z=-3032.155, 0.5mm stainless window at z=0, air after it. aim_from_origin means the direction is whatever reaches the aimed point on ALPIDE_0.",
+  "output": "data/e320_mc_test_fr4/runs/tree_RunX.root",
+  "run": 1,
+  "seed": 12345,
+  "nevents": 200,
+  "ntracks_per_event": [
+    70,
+    90
+  ],
+  "default_resolution_um": 5.0,
+  "resolution_um": {},
+  "default_material_xoverX0": 0.00053,
+  "material_xoverX0": {},
+  "material": {
+    "slabs": [
+      {
+        "name": "steel_window",
+        "z_mm": 0.0,
+        "thickness_mm": 0.5,
+        "X0_mm": 17.6
+      }
+    ],
+    "ambient": {
+      "name": "air",
+      "from_z_mm": 0.0,
+      "X0_mm": 303900.0
+    }
+  },
+  "chip_board": {
+    "name": "FR4",
+    "thickness_mm": 1.6,
+    "X0_mm": 178.7,
+    "rows": [
+      427,
+      511
+    ]
+  },
+  "_chip_board_note": "23 Dec 2026: the FR-4 carrier board under chip rows 427-511 (the board edge the ELI cosmics found; the same chip-board assembly at E320). Before: no board, files without _fr4 (same seed).",
+  "cluster_shape_json": "cluster_shapes_Jun102026.json",
+  "digitization": {
+    "model": "charge_sharing",
+    "sigma_frac_x": 0.45,
+    "sigma_frac_y": 0.45,
+    "threshold": 0.11,
+    "charge_lognorm_width": 0.65
+  },
+  "populations": [
+    {
+      "name": "beam",
+      "weight": 1.0,
+      "energy_GeV": [
+        0.0,
+        10.0
+      ],
+      "spectrum": "landau",
+      "origin_model": "gauss",
+      "origin_x_mm": [
+        -1.6,
+        1.5
+      ],
+      "origin_y_mm": [
+        11.3,
+        1.5
+      ],
+      "origin_z_mm": [
+        -3032.155,
+        -3032.155
+      ],
+      "aim_plane": "ALPIDE_0",
+      "aim_from_origin": true,
+      "aim_x_mm": [
+        -14.9,
+        14.9
+      ],
+      "aim_y_mm": [
+        -6.8,
+        6.8
+      ],
+      "angle_model": "gauss",
+      "theta_x_rad": [
+        0.0,
+        0.0
+      ],
+      "theta_y_rad": [
+        0.0,
+        0.0
+      ],
+      "energy_mpv_GeV": 1.93,
+      "energy_sigma_GeV": 0.5,
+      "_energy_note": "spectrum=landau is parameterised by energy_mpv_GeV (the PEAK). energy_GeV is a clamp: [0,10] keeps it positive and below the FACET-II beam energy. set the upper clamp to energy_mpv_GeV to force everything below the beam energy instead.",
+      "aim_in_butterfly": false,
+      "require_butterfly": false
+    }
+  ],
+  "background": {
+    "model": "uniform",
+    "clusters_per_plane": [
+      10,
+      20
+    ],
+    "_note": "enable=false turns it off (and tags the output directory _wobkg). give EITHER clusters_per_plane OR pixels_per_plane; a [N1,N2] pair is drawn UNIFORMLY between them per plane per event (inclusive, same as ntracks_per_event), a single number means exactly that many every event, or give a {det: number-or-pair} map. positions are already uniform over the sensor. 'uniform' is the only model implemented."
+  },
+  "misalignment": {
+    "enabled": true,
+    "_note": "= the high-chi2/dof alignment config/alignment/e320_jun2026.toml; the MC jobs reconstruct with the same layer, so the reconstruction is aligned (dx,dy in mm, theta in rad, chip frame)",
+    "planes": {
+      "ALPIDE_0": {
+        "dx": 0.0,
+        "dy": 0.0,
+        "theta": 0.0
+      },
+      "ALPIDE_1": {
+        "dx": 0.108,
+        "dy": -0.105,
+        "theta": -0.00234
+      },
+      "ALPIDE_2": {
+        "dx": 0.0877,
+        "dy": -0.124,
+        "theta": 0.00133
+      },
+      "ALPIDE_3": {
+        "dx": 0.0653,
+        "dy": -0.0648,
+        "theta": -0.00172
+      },
+      "ALPIDE_4": {
+        "dx": -0.0915,
+        "dy": 0.0977,
+        "theta": 0.000697
+      }
+    }
+  },
+  "energy_angle_coupling": "energy_from_angle",
+  "_coupling_note": "none | energy_from_angle (aim as before, dipole fixes E) | angle_from_energy (throw E, dipole fixes the bend, aiming ignored)"
+}

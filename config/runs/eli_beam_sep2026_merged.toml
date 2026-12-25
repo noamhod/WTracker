@@ -1,0 +1,19 @@
+# run catalog eli_beam_sep2026_merged
+# imported from the old conf/config_beam_data_ELI-NP_Sep17_2026_merged.txt
+
+[catalog]
+name = "eli_beam_sep2026_merged"
+facility = "ELI"
+source = "conf/config_beam_data_ELI-NP_Sep17_2026_merged.txt"
+
+[runs.1270]
+file = "data/eli_beam_Sep17_2026_merged/runs/tree_Run1270.root"
+first2process = 0
+nmax2process = 0
+description = "Run 1270 FULL"
+
+[runs.1271]
+file = "data/eli_beam_Sep17_2026_merged/runs/tree_Run1271.root"
+first2process = 0
+nmax2process = 0
+description = "Run 1271 FULL"

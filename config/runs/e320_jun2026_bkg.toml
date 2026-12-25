@@ -1,0 +1,67 @@
+# run catalog e320_jun2026_bkg
+# imported from the old conf/config_beam_data_E320_prototype_tracker_Jun102026_bkg.txt
+
+[catalog]
+name = "e320_jun2026_bkg"
+facility = "E320"
+source = "conf/config_beam_data_E320_prototype_tracker_Jun102026_bkg.txt"
+
+# for every run below, unless the run says otherwise
+[overrides.BEAMQUALITY]
+toro_direction = "both"
+toro2040 = [1.0, 5.0, 0.05]
+toro2452 = [1.0, 5.0, 0.05]
+toro3163 = [1.0, 5.0, 0.05]
+toro3255 = [1.0, 5.0, 0.05]
+pmt_direction = "up"
+pmt3060 = [1.0, 15.0, 0.01]
+pmt3070 = [1.0, 5.0, 0.01]
+pmt3179 = [1.0, 5.0, 0.01]
+pmt3350 = [1.0, 5.0, 0.01]
+pmt3360 = [1.0, 5.0, 0.01]
+radmon_direction = "up"
+radmon = [0.0, 3.0, 0.05]
+bpm_direction = "down"
+bpm_pb_3156 = [1.0, 25.0, 0.01]
+bpm_q0_3218 = [1.0, 25.0, 0.01]
+bpm_q1_3265 = [1.0, 25.0, 0.01]
+bpm_q2_3315 = [1.0, 25.0, 0.01]
+# the old trigger analyzer took the occupancy cut on the command line (-maxocc, see history1/2.log of the old
+# repo); with these values `wtracker e320 beam-quality` reproduces the old lists exactly
+maxocc = 2000.0
+
+[runs.934]
+file = "data/e320_prototype_beam_Jun102026_bkg/runs/tree_Run934.root"
+first2process = 0
+nmax2process = 0
+description = "run934"
+[runs.934.overrides.BEAMQUALITY]
+maxocc = 300.0
+
+[runs.936]
+file = "data/e320_prototype_beam_Jun102026_bkg/runs/tree_Run936.root"
+first2process = 0
+nmax2process = 0
+description = "run936"
+[runs.936.overrides.BEAMQUALITY]
+maxocc = 200.0
+
+[runs.937]
+file = "data/e320_prototype_beam_Jun102026_bkg/runs/tree_Run937.root"
+first2process = 0
+nmax2process = 0
+description = "run937"
+[runs.937.overrides.BEAMQUALITY]
+maxocc = 200.0
+
+[runs.938]
+file = "data/e320_prototype_beam_Jun102026_bkg/runs/tree_Run938.root"
+first2process = 0
+nmax2process = 0
+description = "run938"
+
+[runs.939]
+file = "data/e320_prototype_beam_Jun102026_bkg/runs/tree_Run939.root"
+first2process = 0
+nmax2process = 0
+description = "run939"

@@ -1,0 +1,79 @@
+# The dark-current BDT of the E320 June 2026 data at HT1500: the final scheme of the dark-current study
+# (studies/darkcurrent/bdt_final.py, setup "data raw6"; the write-up is the dkstudy note).
+#
+# Trained on DATA only: signal = Run943 (foil in, beam on), background = Runs 934-939 (foil out, beam on: the beam
+# background behind the foil-out beamline, which is the dark current). Run940 (beam off) is never trained on: it
+# is the independent test. The MC is used only where truth is needed: the working points are the fraction of the
+# MC core particles (crossing all 5 planes, found by the base selection) that the BDT cut alone keeps; the
+# background MC validates. chi2/dof is not an input (the data-trained BDT would learn "high chi2 = signal" from
+# Run943's high-occupancy fakes); chi2/dof < 3 and the butterfly are applied AFTER the BDT in the tables.
+#
+#   wtracker reco e320_jun2026_HT1500 --run 943            (and the jobs of the other samples; see docs/bdt.md)
+#   wtracker bdt train e320_jun2026_darkcurrent_HT1500
+#   wtracker bdt test | validate | plot e320_jun2026_darkcurrent_HT1500
+# The cut: CUTS.cut_bdt = true, cut_bdt_model = "e320_jun2026_darkcurrent_HT1500", cut_bdt_wp = 0.10
+
+[bdt]
+name = "e320_jun2026_darkcurrent_HT1500"
+description = "E320 June 2026 dark-current BDT, HT1500, 6 track parameters, trained on Run943 vs Runs 934-939"
+# the jobs the cut may be used with (job-name patterns: the June 10 2026 data); their reconstruction must also match the
+# training's
+applies_to = ["e320_jun2026", "e320_jun2026_*"]
+# the 6 raw track parameters: dipole-exit x,y, the angles, x,y at the first chip (no per-run calibration)
+inputs = ["xD", "yD", "thx", "thy", "x0", "y0"]
+nfold = 5
+working_points = [0.95, 0.90, 0.75, 0.50, 0.20, 0.15, 0.10, 0.05]
+wp_reference = "mc_signal"
+mc_core_population = 0
+chi2dof_after = 3.0
+fom_rates = [0.10, 0.05, 0.02, 0.01, 0.005, 0.002]
+
+# the base selection: the analysis selection with the chi2/dof window open, maxcls <= 4, no butterfly
+[bdt.base]
+cut_chi2dof = [-1.0, 1.0e30]
+cut_maxcls = 4.0
+
+# Run943 per trigger against (MC signal + MC beam-on background) per event, at every working point
+[bdt.closure]
+data = "Run943"
+mc = ["MC signal", "MC background, beam on"]
+
+[[sample]]
+label = "Run943"
+role = "signal"
+job = "e320_jun2026_HT1500"
+runs = [943]
+
+[[sample]]
+label = "Runs 934-939"
+role = "background"
+job = "e320_jun2026_bkg_HT1500"
+runs = [934, 936, 937, 938, 939]
+views = { "Run934" = [934], "Runs 936-939" = [936, 937, 938, 939] }
+
+[[sample]]
+label = "Run940"
+role = "test"
+job = "e320_jun2026_darkcurrent_HT1500"
+runs = [940]
+
+[[sample]]
+label = "MC signal"
+role = "mc_signal"
+like = "Run943"
+job = "e320_mc_jun2026_HT1500"
+runs = [60]
+
+[[sample]]
+label = "MC background, beam off"
+role = "mc_background"
+like = "Run940"
+job = "e320_mc_jun2026_HT1500"
+runs = [51]
+
+[[sample]]
+label = "MC background, beam on"
+role = "mc_background"
+like = "Runs 934-939"
+job = "e320_mc_jun2026_HT1500"
+runs = [52]
