@@ -227,6 +227,7 @@ class Combination:
         self.log = log
         self.strict = strict    # outputs made with another alignment (stale_alignment): an error, else a warning
         self.wall_page = cfg["wall_page"]
+        self.beam_line = cfg["beam_line"]   # alignment/chips_pages.draw_pages: the beam-line (dipole) page
         self.geo = geo or Geometry(cfg)
         self.fitter = fitter or TrackFitter(cfg, self.geo)
         self.cerr = self.fitter.errors

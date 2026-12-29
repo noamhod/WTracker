@@ -165,6 +165,12 @@ def test_configs_equal_the_study(job, run, var, feat, tmp_path):
     if nm["skipmasking"]:
         for k in NOISE_KEYS:
             om.pop(k, None)
+    # 24 Dec 2026: the old alignment fitter's hard-coded strip is the catalog's per-run cut_strip_* with cut_strip
+    # off; while the strip is off in both, its centre and width do nothing
+    if not om.get("cut_strip") and not nm.get("cut_strip"):
+        for k in ("cut_strip_xcenter", "cut_strip_ycenter", "cut_strip_xwidth", "cut_strip_ywidth"):
+            om.pop(k, None)
+            nm.pop(k, None)
     if feat == "HT1500c_943":
         # conf/HT1500c_943.txt has only the PMT3060 window on, but the study's Run943 bad-trigger list was not made
         # with it: it is the one old Run943 list (e320_jun2026 windows, -maxocc 2000), which the catalog now gives
