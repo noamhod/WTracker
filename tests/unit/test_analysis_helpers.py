@@ -66,10 +66,10 @@ def test_track_types_by_stave():
 
 
 def test_display_names_follow_the_old_ones():
-    p = RunPaths("/out", "job", 943, Path("/data/runs/tree_Run943.root"), "E320", "_multiprocess_histograms")
+    p = RunPaths("/out", "job", 943, Path("/data/runs/tree_Run943.root"), (7, 7), "_multiprocess_histograms")
     assert p.display_page(17).name == "Run943_17.html"
     assert p.display_page(17, "offline").name == "Run943_offline_17.html"
-    q = RunPaths("/out", "job", 127010, Path("/d/tree_09_17_2026_15_30_49_Run1270_10.root"), "ELI", "_multiprocess_histograms")
+    q = RunPaths("/out", "job", 127010, Path("/d/tree_09_17_2026_15_30_49_Run1270_10.root"), (9, 10), "_multiprocess_histograms")
     assert q.display_page(10).name == "09_17_2026_15_30_49_Run1270_10_10.html"
 
 

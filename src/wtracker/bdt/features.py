@@ -161,9 +161,8 @@ def run_inputs(cfg, output_root):
     """(the event files, the bad triggers) of the reconstruction of one run of a job."""
     from ..io import eventstore
     from ..io.paths import RunPaths, find_raw_file
-    from ..io.runs import facility_of
     raw = find_raw_file(cfg["inputfile"], cfg["is_file_per_shot"])
-    paths = RunPaths(output_root, cfg.job.name, cfg.run, raw, facility_of(cfg["inputfile"]), cfg["hfilesufx"],
+    paths = RunPaths(output_root, cfg.job.name, cfg.run, raw, cfg["run_digits"], cfg["hfilesufx"],
                      cfg.job.inputs_from)
     files = [p for p in paths.event_files() if p.stat().st_size > 0]
     if not files:

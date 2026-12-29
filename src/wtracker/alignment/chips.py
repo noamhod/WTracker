@@ -66,7 +66,7 @@ class ChipAlignment:
         self.name = name
         self.tracks_per_run = tracks_per_run
         self.log = log
-        self.isELI = cfg["isELI"]
+        self.beam_line = cfg["beam_line"]
         if 0 < tracks_per_run < 10:
             raise WTrackerError("--tracks-per-run must be at least 10 for the fit to make sense")
         for det in refdet:

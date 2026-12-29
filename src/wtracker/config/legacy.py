@@ -269,11 +269,11 @@ def run_from_file(name: str, is_file_per_shot: bool) -> int:
 
 
 def facility_from_inputfile(inputfile: str) -> str:
-    """As the old config.py: E320 wins if both names appear."""
+    """As the old config.py: E320 wins if both names appear. The old code's ELI is ELI-NP (config/facilities.toml)."""
     if "E320" in inputfile or "e320" in inputfile:
         return "E320"
     if "ELI" in inputfile or "eli" in inputfile:
-        return "ELI"
+        return "ELI-NP"
     raise ConfigError(f"cannot tell the facility from the input file {inputfile!r}: give it explicitly")
 
 

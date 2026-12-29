@@ -36,7 +36,7 @@ def test_find_raw_file_in_the_old_run_folder(tmp_path):
 
 def test_run_paths(tmp_path):
     raw = tmp_path / "e320_x" / "runs" / "tree_Run943.root"
-    p = RunPaths(tmp_path / "out", "myjob", 943, raw, "E320", "_multiprocess_histograms")
+    p = RunPaths(tmp_path / "out", "myjob", 943, raw, (7, 7), "_multiprocess_histograms")
     assert p.dir == tmp_path / "out" / "myjob" / "run_0000943"
     assert p.histograms.name == "tree_Run943_multiprocess_histograms.root"
     assert p.events(3).name == "tree_Run943_3.pkl"

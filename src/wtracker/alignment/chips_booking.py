@@ -7,7 +7,7 @@ from ..io.rootenv import import_root
 ROOT = import_root()
 
 
-def book_histos(cfg, iscross, isELI):
+def book_histos(cfg, iscross):
     """Returns the histograms, the dipole/flange/window outlines and the window settings the pages use."""
     ### some histos
     histos     = {}
@@ -21,7 +21,7 @@ def book_histos(cfg, iscross, isELI):
     dxmid      = 0.8 if(iscross) else absRes*5 ### page 5
     dxzoom     = 0.8 if(iscross) else 0.25     ### pages 8 and 10
     ### track-slope ranges for the residual vs slope pages: cosmics are spread to ~0.3, the E320 beam to a few mrad
-    slopelim   = {"mx":(-0.25,+0.25),"my":(-0.45,+0.45)} if(isELI) else {"mx":(-0.015,+0.015),"my":(0.,0.05)}
+    slopelim   = cfg["track_slopes"]   ### the facility's (config/facilities.toml)
     ### residual range of the zoomed residual-vs-slope pages: a dz of ~30 um moves the residual by only ~4 um over
     ### the cosmic slope range, so it must be tight to see it (cross-stave residuals are broad before the stave alignment)
     slzoom     = dxzoom if(iscross) else 0.04

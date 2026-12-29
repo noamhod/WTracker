@@ -15,7 +15,8 @@ The tools that write config files (`wtracker web`, `wtracker runs add`, `wtracke
 
 | piece | folder | holds | changes when |
 |---|---|---|---|
-| setup | `config/setups/` | geometry: chips, staves, offsets, lab rotations, material description, DetectorEvent version | the hardware moves |
+| facilities | `config/facilities.toml` | one table per facility: which parts of the code apply to it ([Facilities](#facilities)) | a facility is added |
+| setup | `config/setups/` | geometry: chips, staves, offsets, lab rotations, material description, DetectorEvent version, the facility (`RUN.facility`) | the hardware moves |
 | profile | `config/profiles/` | reconstruction choices: noise, clustering, seeding, fit, cuts, beam-quality windows, plots | you change the method |
 | alignment | `config/alignment/` | per-chip constants, stave moves (`stavepivot`, `delta*`), global corrections, alignment-fit settings | an alignment is done |
 | run catalog | `config/runs/` | run number -> input file, event range, description; overrides for all its runs or for one run | runs are taken |
@@ -54,7 +55,7 @@ for one invocation.
 ```toml
 [catalog]
 name = "eli_cosmics_dec2025"
-facility = "ELI"
+facility = "ELI-NP"     # a label only (the job's RUN.facility decides)
 # optional: build the file name from the run number when an entry has no file
 data_dir = "data/eli_cosmics_Dec2025_synced_wmatmap_2200MeV/runs"
 file_pattern = "tree_Run{run}.root"
@@ -74,6 +75,29 @@ pmt3060 = [1.0, 7.0, 0.01]
 
 Paths are relative to `data_root` (see `local.example.toml`), so the same catalog works on every machine.
 
+### Facilities
+
+`RUN.facility` (set in the setup, or in a job) names a table of [config/facilities.toml](../config/facilities.toml),
+or one of its aliases (`ELI` is the old name of `ELI-NP`). The table holds what the code does differently for a
+facility; the geometry itself stays in the setup. The code asks these properties, never the facility's name:
+
+| key | what it switches | E320 | ELI-NP | WLAB |
+|---|---|---|---|---|
+| `beam_line` | global y/z offsets with the beam pipe, box and window (needs `[DIPOLE]`, `world_yZero2PipeTop`); EPICS accelerator data and magnets; beam quality, BPMs, the dark-current BDT; the dipole/window and theta2 pages; window and pipe in the displays of beam runs | yes | no | no |
+| `chip_pads`, `chip_grid` | per-chip pages: the chips in the setup's order, or a fixed grid with ALPIDE_n on pad n+1 | order | number, 5x2 | order |
+| `track_slopes_x`, `_y` | the slope axes of the residual-vs-slope histograms | ±0.015, 0-0.05 | ±0.25, ±0.45 | ±0.25, ±0.45 |
+| `material_layers` | the default of `FIT.fit_material_layers` (the carrier boards in the fit) | off | on | on |
+| `boards_in_displays` | the carrier boards in the event displays | cosmics | always | always |
+| `wall_page` | the tracks extrapolated to the wall upstream (z = -1000 mm) | no | yes | no |
+| `run_digits` | the run folders: `run_` + the number padded to (below 1000, from 1000) digits | 7, 7 | 9, 10 | 7, 7 |
+
+The editor's stave-alignment step needs no property: it is offered when the setup has two staves or more.
+
+To add a facility (e.g. ELI-BL): copy a table in `config/facilities.toml`, rename it, set every key (the file's
+header explains each), then set `RUN.facility` in the setup of its jobs. The web editor offers the facilities of the
+file in the `facility` key. A config folder of its own (`wtracker web --config-dir`) may have its own
+`facilities.toml`; without one, the repository's is used.
+
 ### Keys a job may leave out
 
 Some keys describe hardware or cuts that only one facility has. A job may leave them out; the code then does not
@@ -85,14 +109,15 @@ The vacuum exit window and the beam pipe of E320 are the `WORLD.world_*` keys (`
 histograms stay empty and their page is not made, and `cut_windowaprtr` cannot be switched on. The window keys go
 together: setting only some of them is an error. Without `world_Rpipe` the event displays draw no beam pipe. The
 displays of E320 cosmics draw neither the window nor the pipe; they draw the carrier boards (the `fit_board_*` keys)
-as the ELI ones do, in a box fitted to the boards (the E320 world is the beam line's). E320
-always needs `world_yZero2PipeTop`, because it is part of the global y offset. The ELI setups leave all of them out.
+as the ELI-NP ones do, in a box fitted to the boards (the E320 world is the beam line's). A facility with the beam
+line (E320) always needs `world_yZero2PipeTop`, because it is part of the global y offset. The ELI-NP setups leave all
+of them out.
 
 The dipole of the E320 beam line is the twelve `[DIPOLE]` keys (field, length, the dipole-exit and flange planes
 and apertures). They go together: all twelve or none. Without them there is no dipole: no dipole-exit or flange
 point on the tracks, no histograms or pages of those planes, no momentum from the bend, and the cuts at the dipole
 exit (`cut_dipoleaprtr`, `cut_flangeaprtr`, `cut_spot`, `cut_strip`) cannot
-be used. E320 always needs them. The ELI setups leave them out.
+be used. A facility with the beam line (E320) always needs them. The ELI-NP setups leave them out.
 
 `[BEAMQUALITY]` (the E320 beam-quality windows and directions) and `[NOISE]` (`pTrim`, `zeroSupp`, `nSigma`: the
 threshold that turns the noise scan into the noise mask) are optional too, each all or none. Only
@@ -206,7 +231,7 @@ itself, edit its file (it is yours, no other job uses it).
 ## The web editor
 
 ```bash
-wtracker web            # then open http://127.0.0.1:8765 (only this machine can reach it); Ctrl-C stops it
+wtracker web            # then open http://127.0.0.1:8765 (only this machine can reach it); Ctrl-C or the page's Exit button stops it
 ```
 
 1. Pick a job in the menu at the top. The page shows the job's layers, catalog and runs, the commands of its chain
@@ -265,7 +290,7 @@ wtracker web            # then open http://127.0.0.1:8765 (only this machine can
    confirmation, and shows its output in a panel under the commands while it runs, with a Stop button. Only the
    commands of the chain can be started this way, never a typed command line. Each command runs in the repository
    folder, as if pasted into a terminal there, and its full output also goes to
-   `<output_root>/logs/web/<job>_<step>_<date>_<time>.log`. Stopping `wtracker web` (Ctrl-C) stops the commands it
+   `<output_root>/logs/web/<job>_<step>_<date>_<time>.log`. Stopping `wtracker web` (Ctrl-C, or Exit at the top right of the page, which asks first) stops the commands it
    started. A server started with `--output-root` gives that folder to the commands too.
    "layout" at the top right arranges the page: one column, or two (the job, its runs, the commands and their
    output on the left; the keys and the earlier versions on the right, ~1/3 of the width, the bar between them

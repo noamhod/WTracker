@@ -3,7 +3,7 @@
 
 [catalog]
 name = "e320_cosmics_Dec2026"
-facility = "ELI"
+facility = "E320"
 data_dir = "data/e320_cosmics_Dec2026/runs"
 file_pattern = "tree_Run{run}.root"
 

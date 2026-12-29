@@ -9,16 +9,18 @@ ROOT = import_root()
 
 
 def det_canvas(cfg, name, nx, ny, w, h):
-    """Per-chip canvases: E320 keeps the nx x ny grid with the detectors in config order. ELI is always 5x2 with the
-    pad fixed by the chip number (ALPIDE_n -> pad n+1), so a run with disabled chips (Sep 2026: 6 of 10) leaves their
-    pads empty (and labelled) instead of shifting the rest."""
-    isELI = cfg["isELI"]
-    if isELI:
-        nx, ny, w, h = 5, 2, 2500, 1000
+    """Per-chip canvases (the facility's chip_pads): "order" keeps the nx x ny grid with the detectors in config order
+    (E320). "number" is always the facility's chip_grid (ELI-NP: 5x2, 500 px a pad) with the pad fixed by the chip
+    number (ALPIDE_n -> pad n+1), so a run with disabled chips (Sep 2026: 6 of 10) leaves their pads empty (and
+    labelled) instead of shifting the rest."""
+    bynumber = cfg["chip_pads"] == "number"
+    if bynumber:
+        nx, ny = cfg["chip_grid"]
+        w, h = 500 * nx, 500 * ny
     cnv = ROOT.TCanvas(name, "", w, h)
     cnv.Divide(nx, ny)
-    if isELI:
-        for ichip in range(10):
+    if bynumber:
+        for ichip in range(nx * ny):
             if f"ALPIDE_{ichip}" in cfg["detectors"]:
                 continue
             cnv.cd(ichip + 1)
@@ -32,7 +34,7 @@ def det_canvas(cfg, name, nx, ny, w, h):
 
 
 def det_pad(cfg, idet, det):
-    return int(det.split("_")[-1]) + 1 if cfg["isELI"] else idet + 1
+    return int(det.split("_")[-1]) + 1 if cfg["chip_pads"] == "number" else idet + 1
 
 
 def draw_slope_fit(h):

@@ -36,14 +36,13 @@ def job_folders(job_path: Path, specs, output_root: Path):
     results; None or empty: the job's runs); the folders sit below <output_root>/<job>."""
     from ..config import Job, load, runspec
     from ..io.paths import RunPaths
-    from ..io.runs import facility_of
     job = Job.load(job_path)
     runs = runspec.select(specs, job)
     out = Path(output_root).expanduser()
     folders = []
     for run in runs:      # the folder is <job>/<run folder>/event_displays: the raw file need not be on this machine
         cfg = load(job.path, run=run)
-        folders.append(RunPaths(out, job.name, run, Path(cfg["inputfile"]), facility_of(cfg["inputfile"]),
+        folders.append(RunPaths(out, job.name, run, Path(cfg["inputfile"]), cfg["run_digits"],
                                 cfg["hfilesufx"]).displays)
     root = out / job.name
     if not root.is_dir():

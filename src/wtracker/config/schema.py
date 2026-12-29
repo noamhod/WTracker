@@ -107,7 +107,7 @@ def _beamquality_keys():
 
 SCHEMA: list[Key] = [
     # ------------------------------------------------------------------ RUN
-    _k("RUN", "facility", "str", "setup", doc="Which experiment the setup belongs to. Replaces the old guess from the input-file name; it selects the global offsets and the material default.", choices=("E320", "ELI")),
+    _k("RUN", "facility", "str", "setup", doc="Which facility the setup belongs to: a table of config/facilities.toml (E320, ELI-NP, WLAB, ...) or one of its aliases (ELI = ELI-NP). The table says which parts of the code apply: the beam line (global offsets, EPICS, beam quality), the layout of the per-chip pages, the slope ranges, the material default, the boards in the displays, the run-folder names. Replaces the old guess from the input-file name."),
     _k("RUN", "dbg", "bool", "profile", False, "Print debug output."),
     _k("RUN", "isMC", "bool", "profile", False, "The input is simulation (mc_generator output)."),
     _k("RUN", "isFakeMC", "bool", "profile", False, "The simulation carries per-pixel truth (fake-MC mode); enables the truth branches and histograms."),
@@ -327,7 +327,8 @@ DERIVED_NAMES = ("hfilesufx", "chipX", "chipY", "npix_xlab", "npix_ylab", "pix_x
                  "world", "det_frst", "det_last", "stvchps", "stvchp2det", "stv2det", "det2stv", "det2tdm",
                  "stave_move_pars", "stave_move", "chi2dofalgn_min", "chi2dofalgn_max",
                  "xGlobalOffset", "yGlobalOffset", "zGlobalOffset", "offsets_x", "offsets_y", "offsets_z",
-                 "fit_material", "fit_board", "cut_chi2dof_min", "cut_chi2dof_max", "isE320", "isELI")
+                 "fit_material", "fit_board", "cut_chi2dof_min", "cut_chi2dof_max",
+                 "beam_line", "chip_pads", "chip_grid", "track_slopes", "boards_in_displays", "wall_page", "run_digits")
 
 
 # keys that were renamed: the loader names the new key when it meets an old one (the importer of the old .txt

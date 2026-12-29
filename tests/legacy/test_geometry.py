@@ -61,7 +61,7 @@ def test_tracks_and_global_alignment(jobfile, run, tmp_path):
         for det in cfg["detectors"]:
             assert geo.track_at_det(det, params) == U.get_track_at_det(det, t)
             assert geo.track_at_det_noG(det, params) == U.get_track_at_det_noG(det, t)
-        if cfg["isE320"]:
+        if cfg["beam_line"]:
             new = geo.track_at_extremes(params)
             assert all(list(a) == list(b) for a, b in zip(new, U.get_track_point_at_extremes(t), strict=True))
     # a non-zero global alignment, set in both maps

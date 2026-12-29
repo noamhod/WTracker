@@ -56,7 +56,7 @@ def test_eli_job_with_a_dipole(cfgdir):
         "alignment/eli_dipole.toml", "jobs/eli_dipole.toml", "profiles/eli_dipole.toml", "runs/eli_dipole.toml",
         "setups/eli_dipole.toml"]
     cfg = load(jp, run=6)
-    assert cfg["facility"] == "ELI" and Geometry(cfg).has_dipole and cfg["inputfile"].endswith("data/eli_x/tree_Run6.root")
+    assert cfg["facility"] == "ELI-NP" and Geometry(cfg).has_dipole and cfg["inputfile"].endswith("data/eli_x/tree_Run6.root")
     zero = {p: 0.0 for p in ("dx", "dy", "dz", "theta", "tiltx", "tilty")}
     assert all(v == zero for v in cfg["misalignment"].values())        # all zero: every constant, no alignment assumed
     assert cfg.values["stavepivot"] == {0: [0.0, 27.4, 60.0], 1: [0.05, 0.0, 27.2]}   # the stave centres (3 chips each)

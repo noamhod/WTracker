@@ -24,8 +24,8 @@ def test_scalar_type_errors(name, bad):
 
 def test_choices():
     with pytest.raises(ConfigError, match="not one of"):
-        from_toml(BY_NAME["facility"], "CERN")
-    assert from_toml(BY_NAME["facility"], "ELI") == "ELI"
+        from_toml(BY_NAME["runtype"], "neutrinos")
+    assert from_toml(BY_NAME["runtype"], "cosmics") == "cosmics"
 
 
 def test_int_keyed_maps_round_trip():

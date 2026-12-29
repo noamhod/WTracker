@@ -15,7 +15,7 @@ def draw_pages(a):
     """All pages, in the old order; returns the three graphs that are also written (grxz, gryz, grpz)."""
     cfg, histos, histos0 = a.cfg, a.histos, a.histos0
     foupdfname, det_canvas, det_pad = str(a.pdf_path), a.det_canvas, a.det_pad
-    isE320, isELI, B, LB = a.isE320, a.isELI, a.B, a.LB
+    beam_line, wall_page, bynumber, B, LB = a.beam_line, a.wall_page, a.pads_by_number, a.B, a.LB
     dipole, flange, window = a.dipole, a.flange, a.window
     arr_theta_xz, arr_theta_yz, arr_theta_yz_pass = a.arr_theta_xz, a.arr_theta_yz, a.arr_theta_yz_pass
     dotoyhsit, rnd = a.dotoyhsit, a.rnd
@@ -90,7 +90,7 @@ def draw_pages(a):
     gryz = None
     grpz = None
 
-    if(isE320):
+    if(beam_line):
         cnv = ROOT.TCanvas("cnv_dipole_window","",1000,500)
         cnv.Divide(2,1)
         cnv.cd(1)
@@ -800,7 +800,7 @@ def draw_pages(a):
 
 
 
-    if(isELI):
+    if(wall_page):
         cnv = ROOT.TCanvas("cnv_eli_wall","",500,500)
         ROOT.gPad.SetTicks(1,1)
         ROOT.gPad.SetGridy()
@@ -994,7 +994,7 @@ def draw_pages(a):
 
 
 
-    if(isE320):
+    if(not bynumber):
         cnv = ROOT.TCanvas("cnv_occupancy_raw_pixels","",1500,500)
         cnv.Divide(5,1)
         for idet,det in enumerate(cfg["detectors"]):
@@ -1024,7 +1024,7 @@ def draw_pages(a):
             cnv.SaveAs(f"{foupdfname}")
             del cnv
         print("---------------19.01")
-    if(isELI):
+    if(bynumber):
         cnv = ROOT.TCanvas("cnv_occupancy_raw_pixels","",1500,1100)
         cnv.Divide(5,2)
         for idet,det in enumerate(cfg["detectors"]):
@@ -1040,7 +1040,7 @@ def draw_pages(a):
         del cnv
         print("---------------19.0")
 
-    if(isE320):
+    if(not bynumber):
         cnv = ROOT.TCanvas("cnv_occupancy_raw_clusters","",1500,500)
         cnv.Divide(5,1)
         for idet,det in enumerate(cfg["detectors"]):
@@ -1070,7 +1070,7 @@ def draw_pages(a):
             cnv.SaveAs(f"{foupdfname}")
             del cnv
         print("---------------19.03")
-    if(isELI):
+    if(bynumber):
         cnv = ROOT.TCanvas("cnv_occupancy_raw_clusters","",1500,1100)
         cnv.Divide(5,2)
         for idet,det in enumerate(cfg["detectors"]):
@@ -1089,7 +1089,7 @@ def draw_pages(a):
 
 
 
-    if(isE320):
+    if(not bynumber):
         cnv = ROOT.TCanvas("cnv_occupancy_clusters","",1500,500)
         cnv.Divide(5,1)
         for idet,det in enumerate(cfg["detectors"]):
@@ -1116,7 +1116,7 @@ def draw_pages(a):
         cnv.SaveAs(f"{foupdfname}")
         del cnv
         print("---------------19.11")
-    if(isELI):
+    if(bynumber):
         cnv = ROOT.TCanvas("cnv_occupancy_clusters","",1500,1100)
         cnv.Divide(5,2)
         for idet,det in enumerate(cfg["detectors"]):
@@ -1145,7 +1145,7 @@ def draw_pages(a):
         print("---------------19.11")
 
 
-    if(isE320):
+    if(not bynumber):
         cnv = ROOT.TCanvas("cnv_occupancy_tracks","",1500,500)
         cnv.Divide(5,1)
         for idet,det in enumerate(cfg["detectors"]):
@@ -1172,7 +1172,7 @@ def draw_pages(a):
         cnv.SaveAs(f"{foupdfname}")
         del cnv
         print("---------------19.22")
-    if(isELI):
+    if(bynumber):
         cnv = ROOT.TCanvas("cnv_occupancy_tracks","",1500,1100)
         cnv.Divide(5,2)
         for idet,det in enumerate(cfg["detectors"]):
@@ -1222,7 +1222,7 @@ def draw_pages(a):
     del cnv
     print("---------------19.3")
 
-    if(isE320):
+    if(beam_line):
         cnv = ROOT.TCanvas("cnv_theta2","",1100,500)
         cnv.Divide(2,1)
         cnv.cd(1)

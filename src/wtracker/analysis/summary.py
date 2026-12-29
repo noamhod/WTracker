@@ -13,7 +13,6 @@ from ..errors import WTrackerError
 from ..geometry import Geometry
 from ..io.paths import RunPaths, find_raw_file
 from ..io.rootenv import import_root
-from ..io.runs import facility_of
 
 ROOT = import_root()
 mm2um = 1000
@@ -85,8 +84,9 @@ class Summary:
     # ------------------------------------------------------------------------------------------------ canvases
     def chip_canvas(self):
         n = len(self.dets)
-        if self.cfg["isELI"]:
-            nx, ny, w, h = 5, 2, 2500, 1000
+        if self.cfg["chip_pads"] == "number":
+            nx, ny = self.cfg["chip_grid"]
+            w, h = 500 * nx, 500 * ny
         else:
             nx = 2 if n <= 4 else 3
             ny = math.ceil(n / nx)
@@ -96,7 +96,7 @@ class Summary:
         return cnv
 
     def pad(self, cnv, idet, det):
-        return cnv.cd(int(det.split("_")[-1]) + 1 if self.cfg["isELI"] else idet + 1)
+        return cnv.cd(int(det.split("_")[-1]) + 1 if self.cfg["chip_pads"] == "number" else idet + 1)
 
     # ------------------------------------------------------------------------------------------------ pages
     def plot_chips_fit(self, pdf, prefix, xfitmin, xfitmax):
@@ -273,5 +273,5 @@ def summarize(cfg, output_root, log=print):
     from ..plotting import set_style
     set_style()
     raw = find_raw_file(cfg["inputfile"], cfg["is_file_per_shot"])
-    paths = RunPaths(output_root, cfg.job.name, cfg.run, raw, facility_of(cfg["inputfile"]), cfg["hfilesufx"])
+    paths = RunPaths(output_root, cfg.job.name, cfg.run, raw, cfg["run_digits"], cfg["hfilesufx"])
     return Summary(cfg, paths, log).run()

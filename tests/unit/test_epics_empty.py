@@ -8,7 +8,7 @@ from wtracker.io.raw import event_header
 from wtracker.objects import ACCELERATOR_PVS, AcceleratorData, pv_float, pvs_empty
 
 NAMES = list(ACCELERATOR_PVS.values()) + ["PATT:SYS1:1:PULSEID", "PATT:SYS1:1:SEC", "PATT:SYS1:1:NSEC", "SIOC:SYS1:ML02:AO400"]
-CFG = {"inputfile": "data/e320_x/tree_Run1304.root", "detevtlib": "20260318"}
+CFG = {"inputfile": "data/e320_x/tree_Run1304.root", "detevtlib": "20260318", "beam_line": True}
 
 
 def _evt(values):
@@ -17,13 +17,11 @@ def _evt(values):
 
 
 def test_all_empty_is_no_epics(monkeypatch):
-    monkeypatch.setattr("wtracker.io.raw.facility_of", lambda f: "E320")
     h = event_header(_evt({}), CFG)
     assert h.acceleratordata is None and h.epics_shutter == -1 and h.epics_pulseid == -1 and h.epics_time_s == -1
 
 
 def test_readings_as_before_and_one_empty_is_nan(monkeypatch):
-    monkeypatch.setattr("wtracker.io.raw.facility_of", lambda f: "E320")
     vals = {n: "1.5" for n in NAMES}
     vals.update({"PATT:SYS1:1:PULSEID": "766", "SIOC:SYS1:ML02:AO400": "943", "BPMS:LI20:3156:X": ""})
     h = event_header(_evt(vals), CFG)

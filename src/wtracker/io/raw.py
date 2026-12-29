@@ -18,7 +18,7 @@ from typing import Any
 from ..errors import WTrackerError
 from ..objects import AcceleratorData, Magnets, Meta, pv_float, pvs_empty
 from . import rootenv
-from .runs import facility_of, human_timestamp, run_from_file, run_length, to_ms
+from .runs import human_timestamp, run_from_file, run_length, to_ms
 
 
 def is_preprocessed(inputfile) -> bool:
@@ -113,7 +113,7 @@ def event_header(evt, cfg) -> EventHeader:
     pulse id = round((pulseid-10)/36), its parity and its position in the 20-pulse shutter cycle."""
     e = evt.event
     h = EventHeader(e.trg_n, e.ts_begin, e.ts_end)
-    if facility_of(cfg["inputfile"]) != "E320":
+    if not cfg["beam_line"]:   # the EPICS accelerator feed: E320 (was: the path names e320; every job agrees)
         return h
     if hasattr(e, "epics_frame"):
         f = e.epics_frame

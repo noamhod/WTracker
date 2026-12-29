@@ -11,7 +11,7 @@ Sections: [RUN](#run), [BEAMQUALITY](#beamquality), [CHIP](#chip), [SEED](#seed)
 
 | key | type | layer | default | description |
 |---|---|---|---|---|
-| `facility` | str | setup | **required** | Which experiment the setup belongs to. Replaces the old guess from the input-file name; it selects the global offsets and the material default. One of: E320, ELI. |
+| `facility` | str | setup | **required** | Which facility the setup belongs to: a table of config/facilities.toml (E320, ELI-NP, WLAB, ...) or one of its aliases (ELI = ELI-NP). The table says which parts of the code apply: the beam line (global offsets, EPICS, beam quality), the layout of the per-chip pages, the slope ranges, the material default, the boards in the displays, the run-folder names. Replaces the old guess from the input-file name. |
 | `dbg` | bool | profile | `False` | Print debug output. |
 | `isMC` | bool | profile | `False` | The input is simulation (mc_generator output). |
 | `isFakeMC` | bool | profile | `False` | The simulation carries per-pixel truth (fake-MC mode); enables the truth branches and histograms. |

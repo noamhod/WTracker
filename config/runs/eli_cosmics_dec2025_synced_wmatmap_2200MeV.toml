@@ -3,7 +3,7 @@
 
 [catalog]
 name = "eli_cosmics_dec2025_synced_wmatmap_2200MeV"
-facility = "ELI"
+facility = "ELI-NP"
 source = "conf/config_cosmics_data_ELI-NP_Dec_2025_synced_wmatmap_2200MeV.txt"
 
 [runs.53]

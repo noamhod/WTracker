@@ -21,7 +21,8 @@ for the steps and their files [flow.md](flow.md).
 
 ```
 src/wtracker/
-  config/          schema, TOML layers, run catalogs, jobs, legacy import, reference docs
+  config/          schema, TOML layers, run catalogs, jobs, the facilities table (facilities.py), legacy import,
+                   reference docs
   settings.py      data_root / output_root (default: WTracker_data/ next to the repo)
   cli.py           the `wtracker` command: thin wrappers around the modules below
   geometry.py      chip <-> lab transforms, stave moves, alignment, chip bounds, track points, residuals

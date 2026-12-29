@@ -40,7 +40,6 @@ from ..geometry import Geometry
 from ..io import eventstore
 from ..io.paths import RunPaths, cuts_vs_analysis, find_raw_file, iter_dir, stale_alignment
 from ..io.rootenv import import_root
-from ..io.runs import facility_of
 from ..plotting import set_style
 from ..reco.selections import Selections
 from .helpers import fill_track_type, zELIwall
@@ -227,7 +226,7 @@ class Combination:
         self.tracks_per_run = tracks_per_run
         self.log = log
         self.strict = strict    # outputs made with another alignment (stale_alignment): an error, else a warning
-        self.isELI = cfg["isELI"]
+        self.wall_page = cfg["wall_page"]
         self.geo = geo or Geometry(cfg)
         self.fitter = fitter or TrackFitter(cfg, self.geo)
         self.cerr = self.fitter.errors
@@ -250,7 +249,7 @@ class Combination:
         out, loosened = [], []
         for run, cfg in self.cfgs.items():
             raw = find_raw_file(cfg["inputfile"], cfg["is_file_per_shot"])
-            paths = RunPaths(self.output_root, cfg.job.name, run, raw, facility_of(cfg["inputfile"]), cfg["hfilesufx"])
+            paths = RunPaths(self.output_root, cfg.job.name, run, raw, cfg["run_digits"], cfg["hfilesufx"])
             f = paths.dir / f"{paths.stem}_alltrks.pkl"
             if not f.exists():
                 raise WTrackerError(f"no {f.name} in {paths.dir}: run `wtracker analyze` on run {run} first")
@@ -323,7 +322,7 @@ class Combination:
         set_style()
         from ..alignment.chips_booking import book_histos
         from ..alignment.chips_pages import draw_pages
-        self.histos, self.shapes, self.windows = book_histos(cfg, cfg["alignment_stave_tracks"] == "cross", self.isELI)
+        self.histos, self.shapes, self.windows = book_histos(cfg, cfg["alignment_stave_tracks"] == "cross")
         histos = self.histos
         rnd_tracks, n_read, n_all, flow = self.collect()
         ndet = len(self.chipfit.aligned)
@@ -341,7 +340,7 @@ class Combination:
             loo = self.fitter.loo_track(track)
             for det in track.detectors:
                 fill_track_histos(histos, cfg, self.geo, self.cerr, track, det, loo)
-            if self.isELI:
+            if self.wall_page:
                 rWall = self.geo.global_alignment_to_point(list(G.line(zELIwall, track.params)))
                 histos["hD_ELI_wall"].Fill(rWall[0], rWall[1])
             nll0 += nll if (nll is not None and cfg["fit_method"] == "MLE") else 0

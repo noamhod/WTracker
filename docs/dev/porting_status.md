@@ -796,3 +796,20 @@ resolution pitch/sqrt(12 extent) (about 6 um per chip). The user asked for the d
   clusters on no drawn track are mid-gray (#555) and sized by their number: 2.4 px (70%) up to 20, 2.0 (60%) up to
   100, 1.6 (50%) beyond (were 1.6 px light gray: lost among the opaque chips once the carrier boards were drawn in E320
   too; a first 3.2 px near-black was too heavy).
+- 29 Dec 2026: the editor's Exit button (top right) stops `wtracker web` through POST /api/exit (token-checked), as
+  Ctrl-C does; with commands started from the page still running it lists them and asks first (API_VERSION 14).
+  README: "Where the data goes" and "The DetectorEvent libraries (C++)"; docs/install.md has the build and
+  LD_LIBRARY_PATH details (WTracker loads by absolute path; plain ROOT needs the folder of the files' version).
+- 29 Dec 2026: the facilities are a table, config/facilities.toml (config/facilities.py), the user's request: ELI is
+  now ELI-NP (the old name still read as an alias), WLAB (the Weizmann lab: 4 layers stacked vertically, ~7 cm apart
+  in z, on the usual ALPIDE carriers) is added, and another facility is one more table. The code asks the facility's
+  properties, never its name: beam_line (E320's global offsets with the beam pipe/box/window, EPICS, beam quality,
+  BPMs, BDT, dipole/window/theta2 pages, window and pipe in beam displays), chip_pads/chip_grid (per-chip pages in
+  order or by chip number), track_slopes_x/_y, material_layers (default of fit_material_layers), boards_in_displays,
+  wall_page, run_digits. isE320/isELI are gone from the map. The run folders and the EPICS reading follow
+  RUN.facility instead of the raw-file path (all 54 run folders of the shipped jobs keep their names); only the
+  lookup of what the old code made (find_raw_file, the legacy comparisons) still reads the path. The editor offers
+  the stave-alignment step when the setup has two staves, the facility key as a list from the file.
+  The setup and catalog of e320_cosmics_Dec2026 said ELI (copied from the ELI cosmics RUN block; the job overrides
+  it with E320): they now say E320. Backups of the six edited files in config/.backup.
+

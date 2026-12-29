@@ -4,8 +4,9 @@
 This is a faithful port of the old ``tracker_lib/config.py`` (``Config.set`` and ``Config.check_inputs``):
 the map built here must be identical to the old one for every old config, which the legacy tests check.
 The only differences on purpose:
-  * the facility (E320/ELI) comes from the ``facility`` key, not from the input-file name;
-  * the map has more entries: ``facility``, ``isE320``, ``isELI`` and the per-run alignment cuts ``algn_*``;
+  * the facility comes from the ``facility`` key (a table of config/facilities.toml), not from the input-file name;
+  * the map has more entries: ``facility`` and its properties (``beam_line``, ``chip_pads``, ...) and the per-run
+    alignment cuts ``algn_*``;
   * errors raise ConfigError instead of calling sys.exit.
 """
 from __future__ import annotations
@@ -19,7 +20,10 @@ from .schema import BEAMQUALITY_KEYS, BUTTERFLY_KEYS, CUT_GROUPS, CUTFLOW_STAGES
 
 
 # the map entries the old config.py did not have
-NEW_KEYS = frozenset({"facility", "isE320", "isELI", "fit_kalman", "fit_kalman_pMeV",
+# the facility's properties (config/facilities.toml), in the map under these names
+FACILITY_KEYS = ("facility", "beam_line", "chip_pads", "chip_grid", "track_slopes", "boards_in_displays", "wall_page",
+                 "run_digits")
+NEW_KEYS = frozenset({*FACILITY_KEYS, "fit_kalman", "fit_kalman_pMeV",
                       "combine_butterfly", "combine_butterfly_center",
                       "cut_bdt", "cut_bdt_model", "cut_bdt_wp", "maxocc"})
 # the map entries of the old config.py that are gone (their keys were removed)
@@ -67,14 +71,16 @@ def _xX0(items):
     return float(sum(it["thickness_mm"] / it["X0_mm"] for it in items))   # float: an empty list is 0.0, as the old code
 
 
-def build_map(v: dict, warn=print) -> dict:
-    """v: key name -> typed value for every schema key (None for an unset optional key).
+def build_map(v: dict, warn=print, fac=None) -> dict:
+    """v: key name -> typed value for every schema key (None for an unset optional key); fac: the Facility of
+    v["facility"] (default: looked up in the repository's config/facilities.toml).
     Returns the flat map, in the order of the old config.py."""
     m: dict = {}
     add = m.__setitem__
 
-    facility = v["facility"]
-    isE320, isELI = facility == "E320", facility == "ELI"
+    if fac is None:
+        from .facilities import find
+        fac = find(v["facility"])
 
     # ---------------------------------------------------------------- RUN
     for k in ("dbg", "isMC", "isFakeMC", "doVtx", "runtype", "checkbadtriggers", "iszerosuppressed",
@@ -190,21 +196,20 @@ def build_map(v: dict, warn=print) -> dict:
         add(axis, {stv: deg * np.pi / 180. for stv, deg in v[axis].items()})
     for k in ("xOffset0", "yOffset0", "zOffset0", "yPipeTop2BoxBot", "yMidChip2BoxBot", "zWin2Box", "zBox2chip"):
         add(k, v[k])
-    if isE320:
+    if fac.beam_line:   # E320: the offsets include the beam pipe, the box and the exit window
         if v["world_yZero2PipeTop"] is None:
-            raise ConfigError("E320 needs WORLD.world_yZero2PipeTop (y = 0 to the top of the beam pipe, part of the global y offset)")
+            raise ConfigError(f"{fac.name} needs WORLD.world_yZero2PipeTop (y = 0 to the top of the beam pipe, part of the "
+                              "global y offset of a facility with the beam line)")
         missing = [k for k in DIPOLE_KEYS if v[k] is None]
         if missing:
-            raise ConfigError(f"E320 needs the [DIPOLE] keys (the spectrometer dipole); not set: {', '.join(missing)}")
+            raise ConfigError(f"{fac.name} needs the [DIPOLE] keys (the spectrometer dipole of its beam line); not set: {', '.join(missing)}")
         add("xGlobalOffset", m["xOffset0"])
         add("yGlobalOffset", m["yOffset0"] + m["yZero2PipeTop"] + m["yPipeTop2BoxBot"] + m["yMidChip2BoxBot"])
         add("zGlobalOffset", m["zOffset0"] + m["zWin2Box"] + m["zBox2chip"])
-    elif isELI:
+    else:
         add("xGlobalOffset", m["xOffset0"])
         add("yGlobalOffset", m["yOffset0"])
         add("zGlobalOffset", m["zOffset0"])
-    else:
-        raise ConfigError("Config is neither E320 nor ELI... cannot set global offsets.")
     add("offsets_x", {det: m["rdetectors"][det][0] for det in m["detectors"]})
     add("offsets_y", {det: m["rdetectors"][det][1] for det in m["detectors"]})
     add("offsets_z", {det: m["rdetectors"][det][2] for det in m["detectors"]})
@@ -219,7 +224,7 @@ def build_map(v: dict, warn=print) -> dict:
     if v["fit_material_rows"] is not None:
         material["rows"] = list(v["fit_material_rows"])
     add("fit_material", material)
-    add("fit_material_layers", v["fit_material_layers"] if v["fit_material_layers"] is not None else (isELI and not isE320))
+    add("fit_material_layers", v["fit_material_layers"] if v["fit_material_layers"] is not None else fac.material_layers)
     if m["fit_material_layers"]:
         if v["fit_material_full"] is None:
             material["full"] = 0.05 / 93.7 + 0.05 / 285.7  # the ELI chip: 50um Si + 50um Kapton
@@ -250,9 +255,14 @@ def build_map(v: dict, warn=print) -> dict:
               "plot_online_evtdisp_directoryORinline", "plot_offline_evtdisp_directoryORinline"):
         add(k, v[k])
     # ---------------------------------------------------------------- new in WTracker
-    add("facility", facility)
-    add("isE320", isE320)
-    add("isELI", isELI)
+    add("facility", fac.name)                   # the facility's own name (RUN.facility may give an alias)
+    add("beam_line", fac.beam_line)
+    add("chip_pads", fac.chip_pads)
+    add("chip_grid", fac.chip_grid)
+    add("track_slopes", {"mx": fac.track_slopes_x, "my": fac.track_slopes_y})
+    add("boards_in_displays", fac.boards(m["runtype"]))
+    add("wall_page", fac.wall_page)
+    add("run_digits", fac.run_digits)
     for k in ("combine_butterfly", "combine_butterfly_center"):
         add(k, v[k])
     add("fit_kalman", v["fit_kalman"])
@@ -326,8 +336,8 @@ def check(m: dict, warn=print) -> None:
     if m["fit_fixtheta2"] and m["cut_theta2"]:
         raise ConfigError("if fit_fixtheta2 is 1 then cannot cut on cut_theta2")
     if m["cut_bdt"]:
-        if not m["isE320"]:
-            raise ConfigError("cut_bdt is the E320 dark-current BDT: it cannot be used for ELI")
+        if not m["beam_line"]:
+            raise ConfigError(f"cut_bdt is the E320 dark-current BDT: it cannot be used for {m['facility']}")
         if not m["cut_bdt_model"]:
             raise ConfigError("cut_bdt needs cut_bdt_model (a spec name in config/bdt/ or a model.pkl)")
         if not 0 < m["cut_bdt_wp"] <= 1:

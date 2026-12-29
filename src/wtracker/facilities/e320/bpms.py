@@ -21,7 +21,6 @@ from ...errors import WTrackerError
 from ...io import eventstore
 from ...io.paths import RunPaths, find_raw_file
 from ...io.raw import RawFile
-from ...io.runs import facility_of
 
 ELECTRONS_PER_PC = 6.2415e6
 BPMS = {"quad0_3218": (0, "3218"), "quad1_3265": (1, "3265"), "quad2_3315": (2, "3315")}
@@ -54,10 +53,10 @@ def bpms(cfg, output_root, first=0, last=None, log=print) -> BpmResult:
     ROOT.gStyle.SetPadBottomMargin(0.17)
     if cfg.job is None or cfg.run is None:
         raise WTrackerError("bpms needs a job and a run")
-    if not cfg["isE320"]:
+    if not cfg["beam_line"]:
         raise WTrackerError("bpms is an E320 tool")
     raw = find_raw_file(cfg["inputfile"], cfg["is_file_per_shot"])
-    paths = RunPaths(output_root, cfg.job.name, cfg.run, raw, facility_of(cfg["inputfile"]), cfg["hfilesufx"],
+    paths = RunPaths(output_root, cfg.job.name, cfg.run, raw, cfg["run_digits"], cfg["hfilesufx"],
                      cfg.job.inputs_from)
     bad = set()
     if cfg["runtype"] == "beam" and cfg["checkbadtriggers"] and not cfg["isMC"]:

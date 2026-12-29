@@ -6,7 +6,8 @@ Host header must be local: another web page open in the same browser can then ne
 The "run" buttons start only the commands the server itself builds for a job (see runner.py), never a command line
 sent by the page. /displays/<job>/ shows the job's event displays (the "open" button of the event displays row; read
 only, local Host only like the page): the event list of the runs in ?runs=, and the files of the job's event_displays
-folders, nothing else of the output.
+folders, nothing else of the output. The "Exit" button of the page stops the server (POST /api/exit), and with it the
+commands started from the page, as Ctrl-C in its terminal does.
 """
 from __future__ import annotations
 
@@ -14,6 +15,7 @@ import json
 import mimetypes
 import re
 import secrets
+import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from importlib import resources
 from pathlib import Path
@@ -28,7 +30,7 @@ from . import api
 from .runner import Runner
 
 # raise with every new route: index.html checks it, so a page newer than a running server says "restart"
-API_VERSION = 13
+API_VERSION = 14
 
 
 class Editor:
@@ -37,6 +39,7 @@ class Editor:
         self.output_root = Path(output_root)
         self.data_root = data_root
         self.token = secrets.token_urlsafe(16)
+        self.exit_asked = False             # the page's Exit button stopped the server
         self._display_cache = {}            # the event displays' page info (display.browser.collect)
         try:
             other = self.output_root.resolve() != Settings.load().output_root.resolve()
@@ -212,7 +215,7 @@ def make_handler(editor: Editor):
                 return self._json(403, {"error": "missing or wrong token"})
             q = {k: v[0] for k, v in parse_qs(u.query).items()}
             if u.path == "/api/version":
-                return self._json(200, {"api": API_VERSION})
+                return self._json(200, {"api": API_VERSION, "repo": str(REPO)})
             if u.path == "/api/jobs":
                 return self._call(lambda: api.list_jobs(editor.config_dir, editor.output_root))
             if u.path == "/api/job":
@@ -292,6 +295,16 @@ def make_handler(editor: Editor):
                     editor.runner.get(body["id"]).stop()
                     return {"ok": True}
                 return self._call(do)
+            if path == "/api/exit":
+                # the page's Exit button. With commands still running it first returns them (the page asks), unless
+                # force; then it answers and stops the server from another thread (serve_forever is in the main one)
+                running = [t for t in editor.runner.list() if t["status"] == "running"]
+                if running and not body.get("force"):
+                    return self._json(200, {"stopped": False, "running": running})
+                self._json(200, {"stopped": True, "running": running})
+                editor.exit_asked = True
+                threading.Thread(target=self.server.shutdown, daemon=True).start()
+                return
             if path == "/api/forget":
                 def do():
                     editor.runner.forget(body["id"])
@@ -305,7 +318,7 @@ def make_handler(editor: Editor):
 def serve(config_dir: Path, output_root: Path, port: int = 8765, log=print, data_root: Path | None = None) -> None:
     editor = Editor(config_dir, output_root, data_root)
     httpd = ThreadingHTTPServer(("127.0.0.1", port), make_handler(editor))
-    log(f"the configuration editor: http://127.0.0.1:{port}/   (Ctrl-C to stop)")
+    log(f"the configuration editor: http://127.0.0.1:{port}/   (Ctrl-C or the page's Exit button to stop)")
     log(f"config: {editor.config_dir}   outputs: {editor.output_root}")
     try:
         httpd.serve_forever()
@@ -314,3 +327,5 @@ def serve(config_dir: Path, output_root: Path, port: int = 8765, log=print, data
     finally:
         editor.runner.stop_all()     # the commands started from the page end with the server
         httpd.server_close()
+        if editor.exit_asked:
+            log("stopped from the page (Exit)")

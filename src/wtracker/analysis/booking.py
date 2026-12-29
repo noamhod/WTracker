@@ -372,8 +372,7 @@ def book_histos(cfg, geo):
         ### dx ~ -m_x*dz and dy ~ -m_y*dz, so the profiles of dx vs m_x and dy vs m_y slope like -dz.
         ### slope ranges: cosmics are spread to ~0.3, the E320 beam to a few mrad. the residual range is tight
         ### (+-0.04 mm) since a dz of ~30 um moves the residual by only ~4 um over the cosmic slope range
-        isELIb   = cfg["isELI"]
-        slopelim = {"mx":(-0.25,+0.25),"my":(-0.45,+0.45)} if(isELIb) else {"mx":(-0.015,+0.015),"my":(0.,0.05)}
+        slopelim = cfg["track_slopes"]   ### the facility's (ELI-NP: (-0.25,+0.25),(-0.45,+0.45); E320: (-0.015,+0.015),(0.,0.05))
         for stage in ("alowshrcls","zeroshrcls"):
             for res,sl,rlab,slab in (("dx","mx","x_{trk}^{LOO}-x_{cls} [mm]","m_{x}^{trk}"),("dx","my","x_{trk}^{LOO}-x_{cls} [mm]","m_{y}^{trk}"),
                                      ("dy","mx","y_{trk}^{LOO}-y_{cls} [mm]","m_{x}^{trk}"),("dy","my","y_{trk}^{LOO}-y_{cls} [mm]","m_{y}^{trk}")):

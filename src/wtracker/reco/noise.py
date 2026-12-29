@@ -24,7 +24,6 @@ from ..geometry import Geometry
 from ..io.paths import RunPaths, find_raw_file
 from ..io.raw import RawFile, is_preprocessed
 from ..io.rootenv import import_root
-from ..io.runs import facility_of
 from .pixels import PixelMatrix, daq_errors, load_noise_mask, pixels_from_event
 
 
@@ -85,7 +84,7 @@ def noise_scan(cfg, output_root, force=False, log=print) -> NoiseResult:
     if cfg.job is None or cfg.run is None:
         raise WTrackerError("noise needs a job and a run")
     raw = find_raw_file(cfg["inputfile"], cfg["is_file_per_shot"])
-    paths = RunPaths(output_root, cfg.job.name, cfg.run, raw, facility_of(cfg["inputfile"]), cfg["hfilesufx"])
+    paths = RunPaths(output_root, cfg.job.name, cfg.run, raw, cfg["run_digits"], cfg["hfilesufx"])
     out = paths.noise
     if out.exists() and not force:
         raise WTrackerError(f"{out} exists: give --force to redo the noise scan")
@@ -132,7 +131,7 @@ def add_masked_to_scan(cfg, output_root, log=print) -> Path:
     if cfg.job is None or cfg.run is None:
         raise WTrackerError("noise needs a job and a run")
     raw = find_raw_file(cfg["inputfile"], cfg["is_file_per_shot"])
-    paths = RunPaths(output_root, cfg.job.name, cfg.run, raw, facility_of(cfg["inputfile"]), cfg["hfilesufx"])
+    paths = RunPaths(output_root, cfg.job.name, cfg.run, raw, cfg["run_digits"], cfg["hfilesufx"])
     if not paths.noise.exists():
         raise WTrackerError(f"no noise scan {paths.noise}: run `wtracker noise` first")
     add_masked(paths.noise, cfg, load_noise_mask(paths.noise, cfg, log), log)

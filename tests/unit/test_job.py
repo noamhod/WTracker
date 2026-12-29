@@ -10,7 +10,7 @@ from wtracker.errors import ConfigError
 
 def test_curated_job_loads(cosmics_job):
     cfg = load(cosmics_job, run=53, data_root="/data")
-    assert cfg["isELI"] and not cfg["isE320"]
+    assert cfg["facility"] == "ELI-NP" and cfg["chip_pads"] == "number" and not cfg["beam_line"]
     assert cfg["fit_theta2_pMeV"] == 2200.0
     assert cfg["inputfile"].startswith("/data/")
     assert cfg.run == 53 and cfg.job.name == "eli_cosmics_dec2025_synced_wmatmap_2200MeV"

@@ -39,6 +39,7 @@ def test_view_and_preview(cfgdir):
     jp = cfgdir / "jobs" / f"{JOB}.toml"
     v = api.job_view(jp, 943, cfgdir)
     assert v["run"] == 943 and v["facility"] == "E320" and v["error"] is None
+    assert keyof(v, "RUN.facility")["choices"] == ["E320", "ELI-NP", "WLAB"]   # from config/facilities.toml
     k = keyof(v, "FIT.fit_method")
     assert k["value"] == '"MLE"' and k["editable"] and k["source"].startswith(("profiles/", "setups/", "job "))
     # the alignment constants are editable (into an alignment layer, see test_save_alignment_*); the stave keys show
@@ -223,6 +224,53 @@ def test_runner_runs_stops_and_logs(tmp_path, monkeypatch):
     assert [t["id"] for t in r.list()] == [1, 2, 3]
     r.forget(long.id)
     assert [t["id"] for t in r.list()] == [1, 2]
+
+
+def test_exit_button_stops_the_server_and_its_commands(cfgdir, tmp_path, monkeypatch):
+    """The page's Exit button (the user, 29 Dec 2026): POST /api/exit stops `wtracker web` as Ctrl-C does. With a
+    command started from the page still running it first returns it (the page asks), and stops only with force."""
+    import re
+    import socket
+    from wtracker.web import server
+    stopped, running = [], [{"id": 3, "job": JOB, "step": "reconstruction", "run": "943", "status": "running"}]
+    monkeypatch.setattr(server.Runner, "list", lambda self: list(running))
+    monkeypatch.setattr(server.Runner, "stop_all", lambda self: stopped.append(True))
+    with socket.socket() as sk:
+        sk.bind(("127.0.0.1", 0))
+        port = sk.getsockname()[1]
+    log = []
+    th = threading.Thread(target=server.serve, args=(cfgdir, tmp_path / "out"), kwargs={"port": port, "log": log.append},
+                          daemon=True)
+    th.start()
+    base = f"http://127.0.0.1:{port}"
+    for _ in range(100):
+        try:
+            page = urllib.request.urlopen(base + "/").read().decode()
+            break
+        except OSError:
+            time.sleep(0.05)
+    token = re.search(r'const TOKEN = "([^"]+)"', page).group(1)
+    assert '<button id="exit"' in page and "Exit</button>" in page
+
+    def post(body, tok=token):
+        req = urllib.request.Request(base + "/api/exit", data=json.dumps(body).encode(),
+                                     headers={"X-WTracker-Token": tok, "Content-Type": "application/json"})
+        try:
+            with urllib.request.urlopen(req) as r:
+                return r.status, json.loads(r.read())
+        except urllib.error.HTTPError as e:
+            return e.code, None
+    assert post({}, tok="wrong")[0] == 403                       # another page cannot stop it
+    code, r = post({})
+    assert code == 200 and r == {"stopped": False, "running": running}
+    time.sleep(0.2)
+    assert th.is_alive() and not stopped                          # still serving: the page asks first
+    code, r = post({"force": True})
+    assert code == 200 and r["stopped"] is True
+    th.join(5)
+    assert not th.is_alive() and stopped == [True] and log[-1] == "stopped from the page (Exit)"
+    with pytest.raises(OSError):
+        urllib.request.urlopen(base + "/", timeout=2)
 
 
 def test_server_runs_only_the_commands_of_the_card(cfgdir, tmp_path, monkeypatch):
@@ -454,7 +502,6 @@ def test_command_card_cuts_of_the_combine_step_and_the_alignment(cfgdir, tmp_pat
     (the analysis record) or warned about (no record: the reconstruction's). The card also says whose alignment
     the job uses."""
     from wtracker.io.paths import RunPaths
-    from wtracker.io.runs import facility_of
     from wtracker.web.server import Editor
     out = tmp_path / "out"
     ed = Editor(cfgdir, out)
@@ -477,7 +524,7 @@ def test_command_card_cuts_of_the_combine_step_and_the_alignment(cfgdir, tmp_pat
             ed.execute(JOB, "943", "combine runs", cuts=text)
     # the run's records: the analysis kept chi2/dof in [0.2, 4]
     cfg = load(cfgdir / "jobs" / f"{JOB}.toml", run=943)
-    d = RunPaths(out, JOB, 943, Path(cfg["inputfile"]), facility_of(cfg["inputfile"]), cfg["hfilesufx"]).dir / "config_used"
+    d = RunPaths(out, JOB, 943, Path(cfg["inputfile"]), cfg["run_digits"], cfg["hfilesufx"]).dir / "config_used"
     d.mkdir(parents=True)
     (d / "tree_Run943_config.json").write_text(json.dumps({"config": {"cut_chi2dof": [0.2, 4.0]}}))
     r = rows(ed.commands(JOB, "943", cuts="CUTS.cut_chi2dof=[0.1, 3]"))
@@ -496,7 +543,6 @@ def test_command_card_says_where_the_job_is(cfgdir, tmp_path):
     import os
     from pathlib import Path
     from wtracker.io.paths import RunPaths, _plain
-    from wtracker.io.runs import facility_of
     from wtracker.web.server import Editor
     out = tmp_path / "out"
     ed = Editor(cfgdir, out)
@@ -505,7 +551,7 @@ def test_command_card_says_where_the_job_is(cfgdir, tmp_path):
     assert r["beam quality"]["state"] == "missing" and r["beam quality"]["current"]       # reco reads it: first
     assert r["reconstruction"]["state"] == "missing" and r["reconstruction"]["text"] == "not reconstructed yet: 943"
     cfg = load(cfgdir / "jobs" / f"{JOB}.toml", run=943)
-    p = RunPaths(out, JOB, 943, Path(cfg["inputfile"]), facility_of(cfg["inputfile"]), cfg["hfilesufx"])
+    p = RunPaths(out, JOB, 943, Path(cfg["inputfile"]), cfg["run_digits"], cfg["hfilesufx"])
     p.config_used.parent.mkdir(parents=True)
     used = _plain(dict(cfg.map))          # as the reconstruction records it
     p.config_used.with_suffix(".json").write_text(json.dumps({"config": used}))

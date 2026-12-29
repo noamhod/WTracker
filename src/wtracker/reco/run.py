@@ -23,7 +23,6 @@ from ..io import eventstore
 from ..io.paths import RunPaths, find_raw_file
 from ..io.raw import RawFile
 from ..io.rootenv import import_root
-from ..io.runs import facility_of
 from .pixels import empty_mask, load_noise_mask
 from .pipeline import Reconstruction, check_supported
 
@@ -120,7 +119,7 @@ def reconstruct(cfg, output_root, workers=None, log=print, verbose=False) -> Rec
     if cfg.job is None or cfg.run is None:
         raise WTrackerError("reco needs a job and a run")
     raw = find_raw_file(cfg["inputfile"], cfg["is_file_per_shot"])
-    paths = RunPaths(output_root, cfg.job.name, cfg.run, raw, facility_of(cfg["inputfile"]), cfg["hfilesufx"],
+    paths = RunPaths(output_root, cfg.job.name, cfg.run, raw, cfg["run_digits"], cfg["hfilesufx"],
                      cfg.job.inputs_from)
     for d in (paths.dir, paths.config_used.parent, paths.bad_triggers.parent, paths.displays):
         d.mkdir(parents=True, exist_ok=True)

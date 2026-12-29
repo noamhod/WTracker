@@ -17,7 +17,7 @@ BOARD_TONGUE = (35.,48.7,27.)   ### mm, chip frame: from,to along the short side
 BOARD_COLORS = {0:"#8f7a3d", 1:"#4f7f8c"}
 def get_boards(cfg, geo):
     ### {det: 24 corners (12 on each face) of its board in the same frame as geo.chips_3d}, or {} if there are no boards
-    if(not (cfg["isELI"] or (cfg["isE320"] and cfg["runtype"]=="cosmics"))): return {}
+    if(not cfg["boards_in_displays"]): return {}   ### the facility's (config/facilities.toml): ELI-NP, WLAB, E320 cosmics
     board = cfg["fit_board"] if("fit_board" in cfg) else {"dz":{0:+0.8,1:-0.8}, "half":[35.,35.], "hole":[-15.5,15.5,-8.4,4.6]}
     (hu,hv),(u0,u1,v0,v1),(t0,t1,tu) = board["half"],board["hole"],BOARD_TONGUE
     out  = [(-hu,-hv),(hu,-hv),(hu,hv),(tu,hv),(tu,hv+t1-t0),(-tu,hv+t1-t0),(-tu,hv),(-hu,hv)]
@@ -45,7 +45,7 @@ def board_loops():
 ### the box of the display: the world of the config. the E320 cosmics (the user, 25 Dec 2026: drawn like ELI) have the
 ### world of the beam line (~200 x 250 x 250 mm), so their box is the boards with a margin, as the ELI world is
 def disp_world(cfg, boards):
-    if(cfg["isE320"] and cfg["runtype"]=="cosmics" and len(boards)>0):
+    if(cfg["beam_line"] and cfg["runtype"]=="cosmics" and len(boards)>0):
         pts = np.concatenate(list(boards.values()))
         return {a:[float(pts[:,i].min()-10.), float(pts[:,i].max()+10.)] for i,a in enumerate("xyz")}
     return cfg["world"]
@@ -53,7 +53,7 @@ def disp_world(cfg, boards):
 ### the z where the dashed extrapolations of a track end: the window and the dump direction of the beam line, or for
 ### the E320 cosmics the two ends of their box
 def extrap_z(cfg, world):
-    if(cfg["isE320"] and cfg["runtype"]=="cosmics"): return world["z"][0], world["z"][1]
+    if(cfg["beam_line"] and cfg["runtype"]=="cosmics"): return world["z"][0], world["z"][1]
     return world["z"][0], world["z"][1]*0.55
 
 ### the axes: the box of the display, widened to the boards if there are any

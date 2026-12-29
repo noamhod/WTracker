@@ -702,8 +702,8 @@ class EventLoop:
             fevtdisplayname = str(self.paths.display_page(pkl_event.trigger, "offline"))
             ### the window and the beampipe are E320 hardware, so only draw them for E320 data (and when the config has them),
             ### and not for cosmics (the user, 25 Dec 2026)
-            isE320 = cfg["isE320"] and cfg["runtype"]!="cosmics"
-            showwin, showpip = isE320 and geo.has_window, isE320 and geo.has_pipe
+            beamline = cfg["beam_line"] and cfg["runtype"]!="cosmics"
+            showwin, showpip = beamline and geo.has_window, beamline and geo.has_pipe
             shot_type = ""
             if(pkl_event.epics_shutter!=0):
                 if(pkl_event.epics_parity==0): shot_type = "EVEN PULSEID"

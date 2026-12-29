@@ -4,7 +4,12 @@
 
 Track reconstruction, alignment and analysis for the ALPIDE tracker:
 - E320 at SLAC FACET-II (5 chips);
-- ELI-NP (10 chips on 2 staves), with beam and cosmics.
+- ELI-NP (10 chips on 2 staves), with beam and cosmics;
+- WLAB, the Weizmann lab (4 layers stacked vertically, cosmics).
+
+What the code does differently for each facility (the beam line, the layout of the per-chip pages, ...) is a table in
+[config/facilities.toml](config/facilities.toml): another facility (e.g. ELI-BL) is one more table there, see
+[Facilities](docs/configuration_guide.md#facilities).
 
 WTracker is the modular rewrite of the group's earlier tracking code. The old code stays where it is, unchanged,
 as the reference: every ported step was tested against it and gives identical results (see
@@ -22,6 +27,28 @@ cp local.example.toml local.toml      # then edit the data and output paths
 ```
 
 ROOT (PyROOT) is needed to read raw data and write histograms: see [docs/install.md](docs/install.md).
+
+### The DetectorEvent libraries (C++)
+
+The raw files hold the DAQ's C++ event classes, so reading them needs the DetectorEvent dictionary of the DAQ version
+that wrote them. Its sources are in `DetectorEvent/<version>/`, and each setup names its version (`RUN.detevtlib`):
+`20251209` for ELI-NP, `20260318` for E320 in 2026, `20250517` for E320 in Nov 2025, `20250223` for E320 in Feb 2025.
+The compiled library is not in git: build each version you need once per machine, and again after a ROOT upgrade
+(needs ROOT and cmake):
+
+```bash
+tools/build_detector_event.sh 20251209    # = cd DetectorEvent/20251209; mkdir build; cd build; cmake ..; make; cp the library up
+```
+
+WTracker loads the version a job names by its absolute path, so it needs nothing more. Plain ROOT (`root`, a
+TBrowser, your own macros) finds the classes only through `LD_LIBRARY_PATH`, so for those add the folder of the version
+whose files you open, e.g. in `~/.zshrc` or `~/.bashrc`:
+
+```bash
+export LD_LIBRARY_PATH=/path/to/WTracker/DetectorEvent/20251209:$LD_LIBRARY_PATH
+```
+
+Details, and why only one version at a time: [docs/install.md](docs/install.md#detectorevent-dictionaries).
 
 ## Where the data goes
 
@@ -61,10 +88,10 @@ WData/
 - **The catalog points to the raw files.** A job's run catalog (`config/runs/<catalog>.toml`) gives each run's
   file relative to `data_root`: `data_dir` with `file_pattern` (e.g. `tree_Run{run}.root`), or a `file` per run.
   The same catalog then works on every machine: only `local.toml` differs. An absolute path works too.
-- **Start the campaign folder's name with `e320_` or `eli_`.** The run folder's name follows the facility named in
-  the raw file's path (`e320`/`E320` or `eli`/`ELI`; E320 wins if both appear): `run_` and the run number padded to 7
-  digits for E320; for ELI to 9 digits, 10 from run 1000 on (as the old code named them); with neither, `run_<N>`.
-  How the data is reconstructed is set by `RUN.facility` in the setup (or the job), not by the path.
+- **The run folder's name follows the facility** (`RUN.facility` of the setup or the job, its `run_digits` in
+  `config/facilities.toml`): `run_` and the run number padded to 7 digits for E320 and WLAB; for ELI-NP to 9
+  digits, 10 from run 1000 on (as the old code named them). Name the campaign folders after the facility
+  (`e320_...`, `eli_...`, `wlab_...`) to keep them apart; WTracker does not read the facility from the path.
 - **The run number comes from the file name**, from its end: `..._Run<N>.root`. With one file per shot (ELI beam):
   `..._Run<N>_<shot>.root`.
 - **ELI: synchronise the staves first.** `wtracker eli sync RAW... --outdir DIR` writes the synchronised copy of
@@ -85,7 +112,7 @@ WData/
 |---|---|---|
 | `wtracker e320 beam-quality JOB` | E320: the bad-trigger list from the beam-line PVs | `trigger_analyzer_new.py` |
 | `wtracker e320 bpms JOB` | E320: the BPM positions | `bpms_analyzer.py` |
-| `wtracker eli sync RAW... --outdir DIR` | ELI: synchronise the trigger counters of the two staves | `stave_trigger_sync.py` |
+| `wtracker eli sync RAW... --outdir DIR` | ELI-NP: synchronise the trigger counters of the two staves | `stave_trigger_sync.py` |
 | `wtracker noise JOB` | the noise scan (the noisy-pixel mask) | `noise_analyzer.py` |
 | `wtracker reco JOB` | pixels, clusters, seeds, track fits | `multiproc_analyzer.py` |
 | `wtracker summary JOB` | a quick look at the reconstruction histograms | `postproc_analyzer.py` |
@@ -93,7 +120,7 @@ WData/
 | `wtracker runs add JOB --new` | add the new raw files to the job and its catalog (also in `wtracker web`) | (editing configs by hand) |
 | `wtracker combine JOB` | several runs together, with the `[CUTS]` applied again (narrower with `--set`), and their plots | `alignment_fitter_multirun.py -pltonly 1` |
 | `wtracker align chips JOB` | the per-chip alignment fit, any number of runs | `alignment_fitter_multirun.py` |
-| `wtracker align staves JOB` | the stave-to-stave alignment (ELI) | `stave_alignment_fitter.py` |
+| `wtracker align staves JOB` | the stave-to-stave alignment (two staves: ELI-NP) | `stave_alignment_fitter.py` |
 | `wtracker align adopt LAYER JOB --as NEW` | install a fitted alignment as a new job (`--in-place`: the job's next iteration) | (editing configs by hand) |
 | `wtracker align rollback JOB --to N` | set a job back to an earlier alignment iteration, deleting what the later ones made | - |
 | `wtracker mc GEN.json --job JOB` | the fast MC | `mc_generator.py` |
@@ -114,6 +141,7 @@ and you choose the runs on the command line:
 
 ```
 config/
+  facilities.toml  the facilities and what the code does differently for each (beam line, page layout, ...)
   setups/      geometry of one campaign: chips, staves, offsets, material        (rarely changes)
   profiles/    reconstruction choices: seeding, fit, cuts, plots                  (shared by a campaign's jobs)
   alignment/   alignment constants: per chip, stave moves, global corrections    (one file per alignment)

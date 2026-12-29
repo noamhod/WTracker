@@ -469,7 +469,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--name", required=True, help="the job name (and the default name of every file)")
     s.add_argument("--setup"); s.add_argument("--profile"); s.add_argument("--alignment"); s.add_argument("--catalog")
     s.add_argument("--runs", help="the job's default runs, e.g. 53-55,60 (default: every run in the catalog)")
-    s.add_argument("--facility", choices=("E320", "ELI"), help="default: from the input-file names, as the old code did")
+    s.add_argument("--facility", choices=("E320", "ELI-NP"), help="default: from the input-file names, as the old code did")
     s.add_argument("--config-root", default="config")
     s.add_argument("--overwrite", action="store_true", help="replace existing files with different content")
     s.set_defaults(func=cmd_import_legacy)

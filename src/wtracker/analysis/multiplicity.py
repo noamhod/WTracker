@@ -218,7 +218,7 @@ def draw_page(pdfname, cfg, pads, header, lines, beam_states):
 
 
 def beam_states(cfg):
-    return bool(cfg["isE320"] and cfg["runtype"] == "beam")
+    return bool(cfg["beam_line"] and cfg["runtype"] == "beam")
 
 
 def draw_analysis_page(pdfname, cfg, histos, runnum, bdt=False):

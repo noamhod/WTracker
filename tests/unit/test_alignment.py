@@ -166,7 +166,7 @@ def test_adopt_writes_a_new_layer_and_job(tmp_path):
 def test_run_inputs_are_found_in_the_jobs_of_inputs_from(tmp_path):
     from wtracker.io.paths import RunPaths
     raw = tmp_path / "data" / "tree_Run943.root"
-    p = RunPaths(tmp_path / "out", "iter3", 943, raw, "E320", "_h", inputs_from=["iter2", "base"])
+    p = RunPaths(tmp_path / "out", "iter3", 943, raw, (7, 7), "_h", inputs_from=["iter2", "base"])
     assert p.find_input(p.bad_triggers, "beam_quality/tree_Run943_BadTriggers.pkl") is None
     base = tmp_path / "out" / "base" / p.folder / "beam_quality" / "tree_Run943_BadTriggers.pkl"
     base.parent.mkdir(parents=True)
@@ -359,7 +359,7 @@ def test_fits_of_an_iteration_go_to_its_folder_and_refuse_stale_outputs(tmp_path
     assert iter_dir(tmp_path, SimpleNamespace(alignment_iteration=0)) == tmp_path
     assert iter_dir(tmp_path, SimpleNamespace(alignment_iteration=3)) == tmp_path / "iter3"
     assert iter_dir(tmp_path, None) == tmp_path
-    p = RunPaths(tmp_path / "out", "job", 943, tmp_path / "tree_Run943.root", "E320", "_h")
+    p = RunPaths(tmp_path / "out", "job", 943, tmp_path / "tree_Run943.root", (7, 7), "_h")
     mis = {"ALPIDE_0": {"dx": 0.0, "dy": 0.0, "theta": 0.0}, "ALPIDE_1": {"dx": 0.0012, "dy": -0.002, "theta": 3e-4}}
     cfg = SimpleNamespace(map={"misalignment": mis, "global_corr_dx": 0.0})
     assert stale_alignment(cfg, p) == []                     # no record (the old code's outputs): nothing to say

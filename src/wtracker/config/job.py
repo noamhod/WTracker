@@ -228,7 +228,9 @@ def resolve(layers: list, run_entry: RunEntry | None = None, job_overrides: dict
     if missing:
         raise ConfigError(f"missing required keys: {', '.join(missing)}")
     warnings: list = []
-    cmap = build_map(values, warn=warnings.append)
+    from .facilities import config_dir_of, find
+    fac = find(values["facility"], config_dir_of(job.path) if job is not None and job.path else None)
+    cmap = build_map(values, warn=warnings.append, fac=fac)
     if cmap["cut_bdt"] and job is not None:
         _check_bdt_job(cmap["cut_bdt_model"], job)
     if not quiet:

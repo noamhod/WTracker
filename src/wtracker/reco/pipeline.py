@@ -259,14 +259,14 @@ class Reconstruction:
         if self._display is None:
             from ..display.event import EventDisplay  # plotly only when drawing
             self._display = EventDisplay(cfg, self.geo)
-        # the window and the beampipe: E320 beam only (the user, 25 Dec 2026: not for cosmics)
-        showwin = cfg["isE320"] and cfg["runtype"] != "cosmics" and self.geo.has_window
-        showpip = cfg["isE320"] and cfg["runtype"] != "cosmics" and self.geo.has_pipe
+        # the window and the beampipe: beam runs of a beam-line facility only (the user, 25 Dec 2026: not for cosmics)
+        showwin = cfg["beam_line"] and cfg["runtype"] != "cosmics" and self.geo.has_window
+        showpip = cfg["beam_line"] and cfg["runtype"] != "cosmics" and self.geo.has_pipe
         if hdr.epics_shutter != 0:
             shot_type = "EVEN PULSEID" if hdr.epics_parity == 0 else "ODD PULSEID"
         else:
             shot_type = "SHUTTERED"
-        if cfg["isELI"]:
+        if not cfg["beam_line"]:   # no EPICS pulse id (ELI-NP, WLAB): the raw file's name
             shot_type = Path(cfg["inputfile"]).name.replace(".root", "").replace("tree_", "")
             tracks = resolve_shared_clusters(tracks, cfg)
         fname = str(self.display_page(hdr.trigger))

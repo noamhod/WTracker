@@ -25,7 +25,8 @@ from ..geometry import Geometry
 from ..io import eventstore
 from ..io.paths import RunPaths, find_raw_file, write_analysis_record
 from ..io.rootenv import import_root
-from ..io.runs import facility_of, run_from_file
+from ..io.runs import run_from_file
+from .. import plotting
 from ..reco.selections import Selections
 from .booking import book_histos, book_shapes
 from .counters import TriggerCounters
@@ -55,7 +56,9 @@ class EventAnalysis(EventLoop):
         self.sel = Selections(cfg, self.geo)
         self.fitter = TrackFitter(cfg, self.geo)
         self.iswavehst, self.weudaqout, self.dotoyhsit = waves, eudaq, toys
-        self.isE320, self.isELI = cfg["isE320"], cfg["isELI"]
+        # the facility's properties the pages need (config/facilities.toml)
+        self.beam_line, self.wall_page = cfg["beam_line"], cfg["wall_page"]
+        self.pads_by_number = cfg["chip_pads"] == "number"
         self.B = cfg["fDipoleTesla"] if "fDipoleTesla" in cfg else 0.          # no dipole ([DIPOLE] left out): 0, as the old
         self.LB = cfg["zDipoleLenghMeters"] if "zDipoleLenghMeters" in cfg else 0.   # ELI configs had it
         self.hasdipole = cfg["runtype"] != "cosmics" and self.LB > 0  # ELI beam data is runtype=beam with LB=0
@@ -163,27 +166,11 @@ class EventAnalysis(EventLoop):
 
     # -------------------------------------------------------------------------------------------- canvases
     def det_canvas(self, name, nx, ny, w, h):
-        """Per-chip canvases: E320 keeps the nx x ny grid in config order; ELI is always 5x2 with the pad fixed by
-        the chip number (ALPIDE_n -> pad n+1), so a run with disabled chips leaves their pads empty (and labelled)."""
-        if self.isELI:
-            nx, ny, w, h = 5, 2, 2500, 1000
-        cnv = ROOT.TCanvas(name, "", w, h)
-        cnv.Divide(nx, ny)
-        if self.isELI:
-            for ichip in range(10):
-                if f"ALPIDE_{ichip}" in self.cfg["detectors"]:
-                    continue
-                cnv.cd(ichip + 1)
-                t = ROOT.TLatex()
-                t.SetNDC()
-                t.SetTextAlign(22)
-                t.SetTextSize(0.07)
-                t.SetTextColor(ROOT.kGray + 1)
-                t.DrawLatex(0.5, 0.5, f"ALPIDE_{ichip} not in config")
-        return cnv
+        """Per-chip canvases: see plotting.det_canvas (the facility's chip_pads)."""
+        return plotting.det_canvas(self.cfg, name, nx, ny, w, h)
 
     def det_pad(self, idet, det):
-        return int(det.split("_")[-1]) + 1 if self.isELI else idet + 1
+        return plotting.det_pad(self.cfg, idet, det)
 
     # -------------------------------------------------------------------------------------------- outputs
     @property
@@ -287,7 +274,7 @@ def analyze(cfg, output_root, waves=False, eudaq=False, toys=False, log=print) -
     from ..plotting import set_style
     set_style()  # after .counters was imported: its plot restores ROOT's default margins, as the old code did
     raw = find_raw_file(cfg["inputfile"], cfg["is_file_per_shot"])
-    paths = RunPaths(output_root, cfg.job.name, cfg.run, raw, facility_of(cfg["inputfile"]), cfg["hfilesufx"],
+    paths = RunPaths(output_root, cfg.job.name, cfg.run, raw, cfg["run_digits"], cfg["hfilesufx"],
                      cfg.job.inputs_from)
     files = event_files(paths)
     if eudaq and not cfg["saveprimitive_pixels"]:

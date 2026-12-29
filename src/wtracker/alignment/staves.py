@@ -44,7 +44,6 @@ from ..geometry import Geometry
 from ..io import eventstore
 from ..io.paths import RunPaths, cuts_vs_analysis, find_raw_file, iter_dir, stale_alignment
 from ..io.rootenv import import_root
-from ..io.runs import facility_of
 from ..plotting import set_style
 from ..reco.selections import Selections
 from ..analysis.combine import butterfly_cut, pass_alignment_selections
@@ -230,7 +229,7 @@ class StaveAlignment:
         cross, single = [], []
         for run, rcfg in self.cfgs.items():
             raw = find_raw_file(rcfg["inputfile"], rcfg["is_file_per_shot"])
-            paths = RunPaths(self.output_root, rcfg.job.name, run, raw, facility_of(rcfg["inputfile"]), rcfg["hfilesufx"])
+            paths = RunPaths(self.output_root, rcfg.job.name, run, raw, rcfg["run_digits"], rcfg["hfilesufx"])
             path = paths.dir / f"{paths.stem}_alltrks.pkl"
             if not path.exists():
                 self.log(f"WARNING: {path} does not exist, skipping run {run}")

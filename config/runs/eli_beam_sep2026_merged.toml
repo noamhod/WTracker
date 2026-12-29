@@ -3,7 +3,7 @@
 
 [catalog]
 name = "eli_beam_sep2026_merged"
-facility = "ELI"
+facility = "ELI-NP"
 source = "conf/config_beam_data_ELI-NP_Sep17_2026_merged.txt"
 
 [runs.1270]

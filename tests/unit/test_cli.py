@@ -4,9 +4,9 @@ from wtracker.cli import main
 
 
 def test_show_keys(cosmics_job, capsys):
-    assert main(["config", "show", str(cosmics_job), "--run", "53", "--key", "fit_theta2_pMeV", "--key", "isELI"]) == 0
+    assert main(["config", "show", str(cosmics_job), "--run", "53", "--key", "fit_theta2_pMeV", "--key", "facility"]) == 0
     out = json.loads(capsys.readouterr().out)
-    assert out == {"fit_theta2_pMeV": 2200.0, "isELI": True}
+    assert out == {"fit_theta2_pMeV": 2200.0, "facility": "ELI-NP"}
 
 
 def test_show_dotted_and_unknown_keys(cosmics_job, capsys):

@@ -6,7 +6,7 @@ For every config file of the old code (conf/, dkstudy/conf/, the notes' analysis
     and live lines that the block redefines are commented, so the block wins);
   * "asis" cases: the file exactly as it is, against the run that is live in it;
   * the new code imports the ORIGINAL file into layers + catalog + job and loads that run;
-  * the two maps must be identical (the new map has only facility/isE320/isELI and the algn_* cuts on top; the
+  * the two maps must be identical (the new map has only the facility and its properties and the algn_* cuts on top; the
     alignment window chi2dofalgnrange is the analysis window cut_chi2dof since 24 Dec 2026),
     and a config the old code rejects must be rejected by the new code too.
 """

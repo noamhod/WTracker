@@ -9,7 +9,8 @@ from ..errors import WTrackerError
 
 
 def facility_of(inputfile: str) -> str | None:
-    """"E320" or "ELI" from the input-file path (E320 wins if both appear, as in the old code); None otherwise."""
+    """"E320" or "ELI" from the input-file path (E320 wins if both appear), as the old code guessed it. Only for what
+    the old code made (where it moved the raw files, its run folders); WTracker itself follows RUN.facility."""
     s = str(inputfile)
     if "E320" in s or "e320" in s:
         return "E320"
@@ -19,9 +20,9 @@ def facility_of(inputfile: str) -> str | None:
 
 
 def format_run_number(run: int, facility: str | None) -> str:
-    """The run folder name: run_ + the zero-padded run number, 7 digits for E320; for ELI 9 digits below run 1000
-    and 10 from 1000 on (as the old code made them, and as the folders on disk are named). "" for an unknown
-    facility."""
+    """The run folder name the old code made: run_ + the zero-padded run number, 7 digits for E320; for ELI 9 digits
+    below run 1000 and 10 from 1000 on. "" for an unknown facility. WTracker's own run folders follow run_digits of
+    config/facilities.toml (the same numbers for E320 and ELI-NP)."""
     if facility == "E320":
         if run < 0 or run >= 10000000:
             raise WTrackerError(f"run number {run} is not supported for E320")

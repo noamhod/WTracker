@@ -14,7 +14,7 @@
 [RUN]
 # Which experiment the setup belongs to. Replaces the old guess from the input-file name; it selects the global
 # offsets and the material default.
-facility = "ELI"
+facility = "E320"
 # The raw data is zero suppressed (an event with no hits is still valid).
 iszerosuppressed = false
 # The DetectorEvent dictionary version (a folder under DetectorEvent/) that can read this campaign's raw files.

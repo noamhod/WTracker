@@ -31,6 +31,7 @@ from ..alignment.adopt import (adopted_as, alignment_overrides, current_layer, f
                                in_place_problem, is_alignment_layer, iteration_problem, iterations, iterations_dir,
                                layer_iteration, next_iteration, rollback_plan, suggest_name)
 from ..config import allkeys, backup, runs_edit, runspec, toml_io
+from ..config.facilities import names as facility_names
 from ..config.job import Job, load, parse_set
 from ..config.legacy import _subtables
 from ..config.resolve import stave_centre
@@ -39,7 +40,6 @@ from ..config.values import from_toml, to_toml
 from ..errors import ConfigError, WTrackerError
 from ..io.paths import ANALYSIS_ONLY_CUTS, RunPaths, cuts_vs_analysis, stale_alignment
 from ..display.browser import pages as display_pages
-from ..io.runs import facility_of
 
 # the sections whose keys make the inputs a new job may take from its parent (inputs_from): the noise scan and the
 # bad-trigger list. A new job that changes them must make its own.
@@ -205,7 +205,8 @@ def job_view(job_path: Path, run: int | None, config_dir: Path, changes: dict | 
         run = job.default_run()
     base = load(job_path, run=run)
     out = {"job": job.name, "run": run, "runs": job.runs, "description": job.description, "error": None,
-           "warnings": base.warnings, "facility": base["facility"], "runtype": base["runtype"]}
+           "warnings": base.warnings, "facility": base["facility"], "beam_line": base["beam_line"],
+           "runtype": base["runtype"]}
     cfg = base
     if changes:
         try:
@@ -218,10 +219,10 @@ def job_view(job_path: Path, run: int | None, config_dir: Path, changes: dict | 
     groups = {}
     for section in dict.fromkeys(k.section for k in SCHEMA):
         groups.update(key_groups([k.name for k in SCHEMA if k.section == section]))
-    # the optional blocks a job does without (the user, 25 Dec 2026): cosmics and every facility but E320 have no
-    # [BEAMQUALITY] (a SLAC E320 beam selection), beam runs no [NOISE] (they skip the mask); listed anyway when set
+    # the optional blocks a job does without (the user, 25 Dec 2026): cosmics and every facility without the beam line
+    # have no [BEAMQUALITY] (a SLAC E320 beam selection), beam runs no [NOISE] (they skip the mask); listed anyway when set
     hide = set()
-    if (cfg["runtype"] == "cosmics" or cfg["facility"] != "E320") and BEAMQUALITY_KEYS[0] not in cfg.map:
+    if (cfg["runtype"] == "cosmics" or not cfg["beam_line"]) and BEAMQUALITY_KEYS[0] not in cfg.map:
         hide.add("BEAMQUALITY")
     if cfg["runtype"] == "beam" and NOISE_KEYS[0] not in cfg.map:
         hide.add("NOISE")
@@ -237,7 +238,8 @@ def job_view(job_path: Path, run: int | None, config_dir: Path, changes: dict | 
         if bdef:   # a stave key: some or all staves take the default
             sb = f"default ({bdef})" if sb == "default" else f"{sb}; the other staves: {bdef}"
         item = {"path": key.path, "section": key.section, "name": key.name, "type": key.type,
-                "layer": key.layer, "doc": key.doc, "choices": list(key.choices),
+                "layer": key.layer, "doc": key.doc,
+                "choices": facility_names(config_dir) if key.name == "facility" else list(key.choices),
                 "value": None if v is None else toml_io.value(to_toml(key, v)),
                 "before": None if before is None else toml_io.value(to_toml(key, before)),
                 "source": "edited" if src == "--set" else _short(src, config_dir),
@@ -545,7 +547,7 @@ def step_cuts_check(job_path: Path, runs: list[int], output_root: Path, items) -
     for run in runs:
         cfg = load(job_path, run=run, set_items=list(items))
         raw = Path(cfg["inputfile"])
-        paths = RunPaths(output_root, job.name, run, raw, facility_of(cfg["inputfile"]), cfg["hfilesufx"])
+        paths = RunPaths(output_root, job.name, run, raw, cfg["run_digits"], cfg["hfilesufx"])
         loose, record = cuts_vs_analysis(cfg, paths)
         if loose:
             found["loosened" if record == "analysis" else "unrecorded"].setdefault("; ".join(loose), []).append(run)
@@ -577,7 +579,7 @@ def input_status(job_path: Path, runs: list[int], output_root: Path, sets=()) ->
     for run in runs:
         cfg = load(job_path, run=run, set_items=list(sets))
         raw = Path(cfg["inputfile"])
-        paths = RunPaths(output_root, job.name, run, raw, facility_of(cfg["inputfile"]), cfg["hfilesufx"],
+        paths = RunPaths(output_root, job.name, run, raw, cfg["run_digits"], cfg["hfilesufx"],
                          job.inputs_from)
         rec, trk = paths.config_used.with_suffix(".json"), paths.dir / f"{paths.stem}_alltrks.pkl"
         out["runs"][run] = {"reco": rec.stat().st_mtime if rec.exists() else None,
@@ -985,7 +987,7 @@ def commands(job_view_: dict, runs: str | None = None, run_list: list | None = N
     # reads one for cosmics), the noise scan for cosmics and wherever the noise mask is applied (not in beam runs,
     # which skip the mask)
     masking = next((k["value"] == "false" for k in job_view_.get("keys", []) if k["path"] == "RUN.skipmasking"), False)
-    if job_view_["facility"] == "E320" and job_view_["runtype"] == "beam":
+    if job_view_["beam_line"] and job_view_["runtype"] == "beam":
         out.append({"step": "beam quality", "cmd": f"wtracker e320 beam-quality {j} {sel}",
                     "note": "the bad-trigger list of each run (once per run; jobs with inputs_from reuse it)"})
     if job_view_["runtype"] == "cosmics" or masking:
@@ -1001,7 +1003,7 @@ def commands(job_view_: dict, runs: str | None = None, run_list: list | None = N
                      "their plots (residuals, pulls, chi2/dof, occupancies); no fit -> combine/"
                      + (f"iter{adopt['iteration']}/" if adopt and adopt["iteration"] else "") + "combined/ in the job's output"},
             _chips_step(job_view_, j, sel, ref or [], adopt)]
-    if job_view_["facility"] == "ELI":
+    if len(job_view_["staves"]) >= 2:   # the stave-to-stave alignment needs two staves (ELI-NP)
         out.append({"step": "stave alignment", "cmd": f"wtracker align staves {j} {sel}",
                     "note": "the rigid move of stave 1 (cross-stave tracks)"})
     if adopt is not None:

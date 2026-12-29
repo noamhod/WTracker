@@ -14,7 +14,7 @@ ROOT = import_root()
 
 
 def draw_pages(a):
-    cfg, histos, isELI = a.cfg, a.histos, a.isELI
+    cfg, histos, beam_line = a.cfg, a.histos, a.beam_line
     dipole, flange, window = a.shapes
     fpdfnameout = str(a.pdf_path)
     ### x-y in chips
@@ -29,7 +29,7 @@ def draw_pages(a):
     del cnv
 
     ### x-y dipole etc: E320 beamline elements. ELI has no dipole, so it gets the wall plane instead
-    if(not isELI and dipole is not None):
+    if(beam_line and dipole is not None):
         cnv = ROOT.TCanvas("cnv","",1500,500)
         cnv.Divide(3,1)
         cnv.cd(1)

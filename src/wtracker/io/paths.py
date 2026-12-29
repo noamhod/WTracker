@@ -22,6 +22,7 @@ import json
 from pathlib import Path
 
 from ..errors import WTrackerError
+from ..config.facilities import run_folder
 from .runs import facility_of, format_run_number, run_from_file
 
 
@@ -44,11 +45,12 @@ def find_raw_file(inputfile, file_per_shot=False) -> Path:
 
 
 class RunPaths:
-    def __init__(self, output_root, job_name: str, run: int, raw: Path, facility: str | None, hfilesufx: str,
-                 inputs_from=()):
+    def __init__(self, output_root, job_name: str, run: int, raw: Path, digits, hfilesufx: str, inputs_from=()):
+        """digits: the facility's run_digits (cfg["run_digits"]): run_<N> padded to (below run 1000, from 1000 on)
+        digits; None: run_<N> unpadded."""
         self.raw = Path(raw)
         self.stem = self.raw.name.removesuffix(".root")
-        self.folder = format_run_number(run, facility) or f"run_{run}"
+        self.folder = run_folder(run, digits) if digits else f"run_{run}"
         self.dir = Path(output_root) / job_name / self.folder
         self.hfilesufx = hfilesufx
         # the run folders of other jobs (the [job] entry inputs_from) where the noise scan and the bad-trigger list are

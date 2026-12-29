@@ -40,6 +40,7 @@
   .tabbar { display:flex; gap:4px; margin-bottom:8px; position:sticky; top:0; z-index:2; background:var(--bg); padding:2px 0 6px; }
   .tabbar button.on { background:var(--accent); border-color:var(--accent); color:#fff; }
   header .layout { margin-left:auto; font-size:12.5px; }
+  header button#exit { color:var(--err); }
   @media (max-width: 1000px) { #view.lay-cols, #view.lay-fixed, #view.lay-tabs { display:block; } #view .divider { display:none; }
      #view .col-side { position:static; max-height:none; } }
   .card { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:10px 14px; margin-bottom:12px; }
@@ -164,6 +165,7 @@
     <option value="fixed">two columns, the right one scrolls on its own</option>
     <option value="tabs">two columns, tabs on the right</option>
   </select></label>
+  <button id="exit" title="stop the editor (the wtracker web server), as Ctrl-C in its terminal does; the commands started here stop with it">Exit</button>
 </header>
 <section id="view"><p class="muted">Choose a job above.</p></section>
 <div id="savebar" hidden>
@@ -181,7 +183,7 @@
 </div>
 <script>
 const TOKEN = "__TOKEN__";
-const API_VERSION = 13;  // the server's API this page needs (server.API_VERSION)
+const API_VERSION = 14;  // the server's API this page needs (server.API_VERSION)
 // the sections closed until opened once (the browser remembers each section's state afterwards)
 const CLOSED_BY_DEFAULT = new Set(["CHIP", "LUT", "VTX", "CLUSTER", "WORLD", "DETECTOR",
                                    "GLOBALIGNMENT", "DIPOLE", "TRANSFORMATIONS"]);
@@ -1137,15 +1139,35 @@ q("job").onchange = e => { NOTE = null; openJob(e.target.value); };
 q("revert").onclick = () => { CHANGES = {}; GRID = {}; schedulePreview(); };
 q("savejob").onclick = () => save(false);
 q("savenew").onclick = () => save(true);
+let REPO = "";   // the WTracker folder the server runs from (for the "start it again" note after Exit)
 async function checkServer() {
   let v = 0;
-  try { v = (await call("GET", "/api/version")).api; } catch (e) {}
+  try { const r = await call("GET", "/api/version"); v = r.api; REPO = r.repo || ""; } catch (e) {}
   if (v < API_VERSION) {
     document.body.prepend(el("div", {class: "msg err", style: "margin:0;border-radius:0"},
       "The running server is older than this page (it was started before WTracker was updated): stop `wtracker web` " +
       "with Ctrl-C in its terminal, start it again and reload this page. Until then some panels (Runs, Earlier versions, the commands and their run buttons) cannot work."));
   }
 }
+// the Exit button: stops the server (and the commands started here, after asking), then says how to start it again
+q("exit").onclick = async () => {
+  if (Object.keys(CHANGES).length && !confirm("Discard the unsaved changes and stop the editor?")) return;
+  try {
+    let r = await call("POST", "/api/exit", {});
+    if (!r.stopped) {
+      const names = r.running.map(t => `#${t.id} ${t.job}: ${t.step}` + (t.run != null ? ` (run ${t.run})` : "")).join("\n");
+      if (!confirm(`These commands started here are still running and will be stopped:\n\n${names}\n\nStop them and the editor?`)) return;
+      r = await call("POST", "/api/exit", {force: true});
+    }
+  } catch (e) { alert("Could not stop the editor: " + e.message); return; }
+  clearTimeout(POLL); clearTimeout(timer); CHANGES = {};
+  q("savebar").hidden = true;
+  document.querySelectorAll("header button, header select").forEach(x => x.disabled = true);
+  q("view").replaceChildren(el("div", {class: "card"},
+    el("h2", {}, "The editor has stopped"),
+    el("p", {}, "The wtracker web server is no longer running, so this page cannot do anything: close the tab. To start it again:"),
+    el("pre", {class: "file"}, "cd " + (REPO || "WTracker") + "\n.venv/bin/wtracker web")));
+};
 checkServer().then(poll);
 loadJobs().then(() => { const last = localStorage.getItem("wt.job"); if (last && JOBS.some(j => j.name === last && !j.error)) openJob(last); });
 </script>

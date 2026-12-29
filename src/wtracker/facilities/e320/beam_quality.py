@@ -38,7 +38,7 @@ import numpy as np
 from ...errors import WTrackerError
 from ...io.paths import RunPaths, find_raw_file
 from ...io.raw import RawFile
-from ...io.runs import facility_of, human_timestamp_ns
+from ...io.runs import human_timestamp_ns
 
 # name in the outputs -> EPICS PV
 PVS = {
@@ -325,13 +325,13 @@ def beam_quality(cfg, output_root, first=0, last=None, pvs=True, fill_hits=False
     t0 = time.time()
     if cfg.job is None or cfg.run is None:
         raise WTrackerError("beam-quality needs a job and a run")
-    if not cfg["isE320"]:
+    if not cfg["beam_line"]:
         raise WTrackerError("beam-quality is an E320 tool (the EPICS PVs of FACET-II)")
     if "toro_direction" not in cfg:
         raise WTrackerError("beam-quality needs the [BEAMQUALITY] windows and directions, which the job leaves out "
                             "(in the profile, or [overrides.BEAMQUALITY] in the run catalog)")
     raw = find_raw_file(cfg["inputfile"], cfg["is_file_per_shot"])
-    paths = RunPaths(output_root, cfg.job.name, cfg.run, raw, facility_of(cfg["inputfile"]), cfg["hfilesufx"])
+    paths = RunPaths(output_root, cfg.job.name, cfg.run, raw, cfg["run_digits"], cfg["hfilesufx"])
     out = paths.bad_triggers
     if out.exists() and not force:
         raise WTrackerError(f"{out} exists: give --force to redo the beam-quality step")

@@ -94,7 +94,7 @@ def main():
     cfgs = {}
     for run in runs:
         cfg = load(CONFIG / "jobs" / job, run=run, inputfile=str(raws[run]), set_items=sets)
-        p = RunPaths(work / "new", cfg.job.name, run, raws[run], facility_of(cfg["inputfile"]), cfg["hfilesufx"])
+        p = RunPaths(work / "new", cfg.job.name, run, raws[run], cfg["run_digits"], cfg["hfilesufx"])
         p.dir.mkdir(parents=True)
         shutil.copy(raws[run].parent / format_run_number(run, facility_of(str(raws[run]))) / f"{stems[run]}_alltrks.pkl",
                     p.dir / f"{stems[run]}_alltrks.pkl")

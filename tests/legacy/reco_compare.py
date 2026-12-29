@@ -330,7 +330,7 @@ def main():
         cold = pickle.load(f)
     with open(res.paths.config_used, "rb") as f:
         cnew = pickle.load(f)
-    # the new map has the NEW_KEYS more (facility, isE320, isELI, ...), the removed keys less (runnums)
+    # the new map has the NEW_KEYS more (facility and its properties, ...), the removed keys less (runnums)
     cold = {k: v for k, v in cold.items() if k not in DROPPED_KEYS}
     if cnew["cuts"] != cold["cuts"]:   # cut-flow stages the job leaves out
         assert cnew["cuts"] == [c for c in cold["cuts"] if c in cnew["cuts"]], (cold["cuts"], cnew["cuts"])
