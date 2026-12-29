@@ -167,6 +167,14 @@ wtracker reco ${JOB}_step1 && wtracker analyze ${JOB}_step1 && wtracker combine 
 The new job reads the noise scans of `$JOB` (`inputs_from`), so step 1 is not repeated. For the two stave fits of
 step 1, adopt the first, then run the second on the new job.
 
+## WLAB (the Weizmann lab)
+
+```bash
+# 0. once per raw file: the lab DAQ format (planes, no stave) -> the DetectorEvent format (stave 0, chip_id = plane)
+wtracker wlab convert /path/to/lab/tree_Run2588.root --outdir /path/to/WData/input/data/<campaign>/runs
+#    then the job reads them with RUN.facility = "WLAB" and RUN.detevtlib = "20251209"
+```
+
 ## Simulation (fast MC)
 
 ```bash

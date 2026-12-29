@@ -10,6 +10,7 @@ What each step does, what it reads and what it writes. The commands are in
  raw EUDAQ file (per run, read in place)
    │
    ├─ ELI cosmics:  eli sync ──► synced raw file (the catalog then points at it)
+   ├─ WLAB:         wlab convert ──► the lab file in the DetectorEvent format (the catalog then points at it)
    ├─ E320 beam:    e320 beam-quality ──► beam_quality/<stem>_BadTriggers.pkl
    ├─ ELI cosmics:  noise ──► <stem>_noise.root
    │
@@ -36,6 +37,7 @@ combinations of runs in `<output_root>/<job>/combine/` and the alignment fits in
 | step | command | needed for | reads | writes |
 |---|---|---|---|---|
 | stave sync | `wtracker eli sync RAW... --outdir DIR` | ELI cosmics (two staves read out separately) | raw file | `DIR/<raw name>` with the trigger counters of stave 1 aligned to stave 0, and `<stem>_sync.txt` (the slips found) |
+| lab-file conversion | `wtracker wlab convert RAW... --outdir DIR` | WLAB (the lab DAQ writes planes, no stave) | lab file (`telescope_event`) | `DIR/<raw name>`: DetectorEvent (`--detevtlib`, default 20251209), stave 0, chip_id = plane_id, hits as (column, row), no EPICS frame, no `MyTreeMeta` |
 | beam quality | `wtracker e320 beam-quality JOB` | E320 beam runs (`RUN.checkbadtriggers`) | raw file (EPICS PVs: toroids, PMTs, radiation monitor, BPMs) and the `[BEAMQUALITY]` cuts | `beam_quality/<stem>_BadTriggers.pkl` (the triggers to drop), `_trigger_analysis.pdf/.root`, `_pvs_vs_hits_*.pdf` |
 | BPMs | `wtracker e320 bpms JOB` | optional | raw file, bad-trigger list | `beam_quality/<stem>_bpms_analysis.pdf/.root` |
 | noise scan | `wtracker noise JOB` | runs with the noise mask on (`RUN.skipmasking = false`: the ELI cosmics) | raw file | `<stem>_noise.root` (hits per pixel; the reconstruction masks the outliers) |

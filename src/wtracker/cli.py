@@ -23,6 +23,7 @@
     wtracker e320 bpms JOB [--run RUNS] [--first F] [--last L]
     wtracker bdt (features | train | test | validate | plot) SPEC [--force]
     wtracker eli sync RAW... --outdir DIR [--detevtlib V] [--refstave 0] [--window MS] [--minrun N] [--force]
+    wtracker wlab convert RAW... --outdir DIR [--run N] [--detevtlib V] [--force]
     wtracker displays serve (DIR | JOB [--run RUNS]) [--port P]
     wtracker displays index (DIR | JOB [--run RUNS])
     wtracker displays gif EVENT.html [--out F] [--frames N] [--ms MS] [--scale S] ...
@@ -374,6 +375,15 @@ def cmd_eli_sync(a) -> int:
     return 0
 
 
+def cmd_wlab_convert(a) -> int:
+    from .facilities.wlab.convert import convert_file
+    if a.run is not None and len(a.inputs) > 1:
+        raise WTrackerError("--run is for one file (the others take theirs from the file name)")
+    for f in a.inputs:
+        convert_file(f, a.outdir, run=a.run, detevtlib=a.detevtlib, force=a.force)
+    return 0
+
+
 def cmd_mc(a) -> int:
     from .config import load
     from .settings import Settings
@@ -675,6 +685,20 @@ def build_parser() -> argparse.ArgumentParser:
                                                           "measured frames to count as a slip (default 5)")
     s.add_argument("--force", action="store_true", help="overwrite existing output files")
     s.set_defaults(func=cmd_eli_sync)
+
+    pw = sub.add_parser("wlab", help="Weizmann-lab tools: convert the lab DAQ files")
+    sw = pw.add_subparsers(dest="cmd", required=True)
+    s = sw.add_parser("convert", help="rewrite the lab DAQ files (telescope_event: planes, no stave) in the DetectorEvent "
+                                      "format of the other facilities (one stave, no EPICS frame, no MyTreeMeta), "
+                                      "before `noise` and `reco`")
+    s.add_argument("inputs", nargs="+", metavar="RAW", help="lab run files (tree_Run<N>.root)")
+    s.add_argument("--outdir", required=True, help="the output folder (the file names are kept); not the input folder")
+    s.add_argument("--run", type=int, help="the run number (default: from the file name)")
+    s.add_argument("--detevtlib", default="20251209", help="the DetectorEvent version to write (default 20251209: "
+                                                           "the E320 2026 classes without the EPICS frame; 20260318: "
+                                                           "with an empty one)")
+    s.add_argument("--force", action="store_true", help="overwrite existing output files")
+    s.set_defaults(func=cmd_wlab_convert)
 
     pd = sub.add_parser("displays", help="tools for the event displays")
     sd = pd.add_subparsers(dest="cmd", required=True)

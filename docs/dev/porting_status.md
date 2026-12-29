@@ -815,4 +815,10 @@ resolution pitch/sqrt(12 extent) (about 6 um per chip). The user asked for the d
   Checked against the old code on raw data (the 45 slow tests): all pass. tests/legacy/test_bdt_vs_old.py
   test_configs_equal_the_study had failed since 24 Dec (the per-run cut_strip_* moved into the catalogs, with
   cut_strip off); it now ignores the strip's centre and width while the strip is off in both.
+- 29 Dec: `wtracker wlab convert RAW... --outdir DIR` (facilities/wlab/convert.py): the lab DAQ files (MyTree/event of
+  class telescope_event: planes with (row, column) hits, no stave, no EPICS, no MyTreeMeta) -> detector_event of
+  DetectorEvent 20251209 (the 20260318 classes without the EPICS frame, plus two chip temperatures written as 0; --detevtlib 20260318 gives an empty EPICS frame instead): one stave (0), chip_id = plane_id, hits as
+  (column, row), flags copied (the others false), trg_n/timestamps copied, run_number from the file name; unsplit
+  branch, compression 101, as the ELI-NP files. Read and write in separate spawned processes (the two chip_event
+  classes cannot share one). Run2588 (3377 events, 22938 hits): identical event by event. tests/unit/test_wlab_convert.py.
 

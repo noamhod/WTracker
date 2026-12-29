@@ -97,6 +97,10 @@ WData/
 - **ELI: synchronise the staves first.** `wtracker eli sync RAW... --outdir DIR` writes the synchronised copy of
   each raw file and its `_sync.txt` summary into `DIR`. Make `DIR` a campaign folder below `data/`, and point the
   catalog there; the original files are not changed.
+- **WLAB: convert the lab files first.** The lab DAQ writes planes without a stave (`telescope_event`);
+  `wtracker wlab convert RAW... --outdir DIR` writes them in the DetectorEvent format (one stave, stave 0, chip_id =
+  the plane number, no EPICS frame, no `MyTreeMeta`) into `DIR`, read with `RUN.detevtlib = "20251209"`. As for ELI,
+  make `DIR` a campaign folder below `data/` and point the catalog there.
 - **New runs:** copy the raw files into the campaign's folder, then `wtracker runs add JOB --new` (or the Runs panel
   of `wtracker web`) adds them to the job and its catalog.
 - **A job writes only below `<output_root>/<job>/`.** It looks for the noise scan and the bad-trigger list in its
@@ -113,6 +117,7 @@ WData/
 | `wtracker e320 beam-quality JOB` | E320: the bad-trigger list from the beam-line PVs | `trigger_analyzer_new.py` |
 | `wtracker e320 bpms JOB` | E320: the BPM positions | `bpms_analyzer.py` |
 | `wtracker eli sync RAW... --outdir DIR` | ELI-NP: synchronise the trigger counters of the two staves | `stave_trigger_sync.py` |
+| `wtracker wlab convert RAW... --outdir DIR` | WLAB: rewrite the lab DAQ files in the DetectorEvent format | (new) |
 | `wtracker noise JOB` | the noise scan (the noisy-pixel mask) | `noise_analyzer.py` |
 | `wtracker reco JOB` | pixels, clusters, seeds, track fits | `multiproc_analyzer.py` |
 | `wtracker summary JOB` | a quick look at the reconstruction histograms | `postproc_analyzer.py` |

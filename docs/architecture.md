@@ -42,6 +42,7 @@ src/wtracker/
   facilities/
     e320/          beam quality (bad-trigger list), BPMs
     eli/           stave trigger synchronisation
+    wlab/          the lab DAQ files (telescope_event) -> DetectorEvent
   web/             the configuration editor (stdlib server, one HTML page); the logo and tab icon (logo.svg,
                    favicon.png, made by tools/make_logo.py; branding.py puts them into every page)
 studies/           the studies done with the old code, as sources (ported when next used)
