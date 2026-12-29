@@ -205,8 +205,17 @@ def check_masked_noise(path, cfg):
     tf.Close()
 
 
-def compare_histograms(fold, fnew, skip_new=()):
-    """skip_new: name suffixes of histograms only the new code writes (checked apart)."""
+def hough_names(cfg):
+    """The Hough plots (analysis.hough_plots), whose ranges follow the detector and the seeding binning since
+    29 Dec 2026 (the user): fixed in the old code."""
+    return {"hWaves_zx", "hWaves_zy", "hWaves_zx_intersections", "hWaves_zy_intersections"} | \
+           {f"h_tunnel_width_{k}_{d}" for d in cfg["detectors"] for k in "xy"}
+
+
+def compare_histograms(fold, fnew, skip_new=(), rebinned=(), rebinned_filled=True):
+    """skip_new: name suffixes of histograms only the new code writes (checked apart). rebinned: names whose binning
+    changed on purpose: the same number of fills and the same total content (under- and overflow included) when the
+    old code filled them too (rebinned_filled), else only present."""
     to, tn = ROOT.TFile(str(fold)), ROOT.TFile(str(fnew))
     ho, hn = walk(to), walk(tn)
     hn = {k: v for k, v in hn.items() if not k.endswith(tuple(skip_new))} if skip_new else hn
@@ -215,6 +224,13 @@ def compare_histograms(fold, fnew, skip_new=()):
     for name in ho:
         a, b = ho[name], hn[name]
         assert a.ClassName() == b.ClassName(), f"{name}: {a.ClassName()} vs {b.ClassName()}"
+        if name in rebinned:
+            if rebinned_filled:
+                assert a.GetEntries() == b.GetEntries(), f"{name}: entries {a.GetEntries()} vs {b.GetEntries()}"
+                ta, tb = _buf(a.GetArray(), a.GetNcells()).sum(), _buf(b.GetArray(), b.GetNcells()).sum()
+                assert ta == tb, f"{name}: total content {ta} vs {tb}"
+                nfilled += a.GetEntries() > 0
+            continue
         if name.endswith("h_cutflow") and list(_labels(a)) != list(_labels(b)):
             nfilled += compare_cutflow(a, b)
             continue
@@ -362,9 +378,13 @@ def compare_analysis(conf, env, work, rundir, stem, cfg, extras):
     res = analyze(cfg, work / "new", waves="waves" in extras, eudaq="eudaq" in extras,
                   log=lambda *a, **k: print(*a, file=quiet, **k))
     quiet.close()
-    nh, nfilled = compare_histograms(rundir / f"{stem}_allplots.root", res.paths.dir / f"{stem}_allplots.root")
+    # the Hough plots: new ranges (29 Dec 2026); the old code filled them (and the tunnel widths) only with -wave 1
+    nh, nfilled = compare_histograms(rundir / f"{stem}_allplots.root", res.paths.dir / f"{stem}_allplots.root",
+                                     rebinned=hough_names(cfg), rebinned_filled="waves" in extras)
     old_t = list(eventstore.read_file(rundir / f"{stem}_alltrks.pkl"))
     new_t = list(eventstore.read_file(res.paths.dir / f"{stem}_alltrks.pkl"))
+    for rec in new_t:   # the event's Hough axes, for the tunnel widths of combine (29 Dec 2026)
+        assert set(rec.pop("hough_space")) >= {"zx_xbins", "zx_ymax", "zy_xbins", "zy_ymax"}
     if not cfg["saveprimitive_pixels"]:  # the track objects in the records lose their pixel lists like the events
         for rec in old_t:
             for c in rec["track"].trkcls.values():

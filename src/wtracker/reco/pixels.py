@@ -127,6 +127,8 @@ def trim_noise(contents, p_trim, zero_suppression=False, log=print):
     npixels = len(arr)
     n_trim = int(p_trim * npixels)
     log(f"(fired npixels={npixels}) * (pTrim={p_trim}) --> nTrim={n_trim}")
+    if npixels == 0:   # a chip with no hit (zero suppression): nothing to mask (was a NaN threshold and a crash)
+        return 0.0, 0.0
     avg = np.average(arr[:-n_trim]) if (npixels and n_trim > 0) else np.average(arr)
     std = np.std(arr[:-n_trim]) if (npixels and n_trim > 0) else np.std(arr)
     if std == 0:

@@ -2,6 +2,7 @@
 """The histograms and outline shapes of the chip alignment (port of the booking part of
 scripts/alignment_fitter_multirun.py; names, binnings and booking order unchanged)."""
 from ..analysis.helpers import TRKTYPES, zELIwall
+from ..analysis import hough_plots
 from ..io.rootenv import import_root
 
 ROOT = import_root()
@@ -173,6 +174,9 @@ def book_histos(cfg, iscross):
         window.SetNextPoint(xMinW,yMinW)
         window.SetLineColor(ROOT.kBlue)
         window.SetLineWidth(1)
+    ### the Hough plots of the analysis (waves, intersections, tunnel widths), for the tracks of the combination
+    ### (the user, 29 Dec 2026); last in the file and on the last two pages
+    histos.update(hough_plots.book(cfg))
     return histos, (dipole, flange, window), dict(NscanBins=NscanBins, absRes=absRes, nResBins=nResBins,
                                                   nResBins2D=nResBins2D, dxcore=dxcore, dxmid=dxmid, dxzoom=dxzoom,
                                                   slopelim=slopelim, slzoom=slzoom)

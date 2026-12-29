@@ -7,6 +7,12 @@ h_noisescan_pix_occ_2D_<det>. The reconstruction (with RUN.skipmasking off) mask
 mean + nSigma x spread of these counts (the busiest pTrim fraction left out of the mean and spread), see
 reco.pixels.load_noise_mask. Events with a DAQ error flag are skipped (data only).
 
+The scan also counts the hits of every (stave, chip) in the file. A chip of the setup with no hit at all while the
+file has hits on (stave, chip) ids that the setup does not map is a wrong DETECTOR.det2stvchp (e.g. a setup copied
+from E320, whose chips are 8, 6, 4, 2, 0, for the lab files, whose chips are the planes 0-3): the scan stops and
+names both, and writes no file. A chip with no hit while every chip of the file is mapped is only reported (it may
+be off): nothing is masked on it.
+
 The same file also gets h_noisescan_pix_occ_1D_<det>_masked and _2D_<det>_masked: the same counts after the mask
 (the masked pixels emptied), i.e. what the reconstruction keeps (the user, 23 Dec 2026). `wtracker noise
 --add-masked` adds them to an existing scan without scanning again (e.g. after a change of [NOISE]).
@@ -55,6 +61,8 @@ def scan(cfg, raw: Path, out: Path, log=print) -> tuple[int, int]:
             h2[det] = ROOT.TH2D("h_noisescan_pix_occ_2D_" + det, ";Pixel;Hits", nx + 1, -0.5, nx + 0.5, ny + 1, -0.5, ny + 0.5)
         preproc = is_preprocessed(cfg["inputfile"])
         nproc = nskip = 0
+        found: dict = {}                           # (stave, chip) of the file -> hits
+        ndet = {det: 0 for det in cfg["detectors"]}
         for i in range(n_tree):
             # (as before: nmax2process + 1 events are used)
             if cfg["nmax2process"] > 0 and nproc > cfg["nmax2process"]:
@@ -66,17 +74,51 @@ def scan(cfg, raw: Path, out: Path, log=print) -> tuple[int, int]:
                     log(f"Skipping event {i} due to errors: {errs}")
                     nskip += 1
                     continue
+            for st in evt.event.st_ev_buffer:
+                for ch in st.ch_ev_buffer:
+                    k = (int(st.stave_id), int(ch.chip_id))
+                    found[k] = found.get(k, 0) + int(ch.hits.size())
             _, _, _, pixels = pixels_from_event(evt, geo, matrix, preprocessed=preproc, log=log)
             for det in cfg["detectors"]:
+                ndet[det] += len(pixels[det])
                 for pix in pixels[det]:
                     h1[det].AddBinContent(h2[det].FindBin(pix.x, pix.y), 1)
                     h2[det].Fill(pix.x, pix.y)
             if nproc % 10000 == 0 and nproc > 0:
                 log(f"event: {nproc}")
             nproc += 1
+        problem = chip_map_problem(cfg, found, ndet, nproc, raw.name)
+        if problem:
+            fout.Close()
+            out.unlink(missing_ok=True)
+            raise WTrackerError(problem)
+        for det in cfg["detectors"]:
+            if ndet[det] == 0:
+                log(f"Warning: no hit of {det} {_ids(cfg['det2stvchp'][det])} in the {nproc} events: nothing is masked "
+                    f"on it")
         fout.Write()
         fout.Close()
     return nproc, nskip
+
+
+def _ids(sc) -> str:
+    return f"(stave {sc[0]}, chip {sc[1]})"
+
+
+def chip_map_problem(cfg, found: dict, ndet: dict, nevents: int, name: str) -> str | None:
+    """The error message when chips of the setup have no hit while the file has hits on (stave, chip) ids the setup
+    does not map (found: {(stave, chip): hits} of the file; ndet: {det: hits}); None otherwise."""
+    empty = [d for d in cfg["detectors"] if ndet[d] == 0]
+    mapped = {tuple(cfg["det2stvchp"][d]) for d in cfg["detectors"]}
+    unmapped = {k: n for k, n in found.items() if n > 0 and k not in mapped}
+    if not empty or not unmapped:
+        return None
+    infile = ", ".join(f"{k}: {n}" for k, n in sorted(found.items()))
+    setup = ", ".join(f"{d} = {list(cfg['det2stvchp'][d])}" for d in cfg["detectors"])
+    nohit = ", ".join(f"{d} {_ids(cfg['det2stvchp'][d])}" for d in empty)
+    return (f"no hit of {nohit} in the {nevents} events of {name}, which has hits on (stave, chip) = {infile}; "
+            f"{', '.join(str(k) for k in sorted(unmapped))} are not in the setup. DETECTOR.det2stvchp must give the "
+            f"(stave, chip) ids of the file; the setup has {setup}. No noise file was written.")
 
 
 def noise_scan(cfg, output_root, force=False, log=print) -> NoiseResult:

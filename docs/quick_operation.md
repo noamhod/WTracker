@@ -83,7 +83,7 @@ wtracker e320 bpms $JOB --run 943                  # optional: the BPM positions
 # 2. reconstruction, quick look, analysis
 wtracker reco $JOB --run 943                       # add --nmax 500 for a quick test; -q: no line per event
 wtracker summary $JOB --run 943
-wtracker analyze $JOB --run 943                    # -> tree_Run943_allplots.pdf, tree_Run943_alltrks.pkl
+wtracker analyze $JOB --run 943                    # -> tree_Run943_allplots.pdf (the Hough pages last), tree_Run943_alltrks.pkl
 wtracker combine $JOB                              # all runs together -> combine/combined/combined_alltrks.pdf
 
 # 3. alignment: fit, adopt into the job (its next iteration), reconstruct again, repeat

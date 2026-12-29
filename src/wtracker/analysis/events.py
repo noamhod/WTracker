@@ -16,8 +16,8 @@ from ..objects import truth_match_degree
 from ..reco.histograms import fill_mctruth_production
 from ..reco.selections import keep_best_chi2_track_per_tunnel, resolve_shared_clusters
 from .kalman import fill as kalman_fill
-from .helpers import (axis_edges, axis_findbin, fill_pair, fill_track_type, get_edges_from_theta_rho_corners,
-                      get_pz_from_fit, mm2m, wave_thetas, zELIwall)
+from . import hough_plots
+from .helpers import fill_track_type, get_pz_from_fit, mm2m, zELIwall
 
 ROOT = import_root()
 
@@ -690,7 +690,9 @@ class EventLoop:
                 "epics_shutter":epics_shutter                        if(cfg["detevtlib"]!="20250223") else -1,
                 "epics_time_s":int(pkl_event.epics_time_s)           if(cfg["detevtlib"]!="20250223") else -1,
                 "epics_time_ns":int(pkl_event.epics_time_ns)         if(cfg["detevtlib"]!="20250223") else -1,
-                "epics_run_num":pkl_event.epics_run_num              if(cfg["detevtlib"]!="20250223") else -1
+                "epics_run_num":pkl_event.epics_run_num              if(cfg["detevtlib"]!="20250223") else -1,
+                ### the Hough axes of the event (its multiplicity class): combine draws the tunnel widths with them
+                "hough_space":pkl_event.hough_space
             }
             if(self.bdt is not None): trk_data["trk_bdt_score"] = bdt_score[id(trk)]
             pickle.dump(trk_data,fpkltrks,protocol=pickle.HIGHEST_PROTOCOL)
@@ -718,14 +720,9 @@ class EventLoop:
             self.display.plot_event_3d(pkl_event.meta.run,pkl_event.meta.start,pkl_event.meta.dur,pkl_event.trigger,fevtdisplayname,pkl_event.clusters,pkl_event.tracks,chi2threshold=cfg["cut_chi2dof_max"],showtrkcls=True,showallcls=allcls,showwindow=showwin,showpipe=showpip,ismultiproc=False,shot_type=shot_type,jsmode=cfg["plot_offline_evtdisp_directoryORinline"],nclusters=pkl_event.nclusters)
 
 
-        ### the Hough space (for the tunnel widths). the axes are uniform, so keep just
-        ### (nbins,min,max) per axis and do the binning arithmetically. these used to be two
-        ### TH2D made and freed for every event, which is 2MB each at 500 bins but 50MB at 2500.
-        hs = pkl_event.hough_space
-        ax_thetax = (hs["zx_xbins"],hs["zx_xmin"],hs["zx_xmax"])
-        ax_rhox   = (hs["zx_ybins"],hs["zx_ymin"],hs["zx_ymax"])
-        ax_thetay = (hs["zy_xbins"],hs["zy_xmin"],hs["zy_xmax"])
-        ax_rhoy   = (hs["zy_ybins"],hs["zy_ymin"],hs["zy_ymax"])
+        ### the Hough space of the event (pkl_event.hough_space: the axes of its multiplicity class) gives the tunnel
+        ### widths (hough_plots.fill_tunnel_widths, below): the axes are uniform, so the binning is arithmetic (these
+        ### used to be two TH2D made and freed for every event, 2MB each at 500 bins but 50MB at 2500)
 
         ### count selected tracks
         tracks_triggers_dict["all"]["trks"]              += len(selected_tracks)
@@ -844,42 +841,14 @@ class EventLoop:
                 histos[f"h_residual_zeroshrcls_xy_{det}"].Fill(dx,dy)
                 histos[f"h_residual_zeroshrcls_xy_mid_{det}"].Fill(dx,dy)
 
-                ### draw all waves
-                rChip = [track.trkcls[det].xTnoGmm,track.trkcls[det].yTnoGmm,track.trkcls[det].zTnoGmm]
+                ### the waves of the track's clusters (hough_plots)
+                if(iswavehst): hough_plots.fill_waves(histos,track,det)
 
-                if(iswavehst):
-                    thx = wave_thetas(histos["hWaves_zx"]); thy = wave_thetas(histos["hWaves_zy"])
-                    rhox = rChip[0]*np.sin(thx) + rChip[2]*np.cos(thx)
-                    rhoy = rChip[1]*np.sin(thy) + rChip[2]*np.cos(thy)
-                    ones = np.ones(len(thx))
-                    histos["hWaves_zx"].FillN(len(thx),thx,rhox,ones)
-                    histos["hWaves_zy"].FillN(len(thy),thy,rhoy,ones)
-
-            if(iswavehst):
-                ### draw only wave intersections, for all pairs of the chips the track
-                ### actually used. with two staves they are not ALPIDE_<pivot>..<pivot+4>.
-                trkdets = sorted(track.detectors, key=lambda d: track.trkcls[d].zTnoGmm)
-                for i in range(len(trkdets)):
-                    for j in range(i+1,len(trkdets)):
-                        fill_pair( trkdets[i], trkdets[j], track, histos["hWaves_zx_intersections"], histos["hWaves_zy_intersections"] )
-                ### find the tunnel widths
-                thetax = track.hough_coords[0]
-                rhox   = track.hough_coords[1]
-                thetay = track.hough_coords[2]
-                rhoy   = track.hough_coords[3]
-                ### theta is on the x axis and rho on the y axis of these histos
-                bthetax = axis_findbin( thetax, *ax_thetax )
-                brhox   = axis_findbin( rhox,   *ax_rhox   )
-                bthetay = axis_findbin( thetay, *ax_thetay )
-                brhoy   = axis_findbin( rhoy,   *ax_rhoy   )
-                arr_thetax = list(axis_edges(bthetax,*ax_thetax))
-                arr_rhox   = list(axis_edges(brhox,  *ax_rhox  ))
-                arr_thetay = list(axis_edges(bthetay,*ax_thetay))
-                arr_rhoy   = list(axis_edges(brhoy,  *ax_rhoy  ))
-                for det in cfg["detectors"]:
-                    xmin,xmax,ymin,ymax = get_edges_from_theta_rho_corners(cfg,det,arr_thetax,arr_rhox,arr_thetay,arr_rhoy)
-                    histos[f"h_tunnel_width_x_{det}"].Fill(xmax-xmin)
-                    histos[f"h_tunnel_width_y_{det}"].Fill(ymax-ymin)
+            ### the intersections of the waves (all pairs of the track's chips) and the tunnel widths. the tunnel
+            ### widths are cheap and always filled; the waves too unless `analyze --no-waves` (the old code filled
+            ### both only with -wave 1, which its dashboard and multirun scripts always gave)
+            if(iswavehst): hough_plots.fill_intersections(histos,track)
+            hough_plots.fill_tunnel_widths(histos,cfg,track,pkl_event.hough_space)
 
 
         ### at the end of the pkl_event, clean the Hough space histos

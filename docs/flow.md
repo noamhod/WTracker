@@ -72,7 +72,14 @@ before 25 Dec 2026 are read from what they draw, so without `plot_evtdisp_allcls
 the tracks (marked with *). `wtracker displays serve JOB` serves the same page for all the job's runs (`--run` for
 some), also to a phone on the local network; `wtracker displays index JOB` writes `index.html` into older folders. In
 `wtracker web`, the "open" button of the event displays row opens that page for the runs of the runs field in a new
-tab (the editor serves it itself, under `/displays/JOB/`).
+tab (the editor serves it itself, under `/displays/JOB/`). The steps that make PDFs have an open button there too.
+
+The last two pages of the analysis PDF (and of the combine and chip-alignment PDFs) are the Hough pages: the waves
+of the clusters on the selected tracks, rho = x sin(theta) + z cos(theta) in zx and zy, with their pairwise
+intersections and the mid-multiplicity seeding window, then the tunnel width of the seed at each chip. Their axes
+follow the detector: rho reaches a bit beyond the farthest chip from (x, z) = (0, 0), and the tunnel-width axis is
+1.3 x the widest tunnel of the job's coarsest seeding binning at that chip (with the facility's largest slope, at
+least 0.5 for cosmics). `wtracker analyze --no-waves` leaves the waves out.
 
 ## Where inputs are found
 

@@ -23,7 +23,7 @@ reads and writes: [docs/flow.md](docs/flow.md).
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install -e ".[dev]"
-cp local.example.toml local.toml      # then edit the data and output paths
+cp local.example.toml local.toml      # then edit the data and output paths (the /path/to/ examples are refused)
 ```
 
 ROOT (PyROOT) is needed to read raw data and write histograms: see [docs/install.md](docs/install.md).

@@ -5,6 +5,7 @@ so it is kept as it was."""
 
 
 from ..io.rootenv import import_root
+from . import hough_plots
 from .helpers import draw_truth_overlay, fit1, get_error_graph, get_toy, h1h2max, th2_lsq_slope
 from .multiplicity import draw_analysis_page as draw_multiplicity_page
 
@@ -1799,98 +1800,8 @@ def draw_pages(a):
 
 
 
-    thetamin_x = cfg["seed_thetax_range_mid"][0]
-    thetamax_x = cfg["seed_thetax_range_mid"][1]
-    thetamin_y = cfg["seed_thetay_range_mid"][0]
-    thetamax_y = cfg["seed_thetay_range_mid"][1]
-    rhomin_x = cfg["seed_rhox_range_mid"][0]
-    rhomax_x = cfg["seed_rhox_range_mid"][1]
-    rhomin_y = cfg["seed_rhoy_range_mid"][0]
-    rhomax_y = cfg["seed_rhoy_range_mid"][1]
-
-    trxwin = ROOT.TPolyLine()
-    trxwin.SetNextPoint(thetamin_x,rhomin_x)
-    trxwin.SetNextPoint(thetamin_x,rhomax_x)
-    trxwin.SetNextPoint(thetamax_x,rhomax_x)
-    trxwin.SetNextPoint(thetamax_x,rhomin_x)
-    trxwin.SetNextPoint(thetamin_x,rhomin_x)
-    trxwin.SetLineColor(ROOT.kBlue)
-    trxwin.SetLineWidth(1)
-
-    trywin = ROOT.TPolyLine()
-    trywin.SetNextPoint(thetamin_y,rhomin_y)
-    trywin.SetNextPoint(thetamin_y,rhomax_y)
-    trywin.SetNextPoint(thetamax_y,rhomax_y)
-    trywin.SetNextPoint(thetamax_y,rhomin_y)
-    trywin.SetNextPoint(thetamin_y,rhomin_y)
-    trywin.SetLineColor(ROOT.kBlue)
-    trywin.SetLineWidth(1)
-
-    cnv = ROOT.TCanvas("cnv_dipole_window","",1000,1000)
-    cnv.Divide(2,2)
-    cnv.cd(1)
-    ROOT.gPad.SetLogz()
-    ROOT.gPad.SetTicks(1,1)
-    histos["hWaves_zx"].Draw("colz")
-    trxwin.Draw()
-    ROOT.gPad.RedrawAxis()
-    cnv.cd(2)
-    ROOT.gPad.SetLogz()
-    ROOT.gPad.SetTicks(1,1)
-    histos["hWaves_zy"].Draw("colz")
-    trywin.Draw()
-    ROOT.gPad.RedrawAxis()
-    cnv.cd(3)
-    ROOT.gPad.SetLogz()
-    ROOT.gPad.SetTicks(1,1)
-    histos["hWaves_zx_intersections"].Draw("colz")
-    trxwin.Draw()
-    ROOT.gPad.RedrawAxis()
-    cnv.cd(4)
-    ROOT.gPad.SetLogz()
-    ROOT.gPad.SetTicks(1,1)
-    histos["hWaves_zy_intersections"].Draw("colz")
-    trywin.Draw()
-    ROOT.gPad.RedrawAxis()
-    cnv.Update()
-    cnv.SaveAs(f"{foupdfname}")
-    del cnv
-    print("---------------38")
-
-
-
-
-    leg = ROOT.TLegend(0.2,0.7,0.55,0.8)
-    leg.SetFillStyle(4000) # will be transparent
-    leg.SetFillColor(0)
-    leg.SetTextFont(42)
-    leg.SetTextSize(0.037)
-    leg.SetBorderSize(0)
-    cnv = det_canvas("cnv_dipole_window",3,2,1500,1000)
-    for idet,det in enumerate(cfg["detectors"]):
-        cnv.cd(det_pad(idet,det))
-        ROOT.gPad.SetTicks(1,1)
-        histos[f"h_tunnel_width_x_{det}"].SetMinimum(0)
-        histos[f"h_tunnel_width_y_{det}"].SetMinimum(0)
-        hbmax = histos[f"h_tunnel_width_x_{det}"].GetMaximum()
-        hamax = histos[f"h_tunnel_width_y_{det}"].GetMaximum()
-        hmax = hbmax if(hbmax>hamax) else hamax
-        hmax *= 1.2
-        histos[f"h_tunnel_width_x_{det}"].SetMaximum(hmax)
-        histos[f"h_tunnel_width_y_{det}"].SetMaximum(hmax)
-        histos[f"h_tunnel_width_x_{det}"].SetLineColor(ROOT.kBlack)
-        histos[f"h_tunnel_width_x_{det}"].Draw("hist")
-        histos[f"h_tunnel_width_y_{det}"].SetLineColor(ROOT.kRed)
-        histos[f"h_tunnel_width_y_{det}"].Draw("hist same")
-        if(idet==0):
-            leg.AddEntry(histos[f"h_tunnel_width_x_{det}"],"k=x","l")
-            leg.AddEntry(histos[f"h_tunnel_width_y_{det}"],"k=y","l")
-        leg.Draw("same")
-
-        ROOT.gPad.RedrawAxis()
-    cnv.Update()
-    cnv.SaveAs(f"{foupdfname})")
-    del cnv
-    print("---------------39")
+    ### the Hough plots: the waves and their intersections, then the tunnel widths (the last page closes the pdf)
+    hough_plots.draw_pages(histos, cfg, foupdfname, last=True)
+    print("---------------38-39")
 
     return grxz, gryz, grpz

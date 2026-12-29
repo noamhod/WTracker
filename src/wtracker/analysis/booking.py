@@ -1,10 +1,10 @@
 # WTracker - written by Noam Tal Hod (noam.hod@weizmann.ac.il)
 """The histograms and outline shapes of the analysis step (port of book_histos / book_shapes of
-scripts/pickle_analyzer.py; names, binnings and booking order unchanged)."""
-import numpy as np
-
+scripts/pickle_analyzer.py; names, binnings and booking order unchanged, except the ranges of the Hough plots, which
+follow the detector and the seeding binning since 29 Dec 2026: see hough_plots)."""
 from ..io.rootenv import import_root
 from ..reco.histograms import book_mctruth_production, log_binning
+from . import hough_plots
 from .helpers import TRKTYPES, zELIwall
 
 ROOT = import_root()
@@ -266,31 +266,22 @@ def book_histos(cfg, geo):
     histos.update({ "h_trk_x0_after_cuts":        ROOT.TH1D("h_trk_x0_after_cuts","Track x at first detector, after cuts;x_{0} [mm];Tracks",160,-8,+8) })
     histos.update({ "h_trk_x0_vs_y0_before_cuts": ROOT.TH2D("h_trk_x0_vs_y0_before_cuts","Track at first detector, before cuts;x_{0} [mm];y_{0} [mm];Tracks",160,-8,+8, 120,50,110) })
 
-    thetaxmin = 0     #np.pi/2-cfg["seed_thetax_scale_mid"]*np.pi/2.
-    thetaxmax = np.pi #np.pi/2+cfg["seed_thetax_scale_mid"]*np.pi/2.
-    thetaymin = 0     #np.pi/2-cfg["seed_thetay_scale_mid"]*np.pi/2.
-    thetaymax = np.pi #np.pi/2+cfg["seed_thetay_scale_mid"]*np.pi/2.
-    nthetarhobins = 500
-    histos.update({ "hWaves_zx" : ROOT.TH2D("hWaves_zx",";#theta_{zx};#rho_{zx};",nthetarhobins,thetaxmin,thetaxmax,nthetarhobins,-90,90) })
-    histos.update({ "hWaves_zy" : ROOT.TH2D("hWaves_zy",";#theta_{zy};#rho_{zy};",nthetarhobins,thetaymin,thetaymax,nthetarhobins,-90,90) })
-    histos.update({ "hWaves_zx_intersections" : ROOT.TH2D("hWaves_zx_intersections",";#theta_{zx};#rho_{zx};",nthetarhobins,thetaxmin,thetaxmax,nthetarhobins,-90,90) })
-    histos.update({ "hWaves_zy_intersections" : ROOT.TH2D("hWaves_zy_intersections",";#theta_{zy};#rho_{zy};",nthetarhobins,thetaymin,thetaymax,nthetarhobins,-90,90) })
+    ### the Hough plots (waves, their intersections, tunnel widths): ranges from the detector and the seeding
+    ### binning, see hough_plots. kept in their old places in the dict (the order of the output file)
+    hough = hough_plots.book(cfg)
+    for name in ("hWaves_zx","hWaves_zy","hWaves_zx_intersections","hWaves_zy_intersections"):
+        histos[name] = hough[name]
     
     absRes   = 0.05
     nResBins = 50
-    limtnl = {}
-    for det in cfg["detectors"]:
-        tdm = cfg["det2tdm"][det]
-        if  (tdm==0): limtnl.update({det:[0.0,0.35]})
-        elif(tdm==1): limtnl.update({det:[0.0,0.50]})
-        elif(tdm==2): limtnl.update({det:[0.0,0.65]})
-        elif(tdm==3): limtnl.update({det:[0.0,0.80]})
-        elif(tdm==4): limtnl.update({det:[0.0,0.95]})
-    bintnl = 60
     
     
     histos.update({ "h_cls_absdx": ROOT.TH1D("h_cls_absdx",";dx(detA,detB) [mm];Tracks",100,0,2)})
     histos.update({ "h_cls_absdy": ROOT.TH1D("h_cls_absdy",";dy(detA,detB) [mm];Tracks",100,0,5)})
+
+    ### KNOWN QUIRK kept from the old code: the inclusive (_inc) histograms below are titled with the name of the last
+    ### chip (there it was the leftover variable of the loop that set the tunnel-width ranges, now in hough_plots)
+    det = cfg["detectors"][-1]
 
 
 
@@ -379,8 +370,8 @@ def book_histos(cfg, geo):
                 name = f"h_{res}_vs_{sl}_{stage}_{det}"
                 histos.update( { name:ROOT.TH2D(name,det+";"+slab+";"+rlab+";Tracks",40,slopelim[sl][0],slopelim[sl][1], 160,-0.04,+0.04) } )
     
-        name = f"h_tunnel_width_x_{det}"; histos.update( { name:ROOT.TH1D(name,det+";Tunnel width [mm];Tracks",bintnl,limtnl[det][0],limtnl[det][1]) } )
-        name = f"h_tunnel_width_y_{det}"; histos.update( { name:ROOT.TH1D(name,det+";Tunnel width [mm];Tracks",bintnl,limtnl[det][0],limtnl[det][1]) } )
+        histos[f"h_tunnel_width_x_{det}"] = hough[f"h_tunnel_width_x_{det}"]
+        histos[f"h_tunnel_width_y_{det}"] = hough[f"h_tunnel_width_y_{det}"]
  
         
         ### x binning: 128,-cfg["chipY"]/2.,+cfg["chipY"]/2.

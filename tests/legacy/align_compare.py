@@ -27,7 +27,7 @@ from tests.legacy.oldcode import CONFIG, LEGACY, ensure_root, left_out_sets, old
 assert ensure_root()
 
 import ROOT  # noqa: E402
-from tests.legacy.reco_compare import compare_histograms, same, set_old_key  # noqa: E402
+from tests.legacy.reco_compare import compare_histograms, hough_names, same, set_old_key  # noqa: E402
 from wtracker.alignment.chips import ChipAlignment  # noqa: E402
 from wtracker.analysis.combine import Combination  # noqa: E402
 from wtracker.analysis.multiplicity import STEP_NAMES  # noqa: E402
@@ -128,7 +128,9 @@ def compare_chips(work, conf, env, cfgs, ref, trksperrun, plotsonly):
     assert len(olds) == 1, olds
     # h_nIntersectionsPerTrack: only the new code draws it in combine (the user, 25 Dec 2026), one entry per track taken;
     # h_mult_*: the multiplicity page (also 25 Dec), from the runs' allplots.root, which this test does not copy
-    nh, nfilled = compare_histograms(olds[0], a.root_path, skip_new=("h_nIntersectionsPerTrack",) + STEP_NAMES)
+    # and the Hough plots of the analysis, which combine draws too since 29 Dec 2026 (the user)
+    hough = tuple(sorted(hough_names(next(iter(cfgs.values())))))
+    nh, nfilled = compare_histograms(olds[0], a.root_path, skip_new=("h_nIntersectionsPerTrack",) + STEP_NAMES + hough)
     fnew = ROOT.TFile(str(a.root_path))
     assert fnew.Get("h_nIntersectionsPerTrack").GetEntries() == fnew.Get("hChi2DoF").GetEntries()
     fnew.Close()

@@ -246,6 +246,9 @@ wtracker web            # then open http://127.0.0.1:8765 (only this machine can
    that applies the noise mask. The step's own command refuses a run that has the file in the job's own folder;
    there the step offers "redo (--force)", which adds `--force` to the command (the file is made again and
    replaced; the tick clears once the command starts, or when the job, the runs or the --set values change).
+   A step that made PDFs opens them in a new tab: with "pdf" next to its command when there is one, else from the
+   list "PDFs" under the command (one entry per run and page, or per folder for combine and the alignment) with
+   "open". The runs are those of the runs field; the editor serves the PDFs of the output folder only.
    "combine runs" (`wtracker combine`, after the analysis) puts the selected tracks of the runs together with the
    [CUTS] applied again and draws them (residuals, pulls, chi2/dof, occupancies) without any fit: the plotting part of
    the chip alignment on its own. Its field "cuts for this step and the fits" takes `CUTS.key=value` lines, added as

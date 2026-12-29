@@ -49,7 +49,7 @@ class AnalysisResult:
 
 
 class EventAnalysis(EventLoop):
-    def __init__(self, cfg, paths: RunPaths, waves=False, eudaq=False, toys=False, log=print, output_root=None):
+    def __init__(self, cfg, paths: RunPaths, waves=True, eudaq=False, toys=False, log=print, output_root=None):
         self.cfg, self.paths, self.log = cfg, paths, log
         self.geo = Geometry(cfg)
         self.cerr = ClusterErrors(cfg)
@@ -267,7 +267,7 @@ def event_files(paths: RunPaths) -> list[Path]:
     return files
 
 
-def analyze(cfg, output_root, waves=False, eudaq=False, toys=False, log=print) -> AnalysisResult:
+def analyze(cfg, output_root, waves=True, eudaq=False, toys=False, log=print) -> AnalysisResult:
     t0 = time.time()
     if cfg.job is None or cfg.run is None:
         raise WTrackerError("analyze needs a job and a run")

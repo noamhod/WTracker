@@ -20,9 +20,11 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .config import toml_io
+from .errors import WTrackerError
 
 REPO = Path(__file__).resolve().parents[2]
 DEFAULT_OUTPUT_ROOT = REPO.parent / "WTracker_data"
+EXAMPLE_PREFIX = "/path/to/"     # the placeholder paths of local.example.toml
 
 
 @dataclass(frozen=True)
@@ -34,11 +36,23 @@ class Settings:
     @staticmethod
     def load() -> "Settings":
         vals: dict = {}
+        source: dict = {}
         for f in (Path.home() / ".config" / "wtracker" / "local.toml", REPO / "local.toml"):
             if f.exists():
-                vals.update(toml_io.read(f).get("paths", {}))
-        data = os.environ.get("WTRACKER_DATA_ROOT", vals.get("data_root"))
-        out = os.environ.get("WTRACKER_OUTPUT_ROOT", vals.get("output_root", str(DEFAULT_OUTPUT_ROOT)))
-        old = os.environ.get("WTRACKER_LEGACY_ROOT", vals.get("legacy_root"))
+                paths = toml_io.read(f).get("paths", {})
+                vals.update(paths)
+                source.update({k: str(f) for k in paths})
+        for key, env in (("data_root", "WTRACKER_DATA_ROOT"), ("output_root", "WTRACKER_OUTPUT_ROOT"),
+                         ("legacy_root", "WTRACKER_LEGACY_ROOT")):
+            if env in os.environ:
+                vals[key], source[key] = os.environ[env], f"the environment variable {env}"
+        for key in ("data_root", "output_root", "legacy_root"):
+            if str(vals.get(key, "")).startswith(EXAMPLE_PREFIX):
+                raise WTrackerError(f"{key} = \"{vals[key]}\" (in {source[key]}) is still the example path of "
+                                    f"local.example.toml: set it to the real folder on this machine (see \"Where the "
+                                    f"data goes\" in README.md)")
+        data = vals.get("data_root")
+        out = vals.get("output_root", str(DEFAULT_OUTPUT_ROOT))
+        old = vals.get("legacy_root")
         return Settings(Path(data).expanduser() if data else None, Path(out).expanduser(),
                         Path(old).expanduser() if old else None)

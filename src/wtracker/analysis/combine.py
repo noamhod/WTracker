@@ -42,6 +42,7 @@ from ..io.paths import RunPaths, cuts_vs_analysis, find_raw_file, iter_dir, stal
 from ..io.rootenv import import_root
 from ..plotting import set_style
 from ..reco.selections import Selections
+from . import hough_plots
 from .helpers import fill_track_type, zELIwall
 
 ROOT = import_root()
@@ -283,6 +284,8 @@ class Combination:
         self.perrun = {}
         self.kept_per_event = collections.Counter()   # (run, trigger): the tracks that pass, for the multiplicity page
         self.allplots = []
+        self.hough_spaces = []   # per track taken, its event's Hough axes (the tunnel widths); not in the tracks pickle
+        self.runs_without_hough = []
         for run, rcfg, path in self.track_files():
             self.allplots.append(path.with_name(path.name.replace("_alltrks.pkl", "_allplots.root")))
             selected, nrun = [], 0
@@ -309,6 +312,9 @@ class Combination:
             else:
                 pick = range(n)
             tracks += [{"run": selected[i]["eudaq_run_num"], "itrk": i, "track": selected[i]["track"]} for i in pick]
+            self.hough_spaces += [selected[i].get("hough_space") for i in pick]
+            if "hough_space" not in selected[0]:
+                self.runs_without_hough.append(run)
         self.outdir.mkdir(parents=True, exist_ok=True)
         with open(self.tracks_path, "wb") as f:
             pickle.dump(tracks, f, protocol=pickle.HIGHEST_PROTOCOL)
@@ -330,7 +336,7 @@ class Combination:
         zeros = [np.zeros(ndet)] * 4
         refit0 = self.chipfit.refit_tracks([self.chipfit.fit_data(t["track"]) for t in rnd_tracks], *zeros) if rnd_tracks else []
         goodtracks, chisqtot0, nll0 = [], 0., 0.
-        for rt, (chisq, ndof, nll, success) in zip(rnd_tracks, refit0):
+        for rt, hspace, (chisq, ndof, nll, success) in zip(rnd_tracks, self.hough_spaces, refit0):
             track = rt["track"]
             for h in ("hChi2DoF", "hChi2DoF_full", "hChi2DoF_mid", "hChi2DoF_small", "hChi2DoF_zoom", "hChi2DoF_tiny"):
                 histos[h].Fill(track.chi2ndof)
@@ -341,6 +347,10 @@ class Combination:
             loo = self.fitter.loo_track(track)
             for det in track.detectors:
                 fill_track_histos(histos, cfg, self.geo, self.cerr, track, det, loo)
+                hough_plots.fill_waves(histos, track, det)
+            hough_plots.fill_intersections(histos, track)
+            if hspace is not None:
+                hough_plots.fill_tunnel_widths(histos, cfg, track, hspace)
             if self.wall_page:
                 rWall = self.geo.global_alignment_to_point(list(G.line(zELIwall, track.params)))
                 histos["hD_ELI_wall"].Fill(rWall[0], rWall[1])
@@ -348,6 +358,9 @@ class Combination:
             chisqtot0 += chisq
             goodtracks.append(track)
         ngood = len(goodtracks)
+        if self.runs_without_hough:
+            log(f"the tunnel-width page is empty for runs {', '.join(map(str, self.runs_without_hough))}: their track "
+                f"records come from an analysis before 29 Dec 2026, without the Hough axes (rerun `wtracker analyze`)")
         removed = ", ".join(f"{c} {v}" for c, v in flow.items() if v) or "none"
         log(f"the cuts: {n_read} tracks of the analysis, removed by: {removed}  ->  {n_all} pass" + step_cuts_text(cfg))
         if ngood == 0:

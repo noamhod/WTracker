@@ -571,8 +571,9 @@ def input_status(job_path: Path, runs: list[int], output_root: Path, sets=()) ->
     (RunPaths.find_input).
     {step: {"needed": [runs], "have": {run: where}, "mtime": {run: time}, "missing": [runs], "why_not": text},
      "runs": {run: {"reco": time of its reconstruction record or None, "reco_other": made with another alignment,
-                    "ana": time of its track list or None, "displays": the event-display pages in its folder}}}
-    (for progress() and the event-displays row)"""
+                    "ana": time of its track list or None, "displays": the event-display pages in its folder,
+                    "pdfs": {step: [paths of its PDFs, relative to output_root]} (run_pdfs)}}}
+    (for progress(), the event-displays row and the PDFs of each step)"""
     job = Job.load(job_path)
     out = {"beam quality": {"needed": [], "have": {}, "mtime": {}, "missing": [], "why_not": ""},
            "noise scan": {"needed": [], "have": {}, "mtime": {}, "missing": [], "why_not": ""}, "runs": {}}
@@ -586,7 +587,8 @@ def input_status(job_path: Path, runs: list[int], output_root: Path, sets=()) ->
                             "reco_other": rec.exists() and any(w.startswith("the reconstruction was made with another")
                                                                for w in stale_alignment(cfg, paths)),
                             "ana": trk.stat().st_mtime if trk.exists() else None,
-                            "displays": len(display_pages(paths.displays))}
+                            "displays": len(display_pages(paths.displays)),
+                            "pdfs": run_pdfs(paths, output_root)}
         bq = out["beam quality"]
         if cfg["runtype"] == "beam" and cfg["checkbadtriggers"] and not cfg["isMC"]:
             bq["needed"].append(run)
@@ -612,6 +614,50 @@ def input_status(job_path: Path, runs: list[int], output_root: Path, sets=()) ->
         else:
             nz["why_not"] = "not needed: RUN.skipmasking is on"
     return out
+
+
+# ------------------------------------------------------------------------------------------------ the PDFs of the steps
+# the user, 29 Dec 2026: an "open" button for the PDFs each step makes (a list to choose from where there are several,
+# e.g. one per run); served read-only by `wtracker web` under /files/<path relative to output_root>
+def run_pdfs(paths, output_root) -> dict:
+    """{step: [PDF paths relative to output_root]} of one run folder: the beam-quality pages, the quick look of the
+    reconstruction (summary) and the analysis pages."""
+    d, stem, root = paths.dir, paths.stem, Path(output_root)
+    found = {"beam quality": sorted((d / "beam_quality").glob(f"{stem}_*.pdf")),
+             "quick look": sorted(d.glob(f"{stem}_*postprocessplots.pdf")),
+             "analysis": sorted(d.glob(f"{stem}_allplots*.pdf")) + sorted(d.glob(f"{stem}_multiplicities*.pdf"))}
+    return {k: [str(p.relative_to(root)) for p in v] for k, v in found.items() if v}
+
+
+def job_pdfs(job_path: Path, output_root: Path) -> dict:
+    """{step: [PDF paths relative to output_root]} of the job-level steps at the job's alignment iteration: combine
+    runs (combine/[iter<N>/]<name>/), the chip and the stave alignment (alignment/[iter<N>/]chips_*/ and *_stave<N>/)."""
+    from ..io.paths import iter_dir
+    job, root = Job.load(job_path), Path(output_root)
+    try:
+        comb, ali = iter_dir(root / job.name / "combine", job), iter_dir(root / job.name / "alignment", job)
+    except WTrackerError:
+        return {}
+    staves = sorted(p for p in ali.glob("*/*.pdf") if re.search(r"_stave\d+$", p.parent.name))
+    found = {"combine runs": sorted(comb.glob("*/*.pdf")),
+             "chip alignment": sorted(p for p in ali.glob("chips_*/*.pdf")),
+             "stave alignment": staves}
+    return {k: [str(p.relative_to(root)) for p in v] for k, v in found.items() if v}
+
+
+def _pdf_links(step: str, status: dict | None, jobpdfs: dict | None) -> list:
+    """The PDFs of a step for its row: [{"group": "run 943" or the folder, "label": the file, "href"}], newest
+    runs last as in the runs field."""
+    links = []
+    for run, r in ((status or {}).get("runs") or {}).items():
+        for rel in (r.get("pdfs") or {}).get(step, []):
+            name = Path(rel).name   # tree_Run943_allplots.pdf -> allplots.pdf (the run is the group)
+            label = re.sub(rf"^.*?Run{run}_", "", name)
+            links.append({"group": f"run {run}", "label": label, "href": "/files/" + urllib.parse.quote(rel)})
+    for rel in (jobpdfs or {}).get(step, []):
+        p = Path(rel)
+        links.append({"group": p.parent.name, "label": p.name, "href": "/files/" + urllib.parse.quote(rel)})
+    return links
 
 
 # ------------------------------------------------------------------------------------------------ where the job is
@@ -970,14 +1016,16 @@ def _chips_step(job_view_: dict, j: str, sel: str, ref: list, adopt: dict | None
 
 def commands(job_view_: dict, runs: str | None = None, run_list: list | None = None,
              status: dict | None = None, sets: list | None = None, ref: list | None = None,
-             adopt: dict | None = None, cuts: dict | None = None, progress: dict | None = None) -> list[dict]:
+             adopt: dict | None = None, cuts: dict | None = None, progress: dict | None = None,
+             pdfs: dict | None = None) -> list[dict]:
     """The chain for this job, in order: [{"step", "cmd", "note"[, "status"]}]. runs: the --run text of the runs
     field (select_runs; default: the job's runs); run_list: those runs (unused since the event displays take them all).
     status: input_status() of those runs, shown on the beam-quality and noise steps. sets: --set items
     (parse_sets), added to every command that takes them. ref: the reference chips of the chip alignment
     (parse_ref). adopt: adopt_options(), for the adopt step (without it, no adopt step). cuts: the cuts field of the
     combine step {"text", "items" (parse_sets step_cuts), "error", "check" (step_cuts_check)}: its items go to
-    CUT_STEPS only. progress: progress(), shown on each row as "progress" {state, when, text, current, last}."""
+    CUT_STEPS only. progress: progress(), shown on each row as "progress" {state, when, text, current, last}.
+    pdfs: job_pdfs(); with status, each step that made PDFs gets "pdfs" (_pdf_links), the page's open button."""
     j = job_view_["job"]
     if runs is None:
         runs = runspec.ALL if job_view_["runs"] else str(job_view_["run"])
@@ -1039,6 +1087,10 @@ def commands(job_view_: dict, runs: str | None = None, run_list: list | None = N
             # page shows it behind a "redo (--force)" tick, and the server runs it as the step "<step> --force"
             if c.get("status", {}).get("own"):
                 c["force"] = {"step": c["step"] + " --force", "cmd": c["cmd"] + " --force"}
+    for c in out:
+        links = _pdf_links(c["step"], status, pdfs)
+        if links:
+            c["pdfs"] = links
     if progress:
         cur, last = _mark(progress, {c["step"] for c in out})
         for c in out:

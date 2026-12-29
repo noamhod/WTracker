@@ -58,6 +58,8 @@
              background:var(--panel); color:var(--ink); text-decoration:none; }
   a.button:hover { border-color:var(--accent); }
   a.button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  /* the PDFs of a step: the list to choose from (one per run and page) next to its open button */
+  select.pdfsel { max-width:100%; min-width:0; flex:0 1 auto; font-size:12px; }
   button:disabled { opacity:.5; cursor:default; }
   table { border-collapse:collapse; width:100%; table-layout:fixed; }
   td, th { border-bottom:1px solid var(--line); padding:4px 6px; vertical-align:top; text-align:left; }
@@ -183,7 +185,7 @@
 </div>
 <script>
 const TOKEN = "__TOKEN__";
-const API_VERSION = 14;  // the server's API this page needs (server.API_VERSION)
+const API_VERSION = 15;  // the server's API this page needs (server.API_VERSION)
 // the sections closed until opened once (the browser remembers each section's state afterwards)
 const CLOSED_BY_DEFAULT = new Set(["CHIP", "LUT", "VTX", "CLUSTER", "WORLD", "DETECTOR",
                                    "GLOBALIGNMENT", "DIPOLE", "TRANSFORMATIONS"]);
@@ -653,18 +655,43 @@ function drawCommands() {
                          (mark[pg.state] || "") + (pg.when ? pg.when.slice(5) : pg.state === "missing" ? "not yet" : pg.state === "ready" ? "ready" : ""))] : [];
     if (failed) pgl.push(el("div", {class: "pgline failed", title: failed.cmd}, `\u2717 ${failed.status} ${failed.started.slice(5)} (#${failed.id})`));
     if (pg && (pg.current || pg.state === "stale" || pg.state === "partial")) info.push(el("div", {class: "inst " + (pg.current ? "pgnow" : "partial")}, "\u25CF " + pg.text));
-    const buttons = x.cmd ? [
+    const pdf = pdfOpener(x0);
+    const buttons = [...pdf.button, ...(x.cmd ? [
         ...(x0.open ? [el("a", {class: "button primary", href: x0.open, target: "_blank", rel: "noopener",
                                 title: "open the event displays of these runs in a new tab (served by this editor)"}, "\u2197 open")] : []),
         el("button", {class: "small", title: "copy the command", onclick: () => navigator.clipboard.writeText(x.cmd)}, "copy"),
         el("button", {class: "small", disabled: CMDERR ? "" : false, title: x0.run_title || "run the command here; its output appears below",
-                      onclick: () => runStep(x)}, "\u25B6 " + (x0.run_label || "run"))] : [];
+                      onclick: () => runStep(x)}, "\u25B6 " + (x0.run_label || "run"))] : [])];
     t.append(el("tr", {class: cls}, el("td", {}, x0.step, el("div", {}, ...badges), ...pgl),
-      el("td", {}, ...(x.cmd ? [el("code", {class: "cmd"}, x.cmd)] : []), ...choosers, el("div", {class: "muted"}, x.note || ""), ...info),
+      el("td", {}, ...(x.cmd ? [el("code", {class: "cmd"}, x.cmd)] : []), ...pdf.chooser, ...choosers, el("div", {class: "muted"}, x.note || ""), ...info),
       el("td", {}, el("div", {class: "row", style: "gap:4px;flex-wrap:wrap;justify-content:flex-end"}, ...dot, ...buttons))));
   }
   CMDBOX.append(t);
   if (typing) { CUTSIN.focus(); CUTSIN.setSelectionRange(caret[0], caret[1]); }
+}
+// the PDFs a step made (server: api._pdf_links; the user, 29 Dec 2026): one opens with a button next to the command's,
+// several from a list under the command, grouped by run (or by folder: combine, alignment), whose choice survives the
+// redraws of the card. {button: [...], chooser: [...]}
+const PDFSEL = {};
+function pdfOpener(x) {
+  const ps = x.pdfs || [];
+  if (!ps.length) return {button: [], chooser: []};
+  const tip = p => `open ${p.group}: ${p.label} in a new tab (served by this editor)`;
+  if (ps.length === 1)
+    return {button: [el("a", {class: "button", href: ps[0].href, target: "_blank", rel: "noopener", title: tip(ps[0])}, "\u2197 pdf")], chooser: []};
+  const key = CUR + "|" + x.step;
+  const sel = el("select", {class: "pdfsel", title: `the ${ps.length} PDFs of this step`, onchange: e => { PDFSEL[key] = e.target.value; }});
+  const groups = new Map();
+  for (const p of ps) {
+    if (!groups.has(p.group)) groups.set(p.group, el("optgroup", {label: p.group}));
+    groups.get(p.group).append(el("option", {value: p.href}, p.label));
+  }
+  for (const g of groups.values()) sel.append(g);
+  if (ps.some(p => p.href === PDFSEL[key])) sel.value = PDFSEL[key];
+  return {button: [], chooser: [el("div", {class: "row", style: "gap:6px;margin:3px 0;align-items:center"},
+    el("span", {}, `PDFs (${ps.length}):`), sel,
+    el("button", {class: "small", title: "open the chosen PDF in a new tab (served by this editor)",
+                  onclick: () => window.open(sel.value, "_blank", "noopener")}, "\u2197 open"))]};
 }
 // the cuts field of the combine step: --set CUTS.key=value for combine runs and the alignment fits only
 function cutsChooser(c) {

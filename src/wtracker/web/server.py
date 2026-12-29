@@ -30,7 +30,7 @@ from . import api
 from .runner import Runner
 
 # raise with every new route: index.html checks it, so a page newer than a running server says "restart"
-API_VERSION = 14
+API_VERSION = 15
 
 
 class Editor:
@@ -97,7 +97,8 @@ class Editor:
         except Exception:   # the card works without it
             prog = None
         return {"runs": text, "run_list": run_list, "sets": items, "ref": refs, "error": None, "alignment": align,
-                "commands": api.commands(v, text, run_list, status, items, refs, opts, step, prog)}
+                "commands": api.commands(v, text, run_list, status, items, refs, opts, step, prog,
+                                         api.job_pdfs(jp, self.output_root))}
 
     def execute(self, name, runs, step, run=None, sets=None, ref=None, adopt=None, cuts=None) -> dict:
         """Start one command of the job's command card, for the runs of the runs field and the --set values."""
@@ -137,6 +138,14 @@ class Editor:
         from ..display.serve import display_file
         self.job_path(name)                      # a job of the config folder
         return display_file(self.output_root / name, rel)
+
+    def output_file(self, rel: str) -> Path | None:
+        """A PDF under output_root (the open buttons of the steps), else None: read only, nothing outside it."""
+        root = self.output_root.resolve()
+        f = (root / rel).resolve()
+        if f.suffix.lower() != ".pdf" or not f.is_file() or not f.is_relative_to(root):
+            return None
+        return f
 
     def page(self) -> bytes:
         from ..branding import brand
@@ -211,6 +220,13 @@ def make_handler(editor: Editor):
                 if not self._local():
                     return self._send(403, b"local access only", "text/plain")
                 return self._displays(u)
+            if u.path.startswith("/files/"):     # the PDFs of the steps (their open buttons), as the event displays
+                if not self._local():
+                    return self._send(403, b"local access only", "text/plain")
+                f = editor.output_file(unquote(u.path[len("/files/"):]))
+                if f is None:
+                    return self._send(404, b"not found (only the PDFs of the job outputs are served)", "text/plain")
+                return self._send(200, f.read_bytes(), "application/pdf")
             if not self._authorised():
                 return self._json(403, {"error": "missing or wrong token"})
             q = {k: v[0] for k, v in parse_qs(u.query).items()}

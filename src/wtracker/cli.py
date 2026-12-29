@@ -10,7 +10,7 @@
     wtracker runs add JOB --new | --run RUNS [--file F]
     wtracker runs remove JOB --run RUNS [--from-catalog]
     wtracker reco JOB [--run RUNS] [--set SECTION.key=value ...] [--workers K] [--first F] [--nmax N]
-    wtracker analyze JOB [--run RUNS] [--set ...] [--waves] [--eudaq] [--toys]
+    wtracker analyze JOB [--run RUNS] [--set ...] [--no-waves] [--eudaq] [--toys]
     wtracker summary JOB [--run RUNS] [--set ...]
     wtracker noise JOB [--run RUNS] [--set ...] [--nmax N] [--force]
     wtracker combine JOB [--run RUNS] [--name NAME] [--tracks-per-run N] [--set CUTS.key=value ...]
@@ -542,7 +542,10 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--set", action="append", metavar="SECTION.key=value")
     s.add_argument("--first", type=int, help="first TRIGGER number (default: RUN.first2process)")
     s.add_argument("--nmax", type=int, help="number of events, 0 = all (default: RUN.nmax2process)")
-    s.add_argument("--waves", action="store_true", help="fill the Hough-wave histograms (slow)")
+    s.add_argument("--no-waves", dest="waves", action="store_false",
+                   help="leave the Hough waves and their intersections empty (they are filled by default; the tunnel "
+                        "widths always are)")
+    s.add_argument("--waves", action="store_true", help=argparse.SUPPRESS)   # the default since 29 Dec 2026
     s.add_argument("--eudaq", action="store_true", help="write the pixels of the selected tracks as a raw-format tree "
                    "(needs RUN.saveprimitive_pixels=true at reco)")
     s.add_argument("--toys", action="store_true", help="the misalignment toys of the angle plots (random, not reproducible)")

@@ -650,3 +650,63 @@ def test_open_button_shows_the_event_displays_in_a_tab(cfgdir, tmp_path):
         assert get(row["open"], {"Host": "evil.example:80"})[0] == 403
     finally:
         httpd.shutdown()
+
+
+def test_open_buttons_for_the_pdfs_of_each_step(cfgdir, tmp_path):
+    """The user, 29 Dec 2026: an open button for the PDFs the steps make; one per run (and page) to choose from a
+    list. The editor serves the PDFs under the output root only, read only, like the event displays."""
+    from http.server import ThreadingHTTPServer
+    from wtracker.config.job import Job
+    from wtracker.io.paths import iter_dir
+    from wtracker.web.server import Editor, make_handler
+    out = tmp_path / "out"
+    r943, r945 = out / JOB / "run_0000943", out / JOB / "run_0000945"
+    for f in (r945 / "tree_Run945_allplots.pdf", r945 / "tree_Run945_allplots_dipole_exit_nocuts.pdf",
+              r945 / "tree_Run945_multiplicities_vs_triggers.pdf",
+              r945 / "tree_Run945_multiprocess_histograms_postprocessplots.pdf",
+              r945 / "beam_quality" / "tree_Run945_trigger_analysis.pdf", r943 / "tree_Run943_allplots.pdf"):
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_bytes(b"%PDF-1.4 " + f.name.encode())
+    (r945 / "tracks.pkl").write_bytes(b"not a pdf")
+    comb = iter_dir(out / JOB / "combine", Job.load(cfgdir / "jobs" / f"{JOB}.toml")) / "combined"
+    comb.mkdir(parents=True)
+    (comb / "combined_alltrks.pdf").write_bytes(b"%PDF-1.4 combined")
+    ali = comb.parent.parent.parent / "alignment" / comb.parent.name if comb.parent.name.startswith("iter") else out / JOB / "alignment"
+    for f in (ali / "chips_refALPIDE_0" / "chips_refALPIDE_0_alltrks.pdf", ali / "staves_stave1" / "staves_alltrks.pdf",
+              ali / "notes" / "x.pdf"):
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_bytes(b"%PDF-1.4")
+    ed = Editor(cfgdir, out)
+    rows = {x["step"]: x for x in ed.commands(JOB, "943,945")["commands"]}
+    ana = rows["analysis"]["pdfs"]
+    assert [(p["group"], p["label"]) for p in ana] == [
+        ("run 943", "allplots.pdf"), ("run 945", "allplots.pdf"), ("run 945", "allplots_dipole_exit_nocuts.pdf"),
+        ("run 945", "multiplicities_vs_triggers.pdf")]
+    assert [p["label"] for p in rows["quick look"]["pdfs"]] == ["multiprocess_histograms_postprocessplots.pdf"]
+    assert [p["label"] for p in rows["beam quality"]["pdfs"]] == ["trigger_analysis.pdf"]
+    assert [(p["group"], p["label"]) for p in rows["combine runs"]["pdfs"]] == [("combined", "combined_alltrks.pdf")]
+    assert [(p["group"], p["label"]) for p in rows["chip alignment"]["pdfs"]] == [("chips_refALPIDE_0", "chips_refALPIDE_0_alltrks.pdf")]
+    assert "pdfs" not in rows["reconstruction"] and "stave alignment" not in rows     # one stave: no such step
+    assert [Path(p).parent.name for p in api.job_pdfs(cfgdir / "jobs" / f"{JOB}.toml", out)["stave alignment"]] == ["staves_stave1"]
+    # only the runs of the runs field
+    assert [p["group"] for p in {x["step"]: x for x in ed.commands(JOB, "943")["commands"]}["analysis"]["pdfs"]] == ["run 943"]
+    httpd = ThreadingHTTPServer(("127.0.0.1", 0), make_handler(ed))
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{httpd.server_address[1]}"
+
+    def get(path, headers=None):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(base + path, headers=headers or {})) as r:
+                return r.status, r.read(), r.headers.get("Content-Type")
+        except urllib.error.HTTPError as e:
+            return e.code, e.read(), None
+    try:
+        code, body, ctype = get(ana[2]["href"])        # no token: a tab opened from the page carries none
+        assert code == 200 and ctype == "application/pdf" and body == b"%PDF-1.4 tree_Run945_allplots_dipole_exit_nocuts.pdf"
+        assert get(rows["combine runs"]["pdfs"][0]["href"])[1] == b"%PDF-1.4 combined"
+        for bad in (f"/files/{JOB}/run_0000945/tracks.pkl", f"/files/{JOB}/run_0000945/nothere.pdf",
+                    f"/files/{JOB}/..%2F..%2Fconfig%2Fjobs%2F{JOB}.toml", "/files/..%2F" + "x.pdf", f"/files/{JOB}/"):
+            assert get(bad)[0] == 404, bad
+        assert get(ana[0]["href"], {"Host": "evil.example:80"})[0] == 403
+    finally:
+        httpd.shutdown()

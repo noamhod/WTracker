@@ -2,6 +2,7 @@
 """The PDF pages of the chip alignment, <name>_aligment_scan_inputs_..._<sample>.pdf (port of the drawing part of
 scripts/alignment_fitter_multirun.py). Drawn before the fit, from the selected tracks with the constants of the job."""
 from ..io.rootenv import import_root
+from ..analysis import hough_plots
 from ..plotting import det_canvas, det_pad, draw_profile, draw_slope_fit
 from .chips_fit import fit1
 
@@ -509,4 +510,6 @@ def draw_pages(a):
         cnv.SaveAs(pdfname)
         del cnv
     fit_det_page("h_residual_{ax}_ful_{det}",1e3," #mum","#Deltax_{LOO} (blue), #Deltay_{LOO} (red) [mm]",f"{fpdfnameout}")
-    fit_det_page("h_response_{ax}_ful_{det}",1.,"","#Deltax_{LOO}/#sigma_{LOO} (blue), #Deltay_{LOO}/#sigma_{LOO} (red)",f"{fpdfnameout})")
+    fit_det_page("h_response_{ax}_ful_{det}",1.,"","#Deltax_{LOO}/#sigma_{LOO} (blue), #Deltay_{LOO}/#sigma_{LOO} (red)",f"{fpdfnameout}")
+    ### the Hough plots of the combined tracks (waves and intersections, tunnel widths): the last two pages
+    hough_plots.draw_pages(histos, cfg, fpdfnameout, last=True)

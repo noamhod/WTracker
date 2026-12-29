@@ -226,7 +226,7 @@ lists (and checks they had them); the MC case with `pixels` compares the lists t
 
 | command | module | old code |
 |---|---|---|
-| `wtracker analyze JOB --run N [--waves] [--eudaq] [--toys]` | `analysis/run.py` (driver, `EventAnalysis`), `analysis/events.py` (the event loop), `analysis/booking.py`, `analysis/pages.py` (the PDF pages), `analysis/helpers.py`, `analysis/counters.py` | `pickle_analyzer.py`, `counters.py` |
+| `wtracker analyze JOB --run N [--no-waves] [--eudaq] [--toys]` | `analysis/run.py` (driver, `EventAnalysis`), `analysis/events.py` (the event loop), `analysis/booking.py`, `analysis/pages.py` (the PDF pages), `analysis/helpers.py`, `analysis/counters.py` | `pickle_analyzer.py`, `counters.py` |
 | `wtracker summary JOB --run N` | `analysis/summary.py` | `postproc_analyzer.py` |
 | `wtracker noise JOB --run N [--nmax N] [--force]` | `reco/noise.py` | `noise_analyzer.py` |
 | (reco with `plot_online_evtdisp`, analyze with `plot_offline_evtdisp`) | `display/event.py` | `evtdisp.py` |
@@ -821,4 +821,32 @@ resolution pitch/sqrt(12 extent) (about 6 um per chip). The user asked for the d
   (column, row), flags copied (the others false), trg_n/timestamps copied, run_number from the file name; unsplit
   branch, compression 101, as the ELI-NP files. Read and write in separate spawned processes (the two chip_event
   classes cannot share one). Run2588 (3377 events, 22938 hits): identical event by event. tests/unit/test_wlab_convert.py.
-
+- 29 Dec: Settings.load refuses a data_root/output_root/legacy_root still at the /path/to/ example of
+  local.example.toml, naming the key and where it was set (local.toml or the WTRACKER_* variable). Before, an unedited
+  copy failed only when a command first wrote (the web runner: "OSError: [Errno 30] Read-only file system: '/path'").
+  tests/unit/test_settings.py.
+- 29 Dec: the noise scan counts the hits of every (stave, chip) of the file. A setup chip with no hit while the file
+  has hits on unmapped (stave, chip) ids stops the scan with both listed (no noise file): the WLAB job made from an
+  E320 setup kept ALPIDE_0..3 = chips 8, 6, 4, 2 on the lab files (chips 0-3) and failed with "cannot convert float
+  NaN to integer" in noise_threshold. A chip with no hit while every file chip is mapped is reported and masks
+  nothing (trim_noise returns 0, 0 for no fired pixel; was NaN). E320 Run1306's scan redone: all 20 histograms
+  identical bin by bin. tests/unit/test_noise_chip_map.py.
+- 29 Dec: the Hough pages are back at the end of the analysis PDF, and also at the end of the combine and the chip
+  alignment PDFs (analysis/hough_plots.py): the waves (rho = x sin(theta) + z cos(theta) of every cluster of the
+  selected tracks, zx and zy, with the mid-multiplicity seeding window drawn) and their pairwise intersections, then the
+  tunnel width per chip, x and y. The old dashboard always ran the analysis with `-wave 1`; WTracker had it off by
+  default, so the pages were empty. The waves are now on by default (`--no-waves` turns them off; Run1270 4.17 s ->
+  4.25 s) and the tunnel widths are always filled. The ranges follow the detector instead of being fixed: the waves'
+  rho axis is +-1.05 x the farthest chip corner from (x, z) = (0, 0) (at least the mid seeding window), rounded up to
+  1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8 x 10^n (+-100 mm in every shipped job); the tunnel-width axis of each chip is 1.3 x
+  the widest tunnel of the coarsest seeding class at that chip, Delta_rho sqrt(1+m^2) + (z + |x| m) Delta_theta with
+  m the largest track slope of the facility (0.5 at least for cosmics), rounded the same way (E320 at 2500^4: 0.1-0.2
+  mm, at 500^4: 0.5-1 mm; ELI-NP beam at 500^4: 0.8-1.2 mm; cosmics at 100^4: 3-6 mm, at 20^4: 20-30 mm). The old
+  fixed axes overflowed (ELI Run1270 ALPIDE_2 x: all 253 entries). The track list now keeps the event's Hough axes
+  ("hough_space"), which combine needs for the widths: track lists made before 29 Dec give an empty tunnel-width
+  page in combine until the analysis runs again. The legacy comparisons check the entries and totals of these
+  histograms (their binning differs from the old code's on purpose). tests/unit/test_hough_plots.py.
+- 29 Dec: `wtracker web` opens the PDFs of each step: a "pdf" button when the step made one PDF, else a list under
+  the command (grouped by run; for combine and the alignment by folder, at the job's alignment iteration) with an
+  "open" button. Beam quality, quick look and analysis take the runs of the runs field. The editor serves only PDFs
+  under the output root (`/files/<path>`, local Host only, as the event displays). API_VERSION 15.
