@@ -812,4 +812,7 @@ resolution pitch/sqrt(12 extent) (about 6 um per chip). The user asked for the d
   the stave-alignment step when the setup has two staves, the facility key as a list from the file.
   The setup and catalog of e320_cosmics_Dec2026 said ELI (copied from the ELI cosmics RUN block; the job overrides
   it with E320): they now say E320. Backups of the six edited files in config/.backup.
+  Checked against the old code on raw data (the 45 slow tests): all pass. tests/legacy/test_bdt_vs_old.py
+  test_configs_equal_the_study had failed since 24 Dec (the per-run cut_strip_* moved into the catalogs, with
+  cut_strip off); it now ignores the strip's centre and width while the strip is off in both.
 
