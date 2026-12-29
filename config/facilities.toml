@@ -1,0 +1,65 @@
+# The facilities WTracker knows, and what the code does differently for each.
+#
+# RUN.facility (in a setup, or in a job) names one of the tables below, or one of its aliases. The geometry itself
+# (chips, staves, offsets, material, world) stays in the setups: a facility says only which parts of the code apply.
+# To add a facility (e.g. ELI-BL), copy a table, rename it and set every key; `wtracker config validate JOB` checks
+# it. The keys:
+#
+#   title               a description, shown in the web editor
+#   aliases             other names RUN.facility may use for it
+#   beam_line           the accelerator beam line: the global y and z offsets include the beam pipe, the box and the
+#                       exit window (they need [DIPOLE] and WORLD.world_yZero2PipeTop); the EPICS accelerator data and
+#                       the magnets are read from the raw files; the bad-trigger list (`wtracker e320 beam-quality`),
+#                       the BPMs, the dark-current BDT (CUTS.cut_bdt); the dipole/window and theta2 pages; the window
+#                       and the beam pipe in the event displays of beam runs. Without it: plain global offsets, the
+#                       event-display label is the raw-file name.
+#   chip_pads           the per-chip pages: "order" = the chips in the setup's order, one pad each; "number" = the
+#                       fixed grid chip_grid with ALPIDE_n on pad n+1, so a chip left out of a run keeps its pad
+#                       (empty and labelled) instead of shifting the others
+#   chip_grid           [columns, rows] of the "number" layout (not used by "order")
+#   track_slopes_x/_y   the range of the track-slope axis of the residual-vs-slope histograms, [min, max]
+#   material_layers     the default of FIT.fit_material_layers (the carrier boards and the material between the chips,
+#                       layer by layer, in the track fit); a setup or a job may set the key itself
+#   boards_in_displays  the chips' carrier boards in the event displays: "always", "cosmics" (cosmics runs only) or
+#                       "never"
+#   wall_page           the page of the tracks extrapolated back to the concrete wall upstream (z = -1000 mm)
+#   run_digits          the run folders are run_ + the run number padded to [below run 1000, from run 1000 on] digits
+
+[E320]
+title = "E320 at SLAC FACET-II: 5 chips on one stave behind the spectrometer dipole"
+aliases = []
+beam_line = true
+chip_pads = "order"
+chip_grid = [5, 1]
+track_slopes_x = [-0.015, 0.015]
+track_slopes_y = [0.0, 0.05]
+material_layers = false
+boards_in_displays = "cosmics"
+wall_page = false
+run_digits = [7, 7]
+
+[ELI-NP]
+title = "ELI-NP (Magurele): 10 chips on 2 staves, beam and cosmics"
+aliases = ["ELI"]   # its name until 29 Dec 2026, in older files
+beam_line = false
+chip_pads = "number"
+chip_grid = [5, 2]
+track_slopes_x = [-0.25, 0.25]
+track_slopes_y = [-0.45, 0.45]
+material_layers = true
+boards_in_displays = "always"
+wall_page = true
+run_digits = [9, 10]
+
+[WLAB]
+title = "the Weizmann lab: 4 layers stacked vertically, ~7 cm apart in z, on the usual ALPIDE carriers (cosmics)"
+aliases = []
+beam_line = false
+chip_pads = "order"
+chip_grid = [4, 1]
+track_slopes_x = [-0.25, 0.25]   # as ELI-NP for now
+track_slopes_y = [-0.45, 0.45]
+material_layers = true           # the carrier boards
+boards_in_displays = "always"
+wall_page = false
+run_digits = [7, 7]
