@@ -13,7 +13,7 @@ CLASSES = ("low", "mid", "hgh", "inf")
 def cfg_for(nbins, zs=(0., 20., 40., 60., 80.), runtype="beam", slopes=0.05, rho=72., ycentre=0.):
     dets = [f"ALPIDE_{i}" for i in range(len(zs))]
     c = {"detectors": dets, "rdetectors": {d: [0., ycentre, z] for d, z in zip(dets, zs)},
-         "chipX": 29.94176, "chipY": 13.76256, "runtype": runtype,
+         "chipX": 29.94176, "chipY": 13.76256, "runtype": runtype, "chip_pads": "order",
          "track_slopes": {"mx": (-slopes, slopes), "my": (0., slopes)}}
     for k in ("x", "y"):
         for m in CLASSES:
@@ -73,6 +73,7 @@ def test_the_tunnel_widths_of_steep_and_straight_tracks_fit_on_the_axis(nbins, r
         hp.fill_intersections(histos, tr)
         for d in cfg["detectors"]:
             hp.fill_waves(histos, tr, d)
+    assert histos["h_hough_class"].GetBinContent(1) == 3 and histos["h_hough_class"].GetEntries() == 3   # low
     for d in cfg["detectors"]:
         for k in "xy":
             h = histos[f"h_tunnel_width_{k}_{d}"]
@@ -83,3 +84,50 @@ def test_the_tunnel_widths_of_steep_and_straight_tracks_fit_on_the_axis(nbins, r
     assert histos["hWaves_zx_intersections"].GetEntries() == 3 * n * (n - 1) // 2
     # every intersection of a straight track is its own Hough point
     assert histos["hWaves_zx_intersections"].Integral() == 3 * n * (n - 1) // 2
+
+
+def _space(cfg, c):
+    return {f"z{k}_{a}{q}": v for k in "xy" for a, (n, lo, hi) in
+            zip("xy", ((cfg[f"seed_nbins_theta{k}_{c}"], *cfg[f"seed_theta{k}_range_{c}"]),
+                       (cfg[f"seed_nbins_rho{k}_{c}"], *cfg[f"seed_rho{k}_range_{c}"])))
+            for q, v in (("bins", n), ("min", lo), ("max", hi))}
+
+
+def test_the_class_of_a_track_comes_from_its_events_hough_axes():
+    """The user, 31 Dec 2026: the window drawn was always the mid class's, while most events are seeded in the low
+    class; the pages now show the classes the tracks were seeded in, with their binning from the configuration."""
+    cfg = cfg_for(500)
+    cfg["seed_nbins_thetax_mid"] = cfg["seed_nbins_rhox_mid"] = 1000
+    cfg["seed_rhoy_range_hgh"] = [-20., 180.]
+    assert hp.hough_class(cfg, _space(cfg, "low")) == "low"
+    assert hp.hough_class(cfg, _space(cfg, "mid")) == "mid"
+    assert hp.hough_class(cfg, _space(cfg, "hgh")) == "hgh"
+    assert hp.hough_class(cfg, _space(cfg, "inf")) == "low"                 # the same axes as low
+    assert hp.class_names(cfg, "inf") == "low = inf" and hp.class_names(cfg, "mid") == "mid"
+    other = _space(cfg, "low")
+    other["zy_ybins"] = 250                                                  # reco ran with other SEED settings
+    assert hp.hough_class(cfg, other) == hp.OTHER
+    assert hp.binning_text(cfg, "mid", "x") == "#theta_{zx}: 1000 bins in [0.6, 2.5], #rho_{zx}: 1000 bins in [-72, 72] mm"
+    e320 = {**cfg, "seed_thetay_range_low": [0.6283185307179586, 2.5132741228718345],
+            "seed_rhoy_range_low": [-61.870507404703886, 61.86576750442943]}
+    assert hp.binning_text(e320, "low", "y") == "#theta_{zy}: 500 bins in [0.628, 2.51], #rho_{zy}: 500 bins in [-61.87, 61.87] mm"
+
+
+def test_the_pages_show_the_classes_used(tmp_path):
+    cfg = cfg_for(500)
+    cfg["seed_nbins_thetax_mid"] = cfg["seed_nbins_rhox_mid"] = 1000
+    histos = hp.book(cfg)
+    # no track yet (or a combine of track lists without their Hough axes): every distinct class, no count
+    assert hp.used_classes(cfg, histos)[:2] == ([("low", None), ("mid", None)], 0)
+    th = math.pi / 2
+    for c, n in (("low", 4), ("mid", 1)):
+        for _ in range(n):
+            hp.fill_tunnel_widths(histos, cfg, _track(cfg, th, 3., th, -5.), _space(cfg, c))
+    odd = _space(cfg, "low")
+    odd["zx_xmax"] = 2.6
+    hp.fill_tunnel_widths(histos, cfg, _track(cfg, th, 3., th, -5.), odd)
+    assert hp.used_classes(cfg, histos)[:2] == ([("low", 4), ("mid", 1)], 1)
+    pdf = tmp_path / "hough.pdf"
+    hp.draw_pages(histos, cfg, str(pdf) + "(")
+    hp.draw_pages(histos, cfg, str(pdf), last=True)
+    assert pdf.stat().st_size > 1000

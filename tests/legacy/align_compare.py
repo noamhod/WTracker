@@ -130,7 +130,7 @@ def compare_chips(work, conf, env, cfgs, ref, trksperrun, plotsonly):
     # h_mult_*: the multiplicity page (also 25 Dec), from the runs' allplots.root, which this test does not copy
     # and the Hough plots of the analysis, which combine draws too since 29 Dec 2026 (the user)
     hough = tuple(sorted(hough_names(next(iter(cfgs.values())))))
-    nh, nfilled = compare_histograms(olds[0], a.root_path, skip_new=("h_nIntersectionsPerTrack",) + STEP_NAMES + hough)
+    nh, nfilled = compare_histograms(olds[0], a.root_path, skip_new=("h_nIntersectionsPerTrack", "h_hough_class") + STEP_NAMES + hough)
     fnew = ROOT.TFile(str(a.root_path))
     assert fnew.Get("h_nIntersectionsPerTrack").GetEntries() == fnew.Get("hChi2DoF").GetEntries()
     fnew.Close()

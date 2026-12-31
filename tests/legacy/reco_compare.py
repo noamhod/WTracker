@@ -380,7 +380,8 @@ def compare_analysis(conf, env, work, rundir, stem, cfg, extras):
     quiet.close()
     # the Hough plots: new ranges (29 Dec 2026); the old code filled them (and the tunnel widths) only with -wave 1
     nh, nfilled = compare_histograms(rundir / f"{stem}_allplots.root", res.paths.dir / f"{stem}_allplots.root",
-                                     rebinned=hough_names(cfg), rebinned_filled="waves" in extras)
+                                     skip_new=("h_hough_class",), rebinned=hough_names(cfg),
+                                     rebinned_filled="waves" in extras)
     old_t = list(eventstore.read_file(rundir / f"{stem}_alltrks.pkl"))
     new_t = list(eventstore.read_file(res.paths.dir / f"{stem}_alltrks.pkl"))
     for rec in new_t:   # the event's Hough axes, for the tunnel widths of combine (29 Dec 2026)

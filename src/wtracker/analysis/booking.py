@@ -271,6 +271,7 @@ def book_histos(cfg, geo):
     hough = hough_plots.book(cfg)
     for name in ("hWaves_zx","hWaves_zy","hWaves_zx_intersections","hWaves_zy_intersections"):
         histos[name] = hough[name]
+    histos["h_hough_class"] = hough["h_hough_class"]   # the tracks per seeding class (31 Dec 2026)
     
     absRes   = 0.05
     nResBins = 50

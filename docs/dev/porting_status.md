@@ -850,3 +850,13 @@ resolution pitch/sqrt(12 extent) (about 6 um per chip). The user asked for the d
   the command (grouped by run; for combine and the alignment by folder, at the job's alignment iteration) with an
   "open" button. Beam quality, quick look and analysis take the runs of the runs field. The editor serves only PDFs
   under the output root (`/files/<path>`, local Host only, as the event displays). API_VERSION 15.
+- 31 Dec: the waves page drew the window of the mid multiplicity class only (as the old code), while the seeder takes
+  the class of each event by its clusters per layer: in ELI-NP and cosmics nearly every event is in the low class, so
+  a change of seed_*_range_low did not show. The page now draws the window of each class the tracks were seeded in,
+  one colour per class, with its binning from the configuration (theta and rho bins and ranges) and its number of
+  tracks; the tunnel-width pads give the same binning for x and y. The class of a track comes from its event's Hough
+  axes (hough_space) compared with the configuration's classes (new histogram h_hough_class: low, mid, hgh, inf, "not
+  in config" = reco ran with other SEED settings, noted in red on the pages). The rho axis of the waves takes in the
+  low and mid windows; hgh and inf windows wider than it are drawn cut at the frame. E320 Run943 (HT1500): 6417
+  tracks in mid, 403 in low; ELI-NP and cosmics: all in low (= mid there). Wider left/right pad margins (the "Tracks"
+  title next to 4-digit counts was cut).

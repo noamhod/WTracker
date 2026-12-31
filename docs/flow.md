@@ -76,7 +76,11 @@ tab (the editor serves it itself, under `/displays/JOB/`). The steps that make P
 
 The last two pages of the analysis PDF (and of the combine and chip-alignment PDFs) are the Hough pages: the waves
 of the clusters on the selected tracks, rho = x sin(theta) + z cos(theta) in zx and zy, with their pairwise
-intersections and the mid-multiplicity seeding window, then the tunnel width of the seed at each chip. Their axes
+intersections, then the tunnel width of the seed at each chip. The seeder takes the Hough space of an event by its
+clusters per layer (the low, mid, hgh and inf classes of `seed_cls_mult_*`); the waves page draws the window of each
+class the tracks were seeded in (`seed_theta*_range_<class>`, `seed_rho*_range_<class>`), and both pages give that
+class's binning and the number of its tracks (classes with the same settings are named together, e.g. "low = mid";
+tracks seeded with Hough axes that no class of the configuration has now are counted in red). Their axes
 follow the detector: rho reaches a bit beyond the farthest chip from (x, z) = (0, 0), and the tunnel-width axis is
 1.3 x the widest tunnel of the job's coarsest seeding binning at that chip (with the facility's largest slope, at
 least 0.5 for cosmics). `wtracker analyze --no-waves` leaves the waves out.
